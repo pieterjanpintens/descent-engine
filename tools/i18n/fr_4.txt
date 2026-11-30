@@ -171,3 +171,8 @@ P6|Vous avez %d sauvegarde d'une ancienne version de cette campagne. La transfé
 1045|Quête secondaire
 1046|Histoire
 1047|OK
+1048|%s inflige %d dégâts supplémentaires jusqu'à la fin de la manche.
+1049|%s a %d de vitesse supplémentaire jusqu'à la fin de la manche.
+1050|%s récupère %d points de vie (maintenant %d).
+1051|Dégâts %+d
+1052|Vitesse %+d

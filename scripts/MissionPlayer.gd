@@ -701,6 +701,20 @@ func _apply_object_move(move: Dictionary) -> void:
 	if node == null:
 		push_warning("MOVE_OBJECT references an unknown object '%s' - skipped" % move["id"])
 		return
+	if move.has("by"):  # MOVE_OBJECT_BY: from where it is now
+		if not (node is InteractableEntry or node is TilePlacement):
+			push_warning("MOVE_OBJECT_BY: '%s' is not a placed piece - skipped" % move["id"])
+			return
+		if node is TilePlacement and (node as TilePlacement).layer == TilePlacement.Layer.FLOOR:
+			_apply_floor_move(move["id"], move["by"])
+			return
+		var by: Vector3i = move["by"]
+		var step := Vector3i(by.x * FootprintRegistry.CELLS_PER_TILE, by.y, by.z * FootprintRegistry.CELLS_PER_TILE)
+		if layered_map.move_node(move["id"], node.get("origin_cell") + step):
+			_runtime.world_log.append(MissionProgress.move_entry(mission.find_node_by_id(move["id"])))
+		else:
+			push_warning("MOVE_OBJECT_BY: '%s' could not move by %s (the place is taken) - skipped" % [move["id"], by])
+		return
 	var target := FootprintRegistry.tile_square_to_fine_far_corner(move["cell"])
 	var origin: Vector3i = node.get("origin_cell")
 	var mesh_name: String = str(node.get("mesh_item_name"))
@@ -1889,7 +1903,7 @@ func _monster_tactic(monster: RuntimeMonster, who: String) -> void:
 	var hero_name := HeroCatalog.slot_name(slot)
 	var damage := maxi(monster.effective_attack_power() + tactic.damage_offset, 0)
 	var cfg := _turn_cfg(monster, tactic.tactic_name, hero_name, [tactic.activation_text(monster.display_name(), hero_name, damage)],
-		_turn_stats(monster, damage, tactic.speed, tactic.attack_range, false))
+		_turn_stats(monster, damage, tactic.speed + monster.speed_round_bonus, tactic.attack_range, false))
 	if not await _show_monster_dialog(monster, cfg, who, func() -> String: return tr("perform %s") % tactic.tactic_name):
 		return
 	var tactic_name := tactic.tactic_name
@@ -1971,7 +1985,7 @@ func _monster_attack(monster: RuntimeMonster) -> void:
 		if attack_number > 1:
 			lines.append(tr("(attacks again)"))
 		if monster.conditions.has(MonsterCondition.Kind.ENFEEBLED):
-			lines.append(tr("(Enfeebled: damage reduced from %d)") % monster.attack_power)
+			lines.append(tr("(Enfeebled: damage reduced from %d)") % monster.full_attack_power())
 		if attack_number == 1 and not activation_lines.is_empty():
 			lines.append(tr("Activation: ") + "; ".join(activation_lines))
 		if monster.next_activation_damage > 0:
@@ -2033,7 +2047,7 @@ func _tracked_monster_turn(monster: RuntimeMonster, who: String) -> void:
 		return
 	_runtime.record_targeted(target)
 	var hero_name := HeroCatalog.slot_name(target)
-	var damage := monster.effective_attack_power() + int(plan["damage_bonus"]) + monster.next_activation_damage
+	var damage := monster.effective_attack_power() + int(plan["damage_bonus"])
 	journal.add("Monster attack", [func() -> String: return tr("%s attacks %s (damage %d).") % [_who(monster), hero_name, damage]])
 	monster.next_activation_damage = 0  # used up by this activation
 	await _follow_up_attacks(monster, who, target)
@@ -2230,7 +2244,7 @@ func _tracked_tactic(monster: RuntimeMonster, who: String) -> void:
 	monster.prepared_tactic = -1  # used up, whatever happens next
 	_runtime.monsters_changed.emit()
 	var key := tactic.activation_key
-	var stats := {"speed": tactic.speed, "range": tactic.attack_range, "reach": false}
+	var stats := {"speed": tactic.speed + monster.speed_round_bonus, "range": tactic.attack_range, "reach": false}
 	if MonsterMovement.tactic_unimpeded(key):
 		stats["unimpeded"] = true
 	var leap_hero := -1
@@ -2260,7 +2274,7 @@ func _tracked_tactic(monster: RuntimeMonster, who: String) -> void:
 		if plan["attack"]:
 			var damage := maxi(monster.effective_attack_power() + tactic.damage_offset, 0) + int(plan["damage_bonus"])
 			lines.append(tactic.activation_text(monster.display_name(), hero_name, damage))
-			shown_stats = _turn_stats(monster, damage, tactic.speed, tactic.attack_range, false)
+			shown_stats = _turn_stats(monster, damage, tactic.speed + monster.speed_round_bonus, tactic.attack_range, false)
 		else:
 			lines.append(tr("%s moves towards %s (it cannot attack this round).") % [monster.display_name(), hero_name])
 		if int(plan["moves"]) > 0:
@@ -2402,10 +2416,10 @@ func _tracked_cfg(monster: RuntimeMonster, plan: Dictionary, activation_lines: A
 		if int(plan["damage_bonus"]) > 0:
 			lines.append(tr("(+%d: fire / barricade)") % int(plan["damage_bonus"]))
 		if monster.conditions.has(MonsterCondition.Kind.ENFEEBLED):
-			lines.append(tr("(Enfeebled: damage reduced from %d)") % monster.attack_power)
+			lines.append(tr("(Enfeebled: damage reduced from %d)") % monster.full_attack_power())
 		if monster.next_activation_damage > 0:
 			lines.append(tr("(+%d damage from a defense ability this activation)") % monster.next_activation_damage)
-		cfg = _attack_turn_cfg(monster, hero_name, lines, monster.effective_attack_power() + int(plan["damage_bonus"]) + monster.next_activation_damage)
+		cfg = _attack_turn_cfg(monster, hero_name, lines, monster.effective_attack_power() + int(plan["damage_bonus"]))
 	else:
 		if moved:
 			lines.append(tr("%s moves towards %s (it cannot attack this round).") % [monster.display_name(), HeroCatalog.slot_name(target)])

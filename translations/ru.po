@@ -2940,6 +2940,21 @@ msgstr "История"
 msgid "OK"
 msgstr "OK"
 
+msgid "%s deals %d extra damage until the end of the round."
+msgstr "%s наносит %d дополнительного урона до конца раунда."
+
+msgid "%s has %d extra speed until the end of the round."
+msgstr "%s получает %d дополнительной скорости до конца раунда."
+
+msgid "%s recovers %d hitpoints (now %d)."
+msgstr "%s восстанавливает %d здоровья (теперь %d)."
+
+msgid "Damage %+d"
+msgstr "Урон %+d"
+
+msgid "Speed %+d"
+msgstr "Скорость %+d"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d для %d игрока)"

@@ -114,7 +114,7 @@ static func build_board(mission: MissionData, held_back: Dictionary = {}) -> Dic
 		elif mesh == FIRE_MESH:
 			for cell in cells:
 				fires[_square_of(cell, base)] = true
-		var heads_for: Variant = gates if mesh == "gate" else (trees if mesh == "tree" else (pillars if ["tall", "medium", "mini"].has(mesh) else null))
+		var heads_for: Variant = gates if mesh == "gate" else (trees if mesh == "tree" else (pillars if ["tall", "medium", "mini"].has(mesh) or WallPieces.is_wall(mesh) else null))
 		if heads_for != null:
 			for cell in cells:
 				(heads_for as Dictionary)[_square_of(cell, base)] = true
@@ -137,13 +137,10 @@ static func build_board(mission: MissionData, held_back: Dictionary = {}) -> Dic
 
 	# hazards show where no floor tile lies over the hazard card
 	var floor_fine: Dictionary = {}
-	var floor_origins: Dictionary = {}
 	for placement in mission.floor_placements:
 		if not held_back.has(placement) and mission.is_effectively_visible(placement):
-			floor_origins[placement.origin_cell] = true
-	for fine: Vector3i in mission.floor_occupied_cells:
-		if floor_origins.has(mission.floor_occupied_cells[fine]):
-			floor_fine[fine] = true
+			for fine in placement.cells():
+				floor_fine[fine] = true
 	var hazard_origins: Dictionary = {}  # origin cell -> Hazard
 	for placement in mission.underlay_placements:
 		if not held_back.has(placement) and mission.is_effectively_visible(placement):

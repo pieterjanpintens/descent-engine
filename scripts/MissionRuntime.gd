@@ -341,7 +341,8 @@ var _self_object_id: String = ""
 ## _pending_object_removals above - a Dictionary (not a bare String) since
 ## a move needs BOTH the object id AND its destination, drained by
 ## drain_pending_object_moves() below. Keys: "id" (String), "cell"
-## (Vector3i, tile-square units - see Effect.target_cell's own doc).
+## (Vector3i, tile-square units - see Effect.target_cell's own doc), or
+## "offset" (MOVE_FLOOR_TILE) / "by" (MOVE_OBJECT_BY) instead of "cell".
 var _pending_object_moves: Array[Dictionary] = []
 
 ## SPAWN_MONSTERS effects waiting for MissionPlayer to act on them (it has
@@ -793,7 +794,7 @@ func _set_monster_target(effect: Effect) -> void:
 			monster.forced_target_rule = rule
 
 
-## How many monsters a CONDITION_MONSTERS / DAMAGE_MONSTERS effect hits: -1 = all (blank formula), else its formula (like random_spawn_count()).
+## How many monsters a CONDITION_MONSTERS / DAMAGE_MONSTERS / MONSTER_BOON effect hits: -1 = all (blank formula), else its formula (like random_spawn_count()).
 func monster_effect_count(effect: Effect) -> int:
 	if effect.monster_count.strip_edges() == "":
 		return -1
@@ -807,14 +808,18 @@ func monster_effect_count(effect: Effect) -> int:
 	return int(result["count"])
 
 
-## Effect.Type.CONDITION_MONSTERS / DAMAGE_MONSTERS: picks the monsters at random (for a condition only those that can get it), applies the
-## condition or the damage and tells the table who was hit (a defeat then follows through monster_defeated like any defeat). Returns the lines.
+## Effect.Type.CONDITION_MONSTERS / DAMAGE_MONSTERS / MONSTER_BOON: picks the monsters at random (for a condition only those that can get it, for
+## a heal only the wounded ones), applies the condition, the damage or the boon and tells the table who was hit (a defeat then follows through monster_defeated like any defeat). Returns the lines.
 func _apply_to_monsters(effect: Effect) -> PackedStringArray:
 	var damage := effect.type == Effect.Type.DAMAGE_MONSTERS
+	var condition := effect.type == Effect.Type.CONDITION_MONSTERS
+	var boon := effect.monster_boon if effect.type == Effect.Type.MONSTER_BOON else -1
 	var kind := effect.monster_condition
 	var candidates: Array[RuntimeMonster] = []
 	for monster in monsters_matching(effect):
-		if not damage and (monster.is_condition_immune(kind) or monster.conditions.has(kind)):
+		if condition and (monster.is_condition_immune(kind) or monster.conditions.has(kind)):
+			continue
+		if boon == Effect.MonsterBoon.HEAL and monster.hitpoints >= monster.max_hitpoints:
 			continue
 		candidates.append(monster)
 	candidates.shuffle()
@@ -822,13 +827,20 @@ func _apply_to_monsters(effect: Effect) -> PackedStringArray:
 	if count >= 0 and candidates.size() > count:
 		candidates.resize(count)
 	var hits: Array[Dictionary] = []  # what happened, done ONCE; the text below only formats it (it runs once per log language)
-	var amount := effect.monster_damage
+	var amount := effect.boon_amount if boon >= 0 else effect.monster_damage
 	for monster in candidates:
 		var record := {"name": monster.display_name(), "chip": monster.chip}
 		if damage:
 			var hit := damage_monster(monster, amount)
 			record["defeated"] = hit["defeated"]
 			record["hitpoints"] = hit["hitpoints"]
+		elif boon == Effect.MonsterBoon.DAMAGE:
+			monster.damage_round_bonus += amount
+		elif boon == Effect.MonsterBoon.SPEED:
+			monster.speed_round_bonus += amount
+		elif boon == Effect.MonsterBoon.HEAL:
+			record["healed"] = heal_monster(monster, amount)
+			record["hitpoints"] = monster.hitpoints
 		elif not add_condition(monster, kind):
 			continue
 		hits.append(record)
@@ -836,13 +848,21 @@ func _apply_to_monsters(effect: Effect) -> PackedStringArray:
 		var lines: Array[String] = []
 		for record: Dictionary in hits:
 			var who: String = TranslationServer.translate("%s (%s chip)") % [record["name"], MonsterChip.display_name(record["chip"])]
-			if not damage:
+			if boon == Effect.MonsterBoon.DAMAGE:
+				lines.append(TranslationServer.translate("%s deals %d extra damage until the end of the round.") % [who, amount])
+			elif boon == Effect.MonsterBoon.SPEED:
+				lines.append(TranslationServer.translate("%s has %d extra speed until the end of the round.") % [who, amount])
+			elif boon == Effect.MonsterBoon.HEAL:
+				lines.append(TranslationServer.translate("%s recovers %d hitpoints (now %d).") % [who, record["healed"], record["hitpoints"]])
+			elif not damage:
 				lines.append(TranslationServer.translate("%s is now %s.") % [who, MonsterCondition.display_name(kind)])
 			elif record["defeated"]:
 				lines.append(TranslationServer.translate("%s takes %d damage and is defeated.") % [who, amount])
 			else:
 				lines.append(TranslationServer.translate("%s takes %d damage (%d hitpoints left).") % [who, amount, record["hitpoints"]])
 		return "\n".join(lines)
+	if boon >= 0 and not hits.is_empty():
+		monsters_changed.emit()
 	if not hits.is_empty() and dialog != null:
 		await dialog.ask_ok(text, true, false, "Monsters")
 	return text.call().split("\n", false)
@@ -1315,6 +1335,11 @@ func apply_effect(effect: Effect, hero_name: String = "") -> void:
 		if effect.target_object_id != "" and effect.move_offset != Vector3i.ZERO:
 			_pending_object_moves.append({"id": effect.target_object_id, "offset": effect.move_offset})  # MissionPlayer._apply_floor_move()
 		return
+	if effect.type == Effect.Type.MOVE_OBJECT_BY:
+		var moved_id := _resolve_object_target(effect.target_object_id)
+		if moved_id != "" and effect.move_offset != Vector3i.ZERO:
+			_pending_object_moves.append({"id": moved_id, "by": effect.move_offset})  # MissionPlayer._apply_object_move()
+		return
 	if effect.type == Effect.Type.MATH:
 		_apply_math(effect)
 		return
@@ -1360,7 +1385,7 @@ func apply_effect(effect: Effect, hero_name: String = "") -> void:
 			targets.append(candidate)
 		wake_monsters(targets, "effect")
 		return
-	if effect.type == Effect.Type.CONDITION_MONSTERS or effect.type == Effect.Type.DAMAGE_MONSTERS:
+	if effect.type == Effect.Type.CONDITION_MONSTERS or effect.type == Effect.Type.DAMAGE_MONSTERS or effect.type == Effect.Type.MONSTER_BOON:
 		await _apply_to_monsters(effect)
 		return
 	if effect.type == Effect.Type.MONSTER_TARGET:

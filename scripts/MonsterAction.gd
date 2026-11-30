@@ -113,7 +113,7 @@ static func defaults() -> Array[MonsterAction]:
 		MonsterAction.new(TranslationServer.translate("Wander"), TranslationServer.translate("Move up to {speed} tiles in a random direction.")),
 		MonsterAction.new(TranslationServer.translate("Friendly fire"), TranslationServer.translate("Lash out at the nearest other monster: it takes {damage} damage. (Press Interrupt, click that monster in the monster view and apply the damage.)"), "", 2),
 		MonsterAction.new(TranslationServer.translate("Lunge, no bite"), TranslationServer.translate("Move up to {speed} tiles towards the nearest hero - but do not attack.")),
-		MonsterAction.new(TranslationServer.translate("Take cover"), TranslationServer.translate("Move up to {speed} tiles to the nearest pillar and hide behind it."), "tall,mini,medium"),
+		MonsterAction.new(TranslationServer.translate("Take cover"), TranslationServer.translate("Move up to {speed} tiles to the nearest pillar and hide behind it."), "tall,mini,medium,tall-wall,medium-wall,mini-wall"),
 	]
 	var kinds := ["retreat", "stare", "gate", "tree", "wander", "friendly_fire", "lunge", "cover"]
 	for i in list.size():

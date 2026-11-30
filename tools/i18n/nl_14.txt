@@ -171,3 +171,8 @@ P6|Je hebt %d opgeslagen spel van een oudere versie van deze campagne. Nu naar d
 1045|Nevenmissie
 1046|Verhaal
 1047|OK
+1048|%s doet %d extra schade tot het einde van de ronde.
+1049|%s heeft %d extra snelheid tot het einde van de ronde.
+1050|%s herstelt %d levenspunten (nu %d).
+1051|Schade %+d
+1052|Snelheid %+d

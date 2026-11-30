@@ -129,10 +129,15 @@ func has_tag(tag: String) -> bool:
 ## Attack damage as it is NOW: an Enfeebled monster deals ENFEEBLED_DAMAGE_PERCENT% less,
 ## the reduction rounded up (3 -> 2, 10 -> 8).
 func effective_attack_power() -> int:
-	var total := attack_power + damage_round_bonus + next_activation_damage
+	var total := full_attack_power()
 	if conditions.has(MonsterCondition.Kind.ENFEEBLED):
 		return maxi(total - ceili(total * (MonsterCondition.ENFEEBLED_DAMAGE_PERCENT + enfeeble_extra_percent) / 100.0), 0)
 	return total
+
+
+## Attack damage with its bonuses, before Enfeebled.
+func full_attack_power() -> int:
+	return attack_power + damage_round_bonus + next_activation_damage
 
 
 ## Attack range as it is NOW (a defense ability can add to it until the round ends).

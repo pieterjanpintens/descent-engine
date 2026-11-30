@@ -171,3 +171,8 @@ P6|Máte %d uloženou hru ze starší verze této kampaně. Přesunout ji nyní 
 1045|Vedlejší úkol
 1046|Příběh
 1047|OK
+1048|%s způsobuje %d zranění navíc do konce kola.
+1049|%s má %d rychlosti navíc do konce kola.
+1050|%s si vyléčí %d životů (nyní %d).
+1051|Zranění %+d
+1052|Rychlost %+d

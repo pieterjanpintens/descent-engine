@@ -94,6 +94,8 @@ static func build(staging_root: String) -> int:
 	var library := MeshLibrary.new()
 	var next_id := 0
 	for id in shipped.get_item_list():
+		if LayeredMap.is_raised_item(id) or WallPieces.is_wall(shipped.get_item_name(id)):
+			continue  # made while the app runs, not part of the library
 		_copy_item(shipped, library, id)
 		next_id = maxi(next_id, id + 1)
 

@@ -109,7 +109,7 @@ static func start_area(mission: MissionData, map_squares: Dictionary) -> Diction
 	for group in mission.groups:
 		parent_of[group.id] = group.parent_id
 	var cpt := FootprintRegistry.CELLS_PER_TILE
-	var origins := {}
+	var squares := {}
 	for placement in mission.floor_placements:
 		if mission.table_of(placement) != mission.active_table_id:
 			continue
@@ -125,11 +125,9 @@ static func start_area(mission: MissionData, map_squares: Dictionary) -> Diction
 					break
 				walk = str(parent_of.get(walk, ""))
 				guard -= 1
-		if take:
-			origins[placement.origin_cell] = true
-	var squares := {}
-	for fine: Vector3i in mission.floor_occupied_cells:
-		if origins.has(mission.floor_occupied_cells[fine]):
+		if not take:
+			continue
+		for fine in placement.cells():
 			var sq := Vector2i(floori(float(fine.x) / cpt), floori(float(fine.z) / cpt))
 			if map_squares.has(sq):
 				squares[sq] = true

@@ -171,3 +171,8 @@ P6|Tienes %d partida guardada de una versión anterior de esta campaña. ¿Trasl
 1045|Misión secundaria
 1046|Historia
 1047|OK
+1048|%s inflige %d de daño adicional hasta el final de la ronda.
+1049|%s tiene %d de velocidad adicional hasta el final de la ronda.
+1050|%s recupera %d puntos de vida (ahora %d).
+1051|Daño %+d
+1052|Velocidad %+d

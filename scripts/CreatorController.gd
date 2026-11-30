@@ -655,6 +655,8 @@ func highlight_footprints(pieces: Array) -> void:
 		var grid: GridMap = piece["grid"]
 		var origin_cell: Vector3i = piece["origin"]
 		var lift := Vector3(0, _selection_highlight_lift(grid), 0)
+		if not (piece["footprint"] as Array).is_empty():
+			lift.y += layered_map.raise_at(origin_cell + (piece["footprint"] as Array)[0])
 		for edge in _footprint_boundary_edges(piece["footprint"]):
 			var a: Vector3 = grid.to_global(grid.map_to_local(origin_cell + edge[0])) + lift
 			var b: Vector3 = grid.to_global(grid.map_to_local(origin_cell + edge[1])) + lift
@@ -725,6 +727,8 @@ func get_available_mesh_names() -> Array[String]:
 		return names
 	var wanted_layer := PAINT_LAYER_NAMES[current_layer]
 	for id in library.get_item_list():
+		if LayeredMap.is_raised_item(id):
+			continue
 		var name := library.get_item_name(id)
 		if FootprintRegistry.get_layer(name) == wanted_layer:
 			names.append(name)
@@ -1727,6 +1731,8 @@ func _carry_identity(from: OutlineNode, to: OutlineNode) -> void:
 	to.parent_id = from.parent_id
 	to.reference_name = from.reference_name
 	to.visible = from.visible
+	if from is TilePlacement and to is TilePlacement:
+		to.stacked = from.stacked
 	if from is InteractableEntry and to is InteractableEntry:
 		to.props = from.props
 		to.actions = from.actions

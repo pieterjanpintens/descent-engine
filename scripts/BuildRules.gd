@@ -201,7 +201,7 @@ static func solid_offsets(mesh: String) -> Array[Vector3i]:
 ## pillar 2.22 block; the fence (1.96, see-through by design), well 1.83, mini pillar 1.28, stairs and everything furniture-sized do not.
 ## Ladders are open frames, so they never block even though a big one is 3.55 tall.
 const PIECE_HEIGHTS := {
-	"mini": 1.28, "medium": 2.22, "tall": 3.83, "stair": 0.94, "gate": 2.76, "archway": 3.83, "fence": 1.96,
+	"mini": 1.28, "medium": 2.22, "tall": 3.83, "mini-wall": 1.28, "medium-wall": 2.22, "tall-wall": 3.83, "stair": 0.94, "gate": 2.76, "archway": 3.83, "fence": 1.96,
 	"barricade": 0.78, "table": 0.66, "small-table": 0.64, "tree": 3.96, "cart": 0.63, "chest": 0.62, "pot": 0.76, "well": 1.83,
 	"big-ladder": 3.55, "small-ladder": 1.77, "exploration": 0.06, "interact": 0.06, "umbra": 0.06,
 	# the props from the game's own models (OriginalPropsLibrary): measured model height / 3.6
@@ -212,7 +212,8 @@ const PIECE_HEIGHTS := {
 ## bookshelf), the two pillars of an archway and the dragon statue (our dragon arch and dragon head - which of the two the game means is not
 ## known, so both block). Pillars do NOT block when they stand on the lines between spaces, which ours always do. Everything else - barricades,
 ## cauldrons, chests, gates (our fence), lecterns, staircases, tables, wells, bells, shrines, statues, ladders, bridges, underlays - does not.
-const SIGHT_BLOCKING := ["gate", "tree", "bookshelf", "archway", "dragonarch", "dragonhead"]
+## A pillar standing IN a square as a wall (WallPieces) does block, except the smallest (the user, 2026-12-01).
+const SIGHT_BLOCKING := ["gate", "tree", "bookshelf", "archway", "dragonarch", "dragonhead", "tall-wall", "medium-wall"]
 
 ## STATUES (the user, 2026-11-17): a statue is 2x3 squares and about 3 levels tall, and some of its squares are spaces figures and tokens can
 ## stand on ("spaces on terrain" in the game's rules; its interaction "Climb the statue" puts a hero on one). Per statue: [column, row, level]
@@ -391,6 +392,7 @@ static func describe() -> String:
 		"- medium pillar: floors 1 or 2 units above.",
 		"- tall pillar: floors 1, 2 or 3 units above.",
 		"Pillars stand where four squares meet (their position always ends in .5). Floor tiles have cut-outs for them only along their edges, so a pillar should not touch an inner or outer corner of a floor tile, at any height it reaches (the floor it stands on up to the highest floor it can hold).",
+		"A pillar can also stand in a square as a wall (tall-wall, medium-wall, mini-wall; the same pieces, so they share the pillars' copies): a solid 1x1 piece on a floor that holds nothing up.",
 		"- stair (2x3): the high 2x1 end holds a floor 1 unit above; the low end is where you climb on.",
 		"- archway: the top holds a floor 3 units above (a gate holds nothing up).",
 		"Bridges and overhangs are allowed: floors may lie over other floors if they are supported and have that much room.",
@@ -398,7 +400,7 @@ static func describe() -> String:
 		"The heroes need start squares: at least one, and one for every hero that may play (the map's maximum number of players, 1 to 6).",
 		"Pieces other than floors stand on a floor at their own height - except pillars, stairs, the archway and the fence, which may stand on the bare ground at height 0.",
 		"Most pieces are solid: no figure can stand in them or walk through them (pillars, trees, tables, chests, carts, barricades, wells, pots, ladders...). Exceptions you can pass: stairs and the tokens (exploration, interact, umbra). Gates and fences are solid too, but they remove themselves when a figure interacts with them (so they act as doors) and barricades are typically destroyed, so nothing is ever walled off for good. The archway is 1x4: its two end squares are solid, the two middle squares are the passage.",
-		"Sight (the game's rules): two squares see each other when a line can be drawn from ANY corner of one to ANY corner of the other without being stopped (a line grazing the edge of a piece passes, but not between two pieces that touch). Heights do not matter: look at the map as if every tile were on one level. A line is stopped by a square holding blocking terrain - trees, gates (doors), bookshelves, the dragon arch and dragon head, and an archway's two end posts (its two middle squares are open) - and by leaving the map (it may only run over spaces: floors, underlays and stairs at any height). Pillars never block (they stand on the lines between squares), nor do fences, statues, bells, shrines, furniture, stairs, ladders or bridges.",
+		"Sight (the game's rules): two squares see each other when a line can be drawn from ANY corner of one to ANY corner of the other without being stopped (a line grazing the edge of a piece passes, but not between two pieces that touch). Heights do not matter: look at the map as if every tile were on one level. A line is stopped by a square holding blocking terrain - trees, gates (doors), bookshelves, the dragon arch and dragon head, and an archway's two end posts (its two middle squares are open), tall-wall and medium-wall pieces (not mini-wall) - and by leaving the map (it may only run over spaces: floors, underlays and stairs at any height). Pillars never block (they stand on the lines between squares), nor do fences, statues, bells, shrines, furniture, stairs, ladders or bridges.",
 		"The bridge (2 wide, 6 long: xxyyxx along its length) is walkable: its two outer squares at each end (x) are ramps whose outermost square must rest on floor at the bridge's own height (or on the bare ground at height 0), so it spans a gap of up to 4 squares, and its two middle squares (y) are a deck 1 unit higher that may span hazards or open space. For walking it is two stairs placed against each other (high ends touching in the middle): figures walk and stand on all six squares at the bridge's own height. It connects the floors at its two ends; nobody fits under it.",
 		"The platform (9x9) is a solid block 2 units high: its whole top is a floor 2 units above the floor it stands on (or the ground) and can hold a floor tile at that height. It is the same physical piece as the vault, so a map has at most one of the two.",
 		"The vault (9x9) is the platform turned over: a 7x7 room at its own height (its bottom is the floor, nothing is needed under it) inside walls 1 square thick and 2 units high. The walls are solid; their tops (the outer ring of squares) are a floor 2 units up.",

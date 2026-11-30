@@ -75,7 +75,18 @@ enum Type {
 	MONSTER_TARGET,
 	MOVE_FLOOR_TILE,
 	MONSTER_ESCAPES,
+	MONSTER_BOON,
+	MOVE_OBJECT_BY,
 }
+
+## MONSTER_BOON (appended, 2026-12-01): something good for the monsters. `monster_boon` DAMAGE / SPEED: the monsters deal `boon_amount` more
+## damage / move `boon_amount` squares more until the end of the round (the same round bonuses a defense ability gives, so cleared after the
+## monster phase; several add up). HEAL: they recover `boon_amount` hitpoints at once. Which monsters: the filter below (any / group / spawn area /
+## type), and of those `monster_count` at random (blank = all; for HEAL only wounded ones are picked). The table is told. Monsters that
+## spawn later do not get it. See MissionRuntime._apply_to_monsters().
+enum MonsterBoon { DAMAGE, SPEED, HEAL }
+@export var monster_boon: MonsterBoon = MonsterBoon.DAMAGE
+@export var boon_amount: int = 1
 
 ## MONSTER_ESCAPES (appended, 2026-11-25): only meaningful in a monster's "When defeated" effects. When the monster is defeated and this
 ## effect's own `conditions` hold, it escapes with `escape_chance` percent (100 = always): it leaves the board like a defeated monster, but
@@ -221,6 +232,9 @@ enum MathOperator {
 ## (a lift: y +1) - and takes along everything standing on it: props whose cells all lie on the tile at its level, tracked hero and monster
 ## figures on it, monster spawn tiles and highlight squares on it. Refused (nothing moves) when the new place is taken by a floor tile or
 ## a prop that does not move. See LayeredMap.move_floor_tile() / MissionPlayer._apply_floor_move().
+## MOVE_OBJECT_BY (appended, 2026-12-01): moves the prop or hazard `target_object_id` ("Self" in a prop action) by `move_offset` from where it is
+## NOW (Move Object goes to a fixed square), so firing it again moves it further. A floor tile moves like MOVE_FLOOR_TILE.
+## See MissionPlayer._apply_object_move().
 @export var move_offset: Vector3i = Vector3i(0, 1, 0)
 
 ## RUN_TEST only - which attribute the player rolls.

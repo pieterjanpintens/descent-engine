@@ -503,6 +503,10 @@ const FOOTPRINTS: Dictionary = {
 	"tall": [Vector3i(1, 0, 0)],
 	"mini": [Vector3i(1, 0, 0)],
 	"medium": [Vector3i(1, 0, 0)],
+	# The pillars standing IN a square as a wall (WallPieces): plain 1x1 props.
+	"tall-wall": [Vector3i.ZERO],
+	"medium-wall": [Vector3i.ZERO],
+	"mini-wall": [Vector3i.ZERO],
 	# Stairs - low point (marked Y) is origin, 3 rows x 2 cols, all occupied:
 	#   xx   <- high point
 	#   xx
@@ -622,6 +626,9 @@ const LOGICAL_OVERRIDES: Dictionary = {
 	"tall": {"walkable": false, "blocks_los": true},
 	"mini": {"walkable": false, "blocks_los": true},
 	"medium": {"walkable": false, "blocks_los": true},
+	"tall-wall": {"walkable": false, "blocks_los": true},
+	"medium-wall": {"walkable": false, "blocks_los": true},
+	"mini-wall": {"walkable": false, "blocks_los": false},
 	"stair": {"walkable": true, "blocks_los": false},
 	# Gate/archway are openings - same defaults as door_/hazard_ prefixed
 	# items would get, just spelled out here since these names don't follow

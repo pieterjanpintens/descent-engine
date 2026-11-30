@@ -1,4 +1,11 @@
-﻿## v0.0.91 - 2026-11-30
+﻿## v0.0.92 - 2026-11-30
+- Lifts: a floor tile can be marked "Can lie on top of other tiles". It is then drawn lying on whatever is under it (another tile, the platform, the vault's walls) and may move there with a Move Floor Tile effect; held up by a pillar it looks like any floor tile.
+- New effect Monster Boon: extra damage or extra speed for monsters until the end of the round, or healing for wounded ones. Pick which monsters and how many.
+- New effect Move Object By: moves a prop, token or hazard by a number of squares and levels from where it is now.
+- Pillars can stand in a square as a wall (tall-wall, medium-wall, mini-wall). They use the same copies as the pillars, block movement, and block line of sight except the smallest.
+- Fixed: when the app moves the monsters, the one-time damage bonus from some defense abilities was counted twice. Moving a piece of a stage that is not revealed yet no longer makes it show up.
+
+## v0.0.91 - 2026-11-30
 - New map piece: the game's Platform & Vault. One big 9x9 piece, 2 levels high, used either way up: "platform" is a solid block you stand on, "vault" is a 7x7 room inside walls you can stand on top of. There is one of it, so a table holds one or the other.
 - Figures, props and floor tiles can stand on top of it, and monster movement, line of sight, ranges and the Problems check know about it.
 - To get the piece, run the "Game assets" import again (Options > Game assets); the import tool is downloaded again once for it.

@@ -13,8 +13,8 @@ extends RefCounted
 ## {"sight": SightLine context, "squares": {Vector3i (x, height, z): true}, "links": Array of [Vector3i lower, Vector3i upper, String "stair" | "ladder"]}.
 static func build(mission: MissionData, held_back: Dictionary = {}) -> Dictionary:
 	var floors: Dictionary = {}
-	_collect_floor(mission, held_back, mission.floor_placements, mission.floor_occupied_cells, floors)
-	_collect_floor(mission, held_back, mission.underlay_placements, mission.underlay_occupied_cells, floors)
+	_collect_floor(mission, held_back, mission.floor_placements, floors)
+	_collect_floor(mission, held_back, mission.underlay_placements, floors)
 	var blockers: Dictionary = {}
 	var props: Array[InteractableEntry] = []
 	for entry in mission.interactables:
@@ -107,13 +107,11 @@ static func _add_floor_cell(floors: Dictionary, height: int, cell: Vector3i) -> 
 	floors[height][Vector2i(cell.x, cell.z)] = true
 
 
-static func _collect_floor(mission: MissionData, held_back: Dictionary, placements: Array, occupied: Dictionary, floors: Dictionary) -> void:
-	var visible_origins: Dictionary = {}
+static func _collect_floor(mission: MissionData, held_back: Dictionary, placements: Array[TilePlacement], floors: Dictionary) -> void:
 	for placement in placements:
-		if not held_back.has(placement) and mission.is_effectively_visible(placement):
-			visible_origins[placement.origin_cell] = true
-	for fine: Vector3i in occupied:
-		if visible_origins.has(occupied[fine]):
+		if held_back.has(placement) or not mission.is_effectively_visible(placement):
+			continue
+		for fine in placement.cells():
 			if not floors.has(fine.y):
 				floors[fine.y] = {}
 			floors[fine.y][Vector2i(fine.x, fine.z)] = true

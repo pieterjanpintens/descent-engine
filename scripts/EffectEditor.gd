@@ -364,10 +364,10 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 
 	var type_option := OptionButton.new()
 	for entry in [["Set Variable", Effect.Type.SET_VARIABLE], ["Show Stage", Effect.Type.SHOW_STAGE], ["Remove Object", Effect.Type.REMOVE_OBJECT],
-			["Test", Effect.Type.RUN_TEST], ["Show Message", Effect.Type.SHOW_MESSAGE], ["Move Object", Effect.Type.MOVE_OBJECT],
+			["Test", Effect.Type.RUN_TEST], ["Show Message", Effect.Type.SHOW_MESSAGE], ["Move Object", Effect.Type.MOVE_OBJECT], ["Move Object By", Effect.Type.MOVE_OBJECT_BY],
 			["Math", Effect.Type.MATH], ["Spawn Monsters", Effect.Type.SPAWN_MONSTERS], ["Spawn Random Monsters", Effect.Type.SPAWN_RANDOM_MONSTERS], ["Loot", Effect.Type.LOOT],
 			["Show Object", Effect.Type.SHOW_OBJECT], ["Hide Object", Effect.Type.HIDE_OBJECT], ["Wake Monsters", Effect.Type.WAKE_MONSTERS], ["Ask Question", Effect.Type.ASK_QUESTION], ["If / Else", Effect.Type.IF_ELSE], ["Repeat", Effect.Type.REPEAT], ["Switch Table", Effect.Type.SWITCH_TABLE], ["Highlight Area", Effect.Type.HIGHLIGHT_AREA],
-			["Condition on Monsters", Effect.Type.CONDITION_MONSTERS], ["Damage Monsters", Effect.Type.DAMAGE_MONSTERS], ["Monster Target", Effect.Type.MONSTER_TARGET],
+			["Condition on Monsters", Effect.Type.CONDITION_MONSTERS], ["Damage Monsters", Effect.Type.DAMAGE_MONSTERS], ["Monster Boon", Effect.Type.MONSTER_BOON], ["Monster Target", Effect.Type.MONSTER_TARGET],
 			["Move Floor Tile", Effect.Type.MOVE_FLOOR_TILE], ["Monster Escapes", Effect.Type.MONSTER_ESCAPES]]:
 		if entry[1] == Effect.Type.MONSTER_ESCAPES and not is_same(effects_list, _defeat_list) and effect.type != entry[1]:
 			continue  # only a monster's own "When defeated" list can use it
@@ -574,6 +574,25 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 			_commit_field("Edit effect floor tile", func(): effect.target_object_id = floor_ids[index])
 	)
 	floor_box.add_child(floor_option)
+	## MOVE_OBJECT_BY - the same "Move by" fields for a prop or a hazard.
+	var move_by_option := OptionButton.new()
+	var move_by_ids: Array[String] = []
+	if allow_self:
+		move_by_option.add_item("Self (this object)")
+		move_by_ids.append(Effect.SELF_ID)
+	var movable_nodes: Array = []
+	movable_nodes.append_array(mission.interactables)
+	movable_nodes.append_array(mission.underlay_placements)
+	for node in movable_nodes:
+		move_by_option.add_item("%s (%s)" % [node.reference_name if node.reference_name != "" else node.mesh_item_name, node.origin_cell])
+		move_by_ids.append(node.id)
+	move_by_option.select(move_by_ids.find(effect.target_object_id))
+	move_by_option.tooltip_text = "The prop or hazard that moves, from where it is at that moment (firing it again moves it further). For a floor tile with what stands on it, use Move Floor Tile."
+	move_by_option.item_selected.connect(func(index: int):
+		if index >= 0 and index < move_by_ids.size():
+			_commit_field("Edit effect target object", func(): effect.target_object_id = move_by_ids[index])
+	)
+	floor_box.add_child(move_by_option)
 	var offset_label := Label.new()
 	offset_label.text = "Move by"
 	floor_box.add_child(offset_label)
@@ -593,7 +612,7 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 	for spin in offset_spins:
 		spin.value_changed.connect(func(_v):
 			var new_offset := Vector3i(int(offset_spins[0].value), int(offset_spins[1].value), int(offset_spins[2].value))
-			_commit_field("Edit effect floor offset", func(): effect.move_offset = new_offset)
+			_commit_field("Edit effect move offset", func(): effect.move_offset = new_offset)
 		)
 	row.add_child(floor_box)
 
@@ -751,6 +770,28 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 	)
 	damage_box.add_child(damage_spin)
 	monster_box.add_child(damage_box)
+	## MONSTER_BOON - what the monsters get and how much.
+	var boon_box := HBoxContainer.new()
+	var boon_option := OptionButton.new()
+	boon_option.add_item("Extra damage", Effect.MonsterBoon.DAMAGE)
+	boon_option.add_item("Extra speed", Effect.MonsterBoon.SPEED)
+	boon_option.add_item("Heal", Effect.MonsterBoon.HEAL)
+	boon_option.select(boon_option.get_item_index(effect.monster_boon))
+	boon_option.tooltip_text = "Extra damage and extra speed last until the end of the round (after the monster phase). Heal happens at once, and only wounded monsters are picked."
+	boon_option.item_selected.connect(func(index: int):
+		var picked := boon_option.get_item_id(index) as Effect.MonsterBoon
+		_commit_field("Edit monster boon", func(): effect.monster_boon = picked)
+	)
+	boon_box.add_child(boon_option)
+	var boon_spin := SpinBox.new()
+	boon_spin.min_value = 1
+	boon_spin.max_value = 999
+	boon_spin.value = effect.boon_amount
+	boon_spin.value_changed.connect(func(new_value: float):
+		_commit_field("Edit boon amount", func(): effect.boon_amount = int(new_value))
+	)
+	boon_box.add_child(boon_spin)
+	monster_box.add_child(boon_box)
 	## MONSTER_TARGET - the rule put in front of their own target rules (FIXED_HERO: which hero), or back to their own rules.
 	var rule_box := HBoxContainer.new()
 	rule_box.add_child(_label("Go for:"))
@@ -843,7 +884,8 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 		spawn_monsters_button.visible = spawns_monsters
 		surprise_button.visible = spawns_monsters
 		random_count_box.visible = type == Effect.Type.SPAWN_RANDOM_MONSTERS
-		monster_box.visible = type == Effect.Type.CONDITION_MONSTERS or type == Effect.Type.DAMAGE_MONSTERS or type == Effect.Type.MONSTER_TARGET
+		monster_box.visible = type == Effect.Type.CONDITION_MONSTERS or type == Effect.Type.DAMAGE_MONSTERS or type == Effect.Type.MONSTER_TARGET or type == Effect.Type.MONSTER_BOON
+		boon_box.visible = type == Effect.Type.MONSTER_BOON
 		condition_option.visible = type == Effect.Type.CONDITION_MONSTERS
 		damage_box.visible = type == Effect.Type.DAMAGE_MONSTERS
 		rule_box.visible = type == Effect.Type.MONSTER_TARGET
@@ -864,12 +906,19 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 		escape_box.visible = type == Effect.Type.MONSTER_ESCAPES
 		refresh_branch_button.call()
 		move_cell_box.visible = type == Effect.Type.MOVE_OBJECT
-		floor_box.visible = type == Effect.Type.MOVE_FLOOR_TILE
+		floor_box.visible = type == Effect.Type.MOVE_FLOOR_TILE or type == Effect.Type.MOVE_OBJECT_BY
+		floor_option.visible = type == Effect.Type.MOVE_FLOOR_TILE
+		move_by_option.visible = type == Effect.Type.MOVE_OBJECT_BY
+		for option in [[floor_option, floor_ids], [move_by_option, move_by_ids], [object_option, object_ids]]:
+			option[0].select((option[1] as Array).find(effect.target_object_id))  # the three pickers share one target
 		math_box.visible = type == Effect.Type.MATH
 	update_visibility.call()
 	type_option.item_selected.connect(func(_index):
 		var new_type: int = type_option.get_selected_id()
 		_commit_field("Edit effect type", func(): effect.type = new_type)
+		if new_type == Effect.Type.MOVE_OBJECT_BY and effect.move_offset == Vector3i(0, 1, 0):
+			offset_spins[0].value = 1  # a lift's "one level up" makes no sense for a prop: start at one square along X
+			offset_spins[1].value = 0
 		update_visibility.call()
 	)
 

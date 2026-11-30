@@ -307,6 +307,10 @@ func refresh_monsters(monsters: Array) -> void:
 			status.append(tr("Unaware"))
 		for condition in monster.conditions:
 			status.append(MonsterCondition.display_name(condition))
+		if monster.damage_round_bonus != 0:
+			status.append(tr("Damage %+d") % monster.damage_round_bonus)
+		if monster.speed_round_bonus != 0:
+			status.append(tr("Speed %+d") % monster.speed_round_bonus)
 		info["plate"] = {"name": monster.display_name(), "level": monster.level, "hitpoints": monster.hitpoints,
 			"max_hitpoints": monster.max_hitpoints, "defense": monster.effective_defense(),
 			"weaknesses": monster.weaknesses, "resistances": monster.resistances, "immunities": monster.immunities,

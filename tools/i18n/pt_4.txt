@@ -171,3 +171,8 @@ P6|Você tem %d jogo salvo de uma versão anterior desta campanha. Transferi-lo 
 1045|Missão secundária
 1046|História
 1047|OK
+1048|%s causa %d de dano extra até o fim da rodada.
+1049|%s tem %d de velocidade extra até o fim da rodada.
+1050|%s recupera %d pontos de vida (agora %d).
+1051|Dano %+d
+1052|Velocidade %+d

@@ -2940,6 +2940,21 @@ msgstr "Příběh"
 msgid "OK"
 msgstr "OK"
 
+msgid "%s deals %d extra damage until the end of the round."
+msgstr "%s způsobuje %d zranění navíc do konce kola."
+
+msgid "%s has %d extra speed until the end of the round."
+msgstr "%s má %d rychlosti navíc do konce kola."
+
+msgid "%s recovers %d hitpoints (now %d)."
+msgstr "%s si vyléčí %d životů (nyní %d)."
+
+msgid "Damage %+d"
+msgstr "Zranění %+d"
+
+msgid "Speed %+d"
+msgstr "Rychlost %+d"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d pro %d hráče)"

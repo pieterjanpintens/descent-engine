@@ -46,7 +46,7 @@ func show_pieces(pieces: Array, with_labels: bool) -> void:
 			set[c] = true
 		var sum := Vector3.ZERO
 		for c: Vector3i in cells:
-			var o: Vector3 = grid.map_to_local(c)
+			var o: Vector3 = grid.map_to_local(c) + Vector3(0, layered_map.raise_at(c), 0)
 			sum += o + Vector3(cs.x / 2.0, lift, cs.z / 2.0)
 			for side in [Vector3i(-1, 0, 0), Vector3i(1, 0, 0), Vector3i(0, 0, -1), Vector3i(0, 0, 1)]:
 				if set.has(c + side):
@@ -103,7 +103,8 @@ func _cells_of(pieces: Array) -> Dictionary:
 		var kind: String = "prop" if piece["bucket"] == "pillar" else piece["bucket"]
 		by_kind[kind][piece["node"].origin_cell] = piece["node"]
 	var result := {}
-	_collect(result, by_kind["floor"], mission.floor_occupied_cells)
+	for node: TilePlacement in by_kind["floor"].values():
+		result[node] = node.cells()
 	_collect(result, by_kind["underlay"], mission.underlay_occupied_cells)
 	_collect(result, by_kind["prop"], mission.occupied_cells)
 	return result

@@ -2940,6 +2940,21 @@ msgstr "Historia"
 msgid "OK"
 msgstr "OK"
 
+msgid "%s deals %d extra damage until the end of the round."
+msgstr "%s inflige %d de daño adicional hasta el final de la ronda."
+
+msgid "%s has %d extra speed until the end of the round."
+msgstr "%s tiene %d de velocidad adicional hasta el final de la ronda."
+
+msgid "%s recovers %d hitpoints (now %d)."
+msgstr "%s recupera %d puntos de vida (ahora %d)."
+
+msgid "Damage %+d"
+msgstr "Daño %+d"
+
+msgid "Speed %+d"
+msgstr "Velocidad %+d"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d para %d jugador)"

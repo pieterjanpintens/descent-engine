@@ -2940,6 +2940,21 @@ msgstr "Opowieść"
 msgid "OK"
 msgstr "OK"
 
+msgid "%s deals %d extra damage until the end of the round."
+msgstr "%s zadaje %d dodatkowych obrażeń do końca rundy."
+
+msgid "%s has %d extra speed until the end of the round."
+msgstr "%s ma %d dodatkowej szybkości do końca rundy."
+
+msgid "%s recovers %d hitpoints (now %d)."
+msgstr "%s odzyskuje %d punktów życia (teraz %d)."
+
+msgid "Damage %+d"
+msgstr "Obrażenia %+d"
+
+msgid "Speed %+d"
+msgstr "Szybkość %+d"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d dla %d gracza)"

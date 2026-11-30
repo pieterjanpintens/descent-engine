@@ -52,6 +52,7 @@ var _token_option: OptionButton
 var _name_edit: LineEdit
 var _visible_check: CheckBox
 var _show_name_check: CheckBox  ## props only: InteractableEntry.props["show_name"]
+var _stacked_check: CheckBox  ## floor tiles only: TilePlacement.stacked
 var _interactible_check: CheckBox  ## props only: InteractableEntry.props["interactible"]
 var _actions_button: Button
 
@@ -160,6 +161,13 @@ func _build_object_fields() -> void:
 	_visible_check.text = "Visible"
 	_visible_check.toggled.connect(_on_visible_toggled)
 	_object_content.add_child(_visible_check)
+
+	_stacked_check = CheckBox.new()
+	_stacked_check.text = "Can lie on top of other tiles"
+	_stacked_check.tooltip_text = "For a lift: the tile may share squares with another floor tile, a platform or the vault's walls at its level, and is then drawn lying on top of it. Elsewhere (held by a pillar) it looks like any floor tile."
+	_stacked_check.toggled.connect(_on_stacked_toggled)
+	_stacked_check.visible = false
+	_object_content.add_child(_stacked_check)
 
 	_interactible_check = CheckBox.new()
 	_interactible_check.text = "Interactible"
@@ -271,6 +279,7 @@ func _show_single(type: CreatorOutline.SelectionType, id: String) -> void:
 		_visible_check.disabled = true
 		_show_name_check.visible = false
 		_interactible_check.visible = false
+		_stacked_check.visible = false
 		_actions_button.visible = false
 		_macros_box.visible = false
 		_description_box.visible = false
@@ -300,6 +309,9 @@ func _show_single(type: CreatorOutline.SelectionType, id: String) -> void:
 	_show_name_check.visible = _current_node is InteractableEntry
 	if _current_node is InteractableEntry:
 		_show_name_check.button_pressed = (_current_node as InteractableEntry).shows_name()
+	_stacked_check.visible = _current_node is TilePlacement and (_current_node as TilePlacement).layer == TilePlacement.Layer.FLOOR
+	if _stacked_check.visible:
+		_stacked_check.button_pressed = (_current_node as TilePlacement).stacked
 	_interactible_check.visible = _current_node is InteractableEntry
 	if _current_node is InteractableEntry:
 		_interactible_check.button_pressed = bool((_current_node as InteractableEntry).props.get("interactible", true))
@@ -731,6 +743,16 @@ func _on_show_name_toggled(pressed: bool) -> void:
 			entry.props.erase("show_name")  # false is the default - keep the dictionary clean
 	)
 	layered_map.notify_objects_changed()
+
+
+func _on_stacked_toggled(pressed: bool) -> void:
+	var placement := _current_node as TilePlacement
+	if _suppress_field_signals or placement == null:
+		return
+	operation_history.record("Set stacked", func():
+		placement.stacked = pressed
+		layered_map.rebuild_floor_tiles()  # a stacked tile owns the squares it shares
+	)
 
 
 func _on_interactible_toggled(pressed: bool) -> void:

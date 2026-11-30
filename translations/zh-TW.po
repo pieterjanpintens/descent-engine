@@ -2940,6 +2940,21 @@ msgstr "故事"
 msgid "OK"
 msgstr "OK"
 
+msgid "%s deals %d extra damage until the end of the round."
+msgstr "%s 在本輪結束前額外造成 %d 點傷害。"
+
+msgid "%s has %d extra speed until the end of the round."
+msgstr "%s 在本輪結束前額外獲得 %d 點速度。"
+
+msgid "%s recovers %d hitpoints (now %d)."
+msgstr "%s 恢復 %d 點生命值（現在 %d）。"
+
+msgid "Damage %+d"
+msgstr "傷害 %+d"
+
+msgid "Speed %+d"
+msgstr "速度 %+d"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] "（%d，%d 名玩家時）"

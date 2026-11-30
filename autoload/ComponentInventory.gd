@@ -43,6 +43,8 @@ const MESH_TO_GROUP: Dictionary = {
 	"dragonarch": "dragon_set", "dragonhead": "dragon_set",
 	# The vault and the platform are the same physical piece, one way up or the other.
 	"vault": "vault_platform", "platform": "vault_platform",
+	# A pillar standing in a square as a wall is the same piece (WallPieces).
+	"tall-wall": "tall", "medium-wall": "medium", "mini-wall": "mini",
 }
 
 ## Max physical count per group. -1 or missing = untracked/unlimited (no

@@ -171,3 +171,8 @@ P6|Hai %d salvataggio di una versione precedente di questa campagna. Spostarlo o
 1045|Missione secondaria
 1046|Storia
 1047|OK
+1048|%s infligge %d danni extra fino alla fine del round.
+1049|%s ha %d di velocità extra fino alla fine del round.
+1050|%s recupera %d punti vita (ora %d).
+1051|Danni %+d
+1052|Velocità %+d

@@ -150,7 +150,7 @@ static func stair_tops(map: LayeredMap, mission: MissionData) -> Dictionary:
 		if item >= 0 and grid.mesh_library.get_item_mesh(item) != null:
 			meshes[item] = [grid.mesh_library.get_item_mesh(item).get_faces(), grid.mesh_library.get_item_mesh_transform(item)]
 	for entry in mission.interactables:
-		var id := grid.get_cell_item(entry.origin_cell)
+		var id := LayeredMap.plain_item(grid.get_cell_item(entry.origin_cell))
 		if not (entry.mesh_item_name == "stair" or BuildRules.is_bridge(entry.mesh_item_name)) or not meshes.has(id):
 			continue
 		var faces: PackedVector3Array = meshes[id][0]

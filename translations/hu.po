@@ -2940,6 +2940,21 @@ msgstr "Történet"
 msgid "OK"
 msgstr "OK"
 
+msgid "%s deals %d extra damage until the end of the round."
+msgstr "%s %d további sebzést okoz a kör végéig."
+
+msgid "%s has %d extra speed until the end of the round."
+msgstr "%s %d további sebességet kap a kör végéig."
+
+msgid "%s recovers %d hitpoints (now %d)."
+msgstr "%s %d életpontot visszanyer (most %d)."
+
+msgid "Damage %+d"
+msgstr "Sebzés %+d"
+
+msgid "Speed %+d"
+msgstr "Sebesség %+d"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d, %d játékos esetén)"

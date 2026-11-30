@@ -108,6 +108,7 @@ func _ready() -> void:
 	# importer tool against their own install) in place of the shipped
 	# placeholders. A no-op if no override files are present.
 	OfficialAssetOverrides.apply_overrides(floor_grid.mesh_library)
+	WallPieces.add_to(floor_grid.mesh_library, floor_grid.cell_size)
 
 	_setup_spawn_overlay()
 	_setup_monster_overlay()
@@ -116,6 +117,7 @@ func _ready() -> void:
 	_highlight_overlay_mesh = ImmediateMesh.new()
 	_highlight_overlay = _make_overlay_node(_highlight_overlay_mesh)
 	mission_objects_changed.connect(_sync_editor_hidden)
+	mission_objects_changed.connect(_update_raised)
 
 
 ## Id of the blocker the Creator is drawing into (drawn more opaque), see CreatorController.active_los_blocker_id.
@@ -504,7 +506,7 @@ func get_tile_square_world_corners(cell: Vector3i) -> Array[Vector3]:
 	var near_fine_cell := Vector3i(cell.x * cpt - cpt, cell.y, cell.z * cpt - cpt)
 	var corner_local: Vector3 = floor_grid.map_to_local(near_fine_cell)
 	var size := Vector3(cpt * floor_grid.cell_size.x, 0, cpt * floor_grid.cell_size.z)
-	var lift := Vector3(0, floor_thickness + 0.02, 0)
+	var lift := Vector3(0, floor_thickness + 0.02 + raise_at(near_fine_cell), 0)
 	return [
 		floor_grid.to_global(corner_local + lift),
 		floor_grid.to_global(corner_local + Vector3(size.x, 0, 0) + lift),
@@ -666,14 +668,15 @@ func move_node(id: String, new_origin: Vector3i) -> bool:
 		var old_origin := entry.origin_cell
 		if old_origin == new_origin:
 			return false
-		if prop_grid.get_cell_item(new_origin) != GridMap.INVALID_CELL_ITEM:
+		if prop_grid.get_cell_item(new_origin) != GridMap.INVALID_CELL_ITEM or _find_interactable(new_origin) != null:
 			return false
 		var item_id := find_item_id(prop_grid, entry.mesh_item_name)
 		if item_id == -1:
 			return false
 		FootprintRegistry.clear_occupied(mission, old_origin, entry.footprint)
 		prop_grid.set_cell_item(old_origin, GridMap.INVALID_CELL_ITEM)
-		prop_grid.set_cell_item(new_origin, item_id, entry.orientation)
+		if not left_unpainted(entry):  # a piece of a stage that is not revealed stays unseen
+			prop_grid.set_cell_item(new_origin, item_id, entry.orientation)
 		entry.origin_cell = new_origin
 		FootprintRegistry.mark_occupied(mission, new_origin, entry.footprint)
 		mission_objects_changed.emit()
@@ -687,11 +690,15 @@ func move_node(id: String, new_origin: Vector3i) -> bool:
 		var grid := floor_grid if placement.layer == TilePlacement.Layer.FLOOR else underlay_grid
 		if grid.get_cell_item(new_origin) != GridMap.INVALID_CELL_ITEM:
 			return false
+		for other in mission.floor_placements if grid == floor_grid else mission.underlay_placements:
+			if other.origin_cell == new_origin:  # an unpainted one
+				return false
 		var item_id := find_item_id(grid, placement.mesh_item_name)
 		if item_id == -1:
 			return false
 		grid.set_cell_item(old_origin, GridMap.INVALID_CELL_ITEM)
-		grid.set_cell_item(new_origin, item_id, placement.orientation)
+		if not left_unpainted(placement):
+			grid.set_cell_item(new_origin, item_id, placement.orientation)
 		placement.origin_cell = new_origin  # see this function's own doc - lets the rebuild's own carry-over logic re-adopt this exact object
 		if placement.layer == TilePlacement.Layer.FLOOR:
 			rebuild_floor_tiles()
@@ -714,15 +721,20 @@ func move_floor_tile(id: String, offset: Vector3i) -> Dictionary:
 	var fine_offset := Vector3i(offset.x * cpt, offset.y, offset.z * cpt)
 	var origin := placement.origin_cell
 	var cells: Dictionary = {}
-	for cell: Vector3i in mission.floor_occupied_cells:
-		if mission.floor_occupied_cells[cell] == origin:
-			cells[cell] = true
+	for cell in placement.cells():
+		cells[cell] = true
 	if cells.is_empty():
 		return {}
-	for cell: Vector3i in cells:
-		var target := cell + fine_offset
-		if mission.floor_occupied_cells.has(target) and mission.floor_occupied_cells[target] != origin:
-			return {}  # another floor tile is there
+	for other in mission.floor_placements:
+		if other == placement:
+			continue
+		if other.origin_cell == origin + fine_offset:
+			return {}  # the board grid holds one tile per anchor cell
+		if placement.stacked or other.stacked:
+			continue  # it may end on top of (or under) the other one
+		for cell in other.cells():
+			if cells.has(cell - fine_offset):
+				return {}  # another floor tile is there
 	# the props standing on it
 	var riders: Array[InteractableEntry] = []
 	var rider_origins: Dictionary = {}
@@ -809,11 +821,9 @@ func rebuild_floor_tiles(new_placement_parent_id: String = "") -> void:
 	mission.floor_placements.clear()
 	mission.floor_occupied_cells.clear()
 
-	for origin in floor_grid.get_used_cells():
-		_write_tile_footprint(origin, old_by_cell, new_placement_parent_id)
-
-	# Pieces of a stage hidden with the eye are not painted, so the scan above
-	# cannot see them - keep them as they are.
+	# Pieces of a stage hidden with the eye are not painted, so the scan below
+	# cannot see them - keep them as they are. (Before the painted ones: where a stacked
+	# tile overlaps another, the one on the table owns the cells.)
 	for placement in hidden_old:
 		if floor_grid.get_cell_item(placement.origin_cell) != GridMap.INVALID_CELL_ITEM:
 			continue  # something was painted on its spot meanwhile
@@ -821,6 +831,17 @@ func rebuild_floor_tiles(new_placement_parent_id: String = "") -> void:
 		var footprint := FootprintRegistry.rotate_footprint(FootprintRegistry.get_footprint(placement.mesh_item_name), basis)
 		mission.floor_placements.append(placement)
 		_register_floor_cells(placement.origin_cell, placement.mesh_item_name, footprint)
+
+	# Stacked tiles last: they own the cells they share with the tile under them (a click picks the one on top).
+	var stacked_origins: Array[Vector3i] = []
+	for origin in floor_grid.get_used_cells():
+		var old: TilePlacement = old_by_cell.get(origin)
+		if old != null and old.stacked:
+			stacked_origins.append(origin)
+		else:
+			_write_tile_footprint(origin, old_by_cell, new_placement_parent_id)
+	for origin in stacked_origins:
+		_write_tile_footprint(origin, old_by_cell, new_placement_parent_id)
 
 	mission_objects_changed.emit()
 
@@ -857,6 +878,7 @@ func _write_tile_footprint(origin: Vector3i, old_by_cell: Dictionary, new_placem
 		placement.parent_id = old.parent_id
 		placement.reference_name = old.reference_name
 		placement.visible = old.visible
+		placement.stacked = old.stacked
 	else:
 		placement.id = mission.allocate_object_id()
 		placement.parent_id = new_placement_parent_id
@@ -1156,6 +1178,105 @@ func _paint_all() -> void:
 			push_warning("No MeshLibrary item named '%s' - skipping prop at %s" % [entry.mesh_item_name, entry.origin_cell])
 			continue
 		prop_grid.set_cell_item(entry.origin_cell, item_id, entry.orientation)
+	_update_raised()
+
+
+# ---------------------------------------------------------------- stacked floor tiles (TilePlacement.stacked)
+
+## A GridMap cannot shift one cell, so a raised piece is painted with a COPY of its MeshLibrary item (same name, id + this) whose mesh and
+## collision shapes sit one tile thickness higher. Code that lists a library's items must skip these ids (is_raised_item()).
+const RAISED_ITEM_IDS := 10000  # (a GridMap cell keeps its item in 16 bits)
+
+var _raised_cells: Dictionary = {}  ## fine cell -> true: the cells of the floor tiles that lie on top of another one right now
+
+
+static func is_raised_item(item_id: int) -> bool:
+	return item_id >= RAISED_ITEM_IDS
+
+
+## The item id without the raise.
+static func plain_item(item_id: int) -> int:
+	return item_id - RAISED_ITEM_IDS if is_raised_item(item_id) else item_id
+
+
+## How much higher than usual the floor surface is at fine cell `cell` (0 unless a tile lies on top of another there).
+func raise_at(cell: Vector3i) -> float:
+	return floor_thickness if _raised_cells.has(cell) else 0.0
+
+
+func _raised_item(library: MeshLibrary, item_id: int) -> int:
+	var raised := item_id + RAISED_ITEM_IDS
+	if library.get_item_list().has(raised):
+		return raised
+	var up := Transform3D(Basis.IDENTITY, Vector3(0, floor_thickness, 0))
+	library.create_item(raised)
+	library.set_item_name(raised, library.get_item_name(item_id))
+	library.set_item_mesh(raised, library.get_item_mesh(item_id))
+	library.set_item_mesh_transform(raised, up * library.get_item_mesh_transform(item_id))
+	library.set_item_mesh_cast_shadow(raised, library.get_item_mesh_cast_shadow(item_id))
+	var shapes := library.get_item_shapes(item_id)  # [shape, transform, shape, transform...]
+	for index in range(1, shapes.size(), 2):
+		shapes[index] = up * (shapes[index] as Transform3D)
+	library.set_item_shapes(raised, shapes)
+	return raised
+
+
+## Works out which stacked floor tiles lie on top of something at their level - another floor tile, or a platform / the vault's wall tops - and
+## paints those, and the props standing on them, one tile thickness higher. Everything else is painted plain. Only what is painted counts.
+func _update_raised() -> void:
+	if mission == null or floor_grid.mesh_library == null:
+		return
+	var stacked: Array[TilePlacement] = []
+	var under: Dictionary = {}  # fine cells something can lie on
+	for placement in mission.floor_placements:
+		if placement.stacked and _is_painted(floor_grid, placement.origin_cell):
+			stacked.append(placement)
+	if stacked.is_empty() and _raised_cells.is_empty():
+		return
+	if not stacked.is_empty():
+		for placement in mission.floor_placements:
+			if not placement.stacked and _is_painted(floor_grid, placement.origin_cell):
+				for cell in placement.cells():
+					under[cell] = true
+		for entry in mission.interactables:
+			if BuildRules.TERRAIN_FLOORS.has(entry.mesh_item_name) and _is_painted(prop_grid, entry.origin_cell):
+				var covered: Array[Vector3i] = []
+				for offset in entry.footprint:
+					covered.append(entry.origin_cell + offset)
+				under.merge(BuildRules.terrain_floor_cells(entry.mesh_item_name, entry.origin_cell.y, covered))
+	_raised_cells = {}
+	for placement in stacked:
+		var cells := placement.cells()
+		var on_top := false
+		for cell in cells:
+			if under.has(cell):
+				on_top = true
+				break
+		if on_top:
+			for cell in cells:
+				_raised_cells[cell] = true
+		_set_raised(floor_grid, placement.origin_cell, on_top)
+	for placement in mission.floor_placements:
+		if not placement.stacked:
+			_set_raised(floor_grid, placement.origin_cell, false)
+	for entry in mission.interactables:
+		var on_raised := not entry.footprint.is_empty()
+		for offset in entry.footprint:
+			if not _raised_cells.has(entry.origin_cell + offset):
+				on_raised = false
+				break
+		_set_raised(prop_grid, entry.origin_cell, on_raised)
+
+
+func _is_painted(grid: GridMap, cell: Vector3i) -> bool:
+	return grid.get_cell_item(cell) != GridMap.INVALID_CELL_ITEM
+
+
+func _set_raised(grid: GridMap, cell: Vector3i, raised: bool) -> void:
+	var item := grid.get_cell_item(cell)
+	if item == GridMap.INVALID_CELL_ITEM or is_raised_item(item) == raised:
+		return
+	grid.set_cell_item(cell, _raised_item(grid.mesh_library, item) if raised else plain_item(item), grid.get_cell_item_orientation(cell))
 
 
 ## Call after mutating a MissionGroup/OutlineNode's `visible` field

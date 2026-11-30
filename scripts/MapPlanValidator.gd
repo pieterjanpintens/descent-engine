@@ -55,6 +55,9 @@ static func known_meshes() -> Dictionary:
 		if original != null:
 			for item_id in original.get_item_list():
 				_known_meshes[original.get_item_name(item_id)] = true
+		for wall: String in WallPieces.PILLAR_OF:  # made from the pillars when a library is put to use
+			if _known_meshes.has(WallPieces.PILLAR_OF[wall]):
+				_known_meshes[wall] = true
 	return _known_meshes
 
 
@@ -164,17 +167,10 @@ static func _run_checks(pieces: Array[Dictionary], creatures: Array[Dictionary],
 static func validate_mission(mission: MissionData) -> Dictionary:
 	var result := {"ok": false, "errors": [], "warnings": [], "pieces": [], "starts": [], "spawns": [], "usage": {}, "bounds": Rect2i(), "heights": []}
 	var pieces: Array[Dictionary] = []
-	var cells_by_origin: Dictionary = {}  # origin -> Array[Vector3i]
-	for occupied in [mission.floor_occupied_cells, mission.underlay_occupied_cells]:
-		for fine: Vector3i in occupied:
-			var origin: Vector3i = occupied[fine]
-			if not cells_by_origin.has(origin):
-				cells_by_origin[origin] = []
-			cells_by_origin[origin].append(fine)
 	for placement in mission.floor_placements:
-		_add_tile_piece(pieces, placement, "floor", cells_by_origin)
+		_add_tile_piece(pieces, placement, "floor")
 	for placement in mission.underlay_placements:
-		_add_tile_piece(pieces, placement, "underlay", cells_by_origin)
+		_add_tile_piece(pieces, placement, "underlay")
 	for entry in mission.interactables:
 		var cells: Array[Vector3i] = []
 		for offset in entry.footprint:
@@ -225,6 +221,7 @@ static func validate_mission(mission: MissionData) -> Dictionary:
 	_check_blank_conditions(mission, result)
 	_check_highlight_targets(mission, result)
 	_check_floor_moves(mission, result)
+	_check_object_moves(mission, result)
 	_check_macros(mission, result)
 	_check_table_targets(mission, result)
 	_check_start_visibility(mission, result)
@@ -383,7 +380,7 @@ static func _check_highlight_targets(mission: MissionData, result: Dictionary) -
 static func _check_floor_moves(mission: MissionData, result: Dictionary) -> void:
 	var tiles := {}
 	for placement in mission.floor_placements:
-		tiles[placement.id] = true
+		tiles[placement.id] = placement
 	for effect in mission.all_effects():
 		if effect.type != Effect.Type.MOVE_FLOOR_TILE:
 			continue
@@ -393,6 +390,45 @@ static func _check_floor_moves(mission: MissionData, result: Dictionary) -> void
 			_add(result, "error", "missing_floor_tile", -1, "A Move Floor Tile effect points at a floor tile that no longer exists (deleted?), so nothing moves. Open the effect and pick another.")
 		elif effect.move_offset == Vector3i.ZERO:
 			_add(result, "warning", "floor_move_zero", -1, "A Move Floor Tile effect moves its tile by 0, so nothing moves.")
+		else:
+			var problem := _floor_move_problem(mission, tiles[effect.target_object_id], effect.move_offset)
+			if problem != "":
+				_add(result, "warning", "floor_move_blocked", -1, problem)
+
+
+## A Move Object By effect needs a piece that exists and an offset, else nothing moves.
+static func _check_object_moves(mission: MissionData, result: Dictionary) -> void:
+	for effect in mission.all_effects():
+		if effect.type != Effect.Type.MOVE_OBJECT_BY:
+			continue
+		if effect.target_object_id == "":
+			_add(result, "error", "no_move_object", -1, "A Move Object By effect has no object chosen, so nothing moves. Open the effect and pick one.")
+		elif effect.target_object_id != Effect.SELF_ID and mission.find_node_by_id(effect.target_object_id) == null:
+			_add(result, "error", "missing_move_object", -1, "A Move Object By effect points at an object that no longer exists (deleted?), so nothing moves. Open the effect and pick another.")
+		elif effect.move_offset == Vector3i.ZERO:
+			_add(result, "warning", "object_move_zero", -1, "A Move Object By effect moves its object by 0, so nothing moves.")
+
+
+## What a Move Floor Tile effect would run into when its tile stands where it is drawn ("" = nothing).
+static func _floor_move_problem(mission: MissionData, tile: TilePlacement, offset: Vector3i) -> String:
+	var cpt := FootprintRegistry.CELLS_PER_TILE
+	var fine_offset := Vector3i(offset.x * cpt, offset.y, offset.z * cpt)
+	var cells := {}
+	for cell in tile.cells():
+		cells[cell + fine_offset] = true
+	var title := tile.reference_name if tile.reference_name != "" else tile.mesh_item_name
+	for other in mission.floor_placements:
+		if other == tile:
+			continue
+		var other_title := other.reference_name if other.reference_name != "" else other.mesh_item_name
+		if other.origin_cell == tile.origin_cell + fine_offset:
+			return "A Move Floor Tile effect would put \"%s\" exactly on the anchor point of \"%s\" (a limit of the board grid), so it would not move. Move or turn one of them." % [title, other_title]
+		if tile.stacked or other.stacked:
+			continue
+		for cell in other.cells():
+			if cells.has(cell):
+				return "A Move Floor Tile effect would move \"%s\" onto \"%s\", so it would not move. Tick \"Can lie on top of other tiles\" on the moving tile if it is a lift that ends on top of the other." % [title, other_title]
+	return ""
 
 
 ## A condition with no variable chosen (what "Add condition" creates) can never hold, so whatever it guards - an action, a trigger, an
@@ -522,16 +558,15 @@ static func _objective_label(node: MissionObjective) -> String:
 	return "\"%s\"" % (text if text.length() <= 48 else text.substr(0, 45) + "...")
 
 
-static func _add_tile_piece(pieces: Array[Dictionary], placement: TilePlacement, layer: String, cells_by_origin: Dictionary) -> void:
-	var cells: Array[Vector3i] = []
-	for fine: Vector3i in cells_by_origin.get(placement.origin_cell, []):
-		cells.append(fine)
+static func _add_tile_piece(pieces: Array[Dictionary], placement: TilePlacement, layer: String) -> void:
+	var cells := placement.cells()
 	if cells.is_empty():
 		return
 	var piece := _mission_piece(pieces.size(), placement.mesh_item_name, layer, placement, cells)
 	piece["support_cells"] = [] as Array[Vector3i]
 	piece["solid_cells"] = [] as Array[Vector3i]
 	piece["sight_cells"] = [] as Array[Vector3i]
+	piece["stacked"] = layer == "floor" and placement.stacked
 	pieces.append(piece)
 
 
@@ -717,6 +752,8 @@ static func _check_overlaps(pieces: Array[Dictionary], result: Dictionary) -> vo
 				if owner_of.has(key):
 					var other: Dictionary = owner_of[key]
 					var pair := "%d-%d" % [other["index"], piece["index"]]
+					if bool(piece.get("stacked", false)) or bool(other.get("stacked", false)):
+						continue  # a lift may lie on top of another tile
 					if layer == "prop" and (_inside(piece, other) or _inside(other, piece)):
 						continue  # one prop entirely inside another is the legitimate case (a gate in an archway's passage)
 					if not reported.has(pair):
@@ -862,12 +899,18 @@ static func _support_map(pieces: Array[Dictionary], standing: Dictionary) -> Dic
 
 ## A floor above the ground needs something under it that reaches exactly its height.
 static func _check_floor_support(pieces: Array[Dictionary], support: Dictionary, result: Dictionary) -> void:
+	var floors: Dictionary = {}  # cells of the floor tiles a stacked tile can lie on
+	for piece in pieces:
+		if piece["layer"] == "floor" and not bool(piece.get("stacked", false)):
+			for cell in piece["cells"]:
+				floors[Vector3i(cell.x, piece["height"], cell.z)] = true
 	for piece in pieces:
 		if piece["layer"] != "floor" or piece["height"] == 0:
 			continue
 		var held := false
 		for cell in piece["cells"]:
-			if support.has(Vector3i(cell.x, piece["height"], cell.z)):
+			var key := Vector3i(cell.x, piece["height"], cell.z)
+			if support.has(key) or (bool(piece.get("stacked", false)) and floors.has(key)):
 				held = true
 				break
 		if not held:

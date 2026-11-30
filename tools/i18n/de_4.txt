@@ -171,3 +171,8 @@ P6|Ihr habt %d Spielstand einer älteren Version dieser Kampagne. Jetzt auf die 
 1045|Nebenquest
 1046|Geschichte
 1047|OK
+1048|%s verursacht %d zusätzlichen Schaden bis zum Ende der Runde.
+1049|%s hat %d zusätzliche Geschwindigkeit bis zum Ende der Runde.
+1050|%s erhält %d Lebenspunkte zurück (jetzt %d).
+1051|Schaden %+d
+1052|Geschwindigkeit %+d
