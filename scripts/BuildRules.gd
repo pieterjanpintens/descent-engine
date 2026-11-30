@@ -22,6 +22,8 @@ const SUPPORT_RISES := {
 	"tall": [1, 2, 3],
 	"stair": [1],      # only its high 2x1 end (see support_offsets)
 	"archway": [3],    # the top of an archway (the gate is NOT a supporting structure)
+	"platform": [2],   # the whole top of the platform
+	"vault": [2],      # the top of the vault's walls (its outer ring, see support_offsets)
 }
 
 ## The ARCHWAY is also a CEILING (the gate is not): its top is a solid 3 units above their floor, so a figure of 2 fits under one but a Centurion (6) does not.
@@ -118,7 +120,56 @@ static func bridge_middle_cells(cells: Array) -> Array[Vector3i]:
 ## other way round for sight - its two end squares block walking, its middle squares block line of sight.
 const POSTED := ["archway", "bell"]
 
-const STANDS_ON_GROUND := ["mini", "medium", "tall", "stair", "archway", "fence"]
+const STANDS_ON_GROUND := ["mini", "medium", "tall", "stair", "archway", "fence", "vault", "platform"]
+
+
+## TERRAIN THAT IS ITS OWN FLOOR (the game's Platform & Vault, 2026-11-28): one physical 9x9 piece, TERRAIN_RISE levels high, used either way
+## up. The PLATFORM is a solid block: figures and pieces stand on its whole top, TERRAIN_RISE above the floor it stands on. The VAULT is a 7x7
+## room inside walls 1 square thick: the room's own bottom is a floor at the vault's height (nothing is needed under it), the walls are solid
+## and their tops (the outer ring of squares) are a floor TERRAIN_RISE up. Both count as floor everywhere a floor tile does (walking, standing,
+## sight, ranges, the Problems check), the tops are reached like any raised floor (a ladder or a stair) and both hold a floor tile at
+## TERRAIN_RISE (SUPPORT_RISES). They never block sight (the game's rules, see SIGHT_BLOCKING).
+const TERRAIN_FLOORS := {"platform": "all", "vault": "ring"}
+const TERRAIN_RISE := 2
+
+
+static func is_terrain_floor(mesh: String) -> bool:
+	return TERRAIN_FLOORS.has(mesh)
+
+
+## The floor a PLACED platform / vault is: {Vector3i fine cell (x, height, z): true}. `height` is the piece's own height (its level) and `cells`
+## its absolute fine cells (any rotation). Empty for every other piece.
+static func terrain_floor_cells(mesh: String, height: int, cells: Array) -> Dictionary:
+	var floors: Dictionary = {}
+	if not TERRAIN_FLOORS.has(mesh) or cells.is_empty():
+		return floors
+	var ring: Dictionary = {}
+	for cell: Vector3i in ring_cells(cells):
+		ring[Vector2i(cell.x, cell.z)] = true
+	for cell: Vector3i in cells:
+		var on_ring := ring.has(Vector2i(cell.x, cell.z))
+		if TERRAIN_FLOORS[mesh] == "all" or on_ring:
+			floors[Vector3i(cell.x, height + TERRAIN_RISE, cell.z)] = true
+		else:
+			floors[Vector3i(cell.x, height, cell.z)] = true  # the vault's room
+	return floors
+
+
+## The cells of the outermost ring of squares of a square or rectangular footprint (absolute fine cells or offsets alike).
+static func ring_cells(cells: Array) -> Array[Vector3i]:
+	var ring: Array[Vector3i] = []
+	if cells.is_empty():
+		return ring
+	var cpt := FootprintRegistry.CELLS_PER_TILE
+	var low := Vector2i(cells[0].x, cells[0].z)
+	var high := low
+	for cell: Vector3i in cells:
+		low = Vector2i(mini(low.x, cell.x), mini(low.y, cell.z))
+		high = Vector2i(maxi(high.x, cell.x), maxi(high.y, cell.z))
+	for cell: Vector3i in cells:
+		if cell.x < low.x + cpt or cell.x > high.x - cpt or cell.z < low.y + cpt or cell.z > high.y - cpt:
+			ring.append(cell)
+	return ring
 
 
 ## The fine-cell offsets (unrotated, same space as support_offsets) of the part of a piece that BLOCKS walking and standing: all of it for
@@ -128,6 +179,8 @@ static func solid_offsets(mesh: String) -> Array[Vector3i]:
 	if PASSABLE.has(mesh):
 		var none: Array[Vector3i] = []
 		return none
+	if TERRAIN_FLOORS.get(mesh, "") == "ring":
+		return ring_cells(footprint)  # the vault's walls (its room is open)
 	if not POSTED.has(mesh):
 		return footprint
 	var low := footprint[0].z
@@ -153,6 +206,7 @@ const PIECE_HEIGHTS := {
 	"big-ladder": 3.55, "small-ladder": 1.77, "exploration": 0.06, "interact": 0.06, "umbra": 0.06,
 	# the props from the game's own models (OriginalPropsLibrary): measured model height / 3.6
 	"altar": 0.83, "bell": 2.78, "bloodshrine": 2.1, "bookshelf": 1.6, "dragonarch": 5.17, "dragonhead": 2.4, "fire": 0.8, "statue": 3.58, "statue2": 3.6, "bridge": 1.0,
+	"vault": 2.0, "platform": 2.0,
 }
 ## What blocks line of sight follows the game's own rules (its glossary, "Terrain and Line of Sight"): doors (our gate), trees, shelves (our
 ## bookshelf), the two pillars of an archway and the dragon statue (our dragon arch and dragon head - which of the two the game means is not
@@ -248,6 +302,8 @@ static func solid_cells_from_footprint(mesh: String, cells: Array[Vector3i]) -> 
 	if PASSABLE.has(mesh):
 		var none: Array[Vector3i] = []
 		return none
+	if TERRAIN_FLOORS.get(mesh, "") == "ring":
+		return ring_cells(cells)
 	if not POSTED.has(mesh) or cells.is_empty():
 		return cells
 	return _end_posts(cells)
@@ -312,6 +368,8 @@ static func is_support(mesh: String) -> bool:
 ## 2x1 row farthest from its origin (the origin is the low point, see the stair's footprint comment in FootprintRegistry).
 static func support_offsets(mesh: String) -> Array[Vector3i]:
 	var footprint := FootprintRegistry.get_footprint(mesh)
+	if TERRAIN_FLOORS.get(mesh, "") == "ring":
+		return ring_cells(footprint)
 	if mesh != "stair":
 		return footprint
 	var far_z := footprint[0].z
@@ -342,5 +400,7 @@ static func describe() -> String:
 		"Most pieces are solid: no figure can stand in them or walk through them (pillars, trees, tables, chests, carts, barricades, wells, pots, ladders...). Exceptions you can pass: stairs and the tokens (exploration, interact, umbra). Gates and fences are solid too, but they remove themselves when a figure interacts with them (so they act as doors) and barricades are typically destroyed, so nothing is ever walled off for good. The archway is 1x4: its two end squares are solid, the two middle squares are the passage.",
 		"Sight (the game's rules): two squares see each other when a line can be drawn from ANY corner of one to ANY corner of the other without being stopped (a line grazing the edge of a piece passes, but not between two pieces that touch). Heights do not matter: look at the map as if every tile were on one level. A line is stopped by a square holding blocking terrain - trees, gates (doors), bookshelves, the dragon arch and dragon head, and an archway's two end posts (its two middle squares are open) - and by leaving the map (it may only run over spaces: floors, underlays and stairs at any height). Pillars never block (they stand on the lines between squares), nor do fences, statues, bells, shrines, furniture, stairs, ladders or bridges.",
 		"The bridge (2 wide, 6 long: xxyyxx along its length) is walkable: its two outer squares at each end (x) are ramps whose outermost square must rest on floor at the bridge's own height (or on the bare ground at height 0), so it spans a gap of up to 4 squares, and its two middle squares (y) are a deck 1 unit higher that may span hazards or open space. For walking it is two stairs placed against each other (high ends touching in the middle): figures walk and stand on all six squares at the bridge's own height. It connects the floors at its two ends; nobody fits under it.",
+		"The platform (9x9) is a solid block 2 units high: its whole top is a floor 2 units above the floor it stands on (or the ground) and can hold a floor tile at that height. It is the same physical piece as the vault, so a map has at most one of the two.",
+		"The vault (9x9) is the platform turned over: a 7x7 room at its own height (its bottom is the floor, nothing is needed under it) inside walls 1 square thick and 2 units high. The walls are solid; their tops (the outer ring of squares) are a floor 2 units up.",
 		"Floors at different heights only connect through a stair (its high end touches the upper floor) or a ladder: a small ladder climbs 1 unit, a big ladder 1 or 2; the upper floor must touch the ladder's square.",
 	])

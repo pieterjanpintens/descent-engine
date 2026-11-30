@@ -41,6 +41,8 @@ const MESH_TO_GROUP: Dictionary = {
 	"lava": "card_lava_acid", "acid": "card_lava_acid",
 	# The dragon arch and the dragon head are one physical set: placing either uses the one copy.
 	"dragonarch": "dragon_set", "dragonhead": "dragon_set",
+	# The vault and the platform are the same physical piece, one way up or the other.
+	"vault": "vault_platform", "platform": "vault_platform",
 }
 
 ## Max physical count per group. -1 or missing = untracked/unlimited (no
@@ -95,6 +97,7 @@ const MAX_COUNTS: Dictionary = {
 	"bloodshrine": 2,
 	"fire": 3,
 	"dragon_set": 1,
+	"vault_platform": 1,
 	"statue": 1,
 	"statue2": 1,
 }

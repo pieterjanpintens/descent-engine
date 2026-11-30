@@ -1,4 +1,9 @@
-﻿## v0.0.90 - 2026-11-25
+﻿## v0.0.91 - 2026-11-30
+- New map piece: the game's Platform & Vault. One big 9x9 piece, 2 levels high, used either way up: "platform" is a solid block you stand on, "vault" is a 7x7 room inside walls you can stand on top of. There is one of it, so a table holds one or the other.
+- Figures, props and floor tiles can stand on top of it, and monster movement, line of sight, ranges and the Problems check know about it.
+- To get the piece, run the "Game assets" import again (Options > Game assets); the import tool is downloaded again once for it.
+
+## v0.0.90 - 2026-11-25
 - New look for dialogs in missions and campaigns, in the style of the original game: a dark card with the game's ring-cornered frame and a soft halo, white titles, an orange subtitle and orange buttons. Messages, questions, results, confirmations, shops and the quest log, heroes, inventory and embark windows all use it.
 - Clicking a chapter or side quest on the campaign map opens a quest card: title, "Main Quest" / "Side Quest" / "Story", the story, the reward and a Prepare button.
 - After a mission the result card is titled "Victory!" or "Defeat.".

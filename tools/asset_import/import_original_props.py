@@ -62,6 +62,11 @@ ORIGINAL_PROPS = {
     "statue": ("statue/statue.prefab", "Artboard_5.017"),
     "statue2": ("statue/statue.prefab", "Artboard_5.016"),
     "bridge": "bridge/bridge.prefab",
+    # one physical piece used either way up (one shared copy, ComponentInventory "vault_platform"): open side up it is the VAULT (a 7x7
+    # room inside 1-thick walls 2 levels high), turned over it is the PLATFORM (9x9, 2 levels high). Both prefabs use the same model;
+    # the platform's is turned over in its prefab, which the export loses, so OriginalPropsLibrary.TILTS turns it over again.
+    "vault": "platform&vault/vault.prefab",
+    "platform": "platform&vault/platform.prefab",
 }
 TERRAIN = "assets/d3/terrain/"
 # renderers of a prefab that are not the prop itself

@@ -36,7 +36,16 @@ const TILTS := {
 	"barricade": Vector3(0.0, 0.0, 45.0),
 	"stair": Vector3(0.0, 180.0, 0.0),
 	"dragonhead": Vector3(-60.0, 0.0, 0.0),
+	"platform": Vector3(180.0, 0.0, 0.0),  # the vault model turned over (its prefab turns it, the exported mesh is not)
 }
+
+## Items whose model is stretched up or down (height only) to exactly this many LEVELS (LEVEL_UNITS each), so a token or a floor tile on top sits
+## on the same height as a floor at that level: the vault / platform is 2.1 game units high, a little under two of our levels.
+const FIT_LEVELS := {
+	"vault": 2.0,
+	"platform": 2.0,
+}
+const LEVEL_UNITS := 3.6  ## the height of one level (the GridMaps' cell height)
 
 ## Items whose model is scaled (uniformly) so its LONG side is exactly this many tile squares - when the footprint we want is a little smaller
 ## than the game model (the dragon arch is 6 squares long, the model about 7).
@@ -282,6 +291,10 @@ static func _fit(sources: Array[ArrayMesh], item_name: String, texture_image: Im
 	if FIT_LONG_SIDE.has(item_name):
 		model_scale = MODEL_SCALE * float(FIT_LONG_SIDE[item_name]) / maxf(maxf(stood.size.x, stood.size.z), 0.001)
 	var turn := Transform3D(Basis(Vector3.UP, yaw) * upright * Basis.from_scale(Vector3.ONE * model_scale), Vector3.ZERO)
+	if FIT_LEVELS.has(item_name):
+		var height := (turn * box).size.y
+		if height > 0.001:
+			turn = Transform3D(Basis.from_scale(Vector3(1.0, float(FIT_LEVELS[item_name]) * LEVEL_UNITS / height, 1.0)) * turn.basis, Vector3.ZERO)
 	var turned := turn * box
 	# the real lowest vertex, not the corner of the turned box (a tilted model's box is looser than the model)
 	var lowest := _lowest_y(sources, turn)

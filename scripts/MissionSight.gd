@@ -47,6 +47,9 @@ static func build(mission: MissionData, held_back: Dictionary = {}) -> Dictionar
 		if BuildRules.is_bridge(entry.mesh_item_name):
 			for cell in cells_of(entry):
 				_add_floor_cell(floors, entry.origin_cell.y, cell)
+		# a platform / vault is its own floor: its top (the vault's wall tops) and the vault's room
+		for key: Vector3i in BuildRules.terrain_floor_cells(entry.mesh_item_name, entry.origin_cell.y, cells_of(entry)):
+			_add_floor_cell(floors, key.y, key)
 	# spaces on terrain a line of sight may pass over (stairs and a statue's spaces have no floor tile under them)
 	var spaces: Dictionary = {}
 	for entry in props:

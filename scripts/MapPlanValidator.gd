@@ -119,6 +119,12 @@ static func _run_checks(pieces: Array[Dictionary], creatures: Array[Dictionary],
 					solid.append(cell)
 			piece["solid_cells"] = solid
 	var floor_cells := _cells_of(pieces, "floor")
+	# a platform / vault is its own floor (its top, the vault's room): fine cell -> index of the piece it belongs to
+	var terrain: Dictionary = {}
+	for piece in pieces:
+		if piece["layer"] == "prop" and BuildRules.is_terrain_floor(piece["mesh"]):
+			for key: Vector3i in BuildRules.terrain_floor_cells(piece["mesh"], piece["height"], piece["cells"]):
+				terrain[key] = piece["index"]
 	# underlays (hazard cards) are ground to stand on too: props and figures may be put on them (they do not join the walkable floor:
 	# water under a bridge is not a separate area anyone has to reach)
 	var ground := floor_cells.duplicate()
@@ -126,7 +132,10 @@ static func _run_checks(pieces: Array[Dictionary], creatures: Array[Dictionary],
 	_check_overlaps(pieces, result)
 	_check_anchors(pieces, result)
 	_check_pillar_corners(pieces, result)
-	var standing := _check_props_on_floor(pieces, ground, result)
+	var standing := _check_props_on_floor(pieces, ground, result, terrain)
+	for key: Vector3i in terrain:
+		floor_cells[key] = true
+		ground[key] = true
 	var support := _support_map(pieces, standing)
 	_check_floor_support(pieces, support, result)
 	if options.get("require_start", true):
@@ -175,7 +184,12 @@ static func validate_mission(mission: MissionData) -> Dictionary:
 		var mesh := entry.mesh_item_name
 		var support_cells: Array[Vector3i] = []
 		if BuildRules.is_support(mesh):
-			support_cells = BuildRules.stair_high_end(entry.origin_cell, cells) if mesh == "stair" else cells
+			if mesh == "stair":
+				support_cells = BuildRules.stair_high_end(entry.origin_cell, cells)
+			elif BuildRules.TERRAIN_FLOORS.get(mesh, "") == "ring":
+				support_cells = BuildRules.ring_cells(cells)  # the vault's wall tops
+			else:
+				support_cells = cells
 		var piece := _mission_piece(pieces.size(), mesh, "prop", entry, cells)
 		piece["support_cells"] = support_cells
 		piece["solid_cells"] = BuildRules.solid_cells_from_footprint(mesh, cells)
@@ -792,7 +806,7 @@ static func _inside(inner: Dictionary, outer: Dictionary) -> bool:
 
 ## A prop has to stand on floor: every cell it covers needs floor at its own height (pillars, stairs, archways and fences at height 0 may stand on bare ground). Returns the indices of the props that do (only those
 ## can hold anything up or help anyone climb).
-static func _check_props_on_floor(pieces: Array[Dictionary], floor_cells: Dictionary, result: Dictionary) -> Dictionary:
+static func _check_props_on_floor(pieces: Array[Dictionary], floor_cells: Dictionary, result: Dictionary, terrain: Dictionary = {}) -> Dictionary:
 	var standing: Dictionary = {}
 	# a piece may also stand on a bridge (a token on its deck) or on a statue's spaces
 	var on_floor: Dictionary = floor_cells.duplicate()
@@ -818,7 +832,9 @@ static func _check_props_on_floor(pieces: Array[Dictionary], floor_cells: Dictio
 			continue
 		var missing := 0
 		for cell in piece["cells"]:
-			if not on_floor.has(Vector3i(cell.x, piece["height"], cell.z)):
+			var key := Vector3i(cell.x, piece["height"], cell.z)
+			# on a platform / vault (but not on itself: a vault's own room is not what it stands on)
+			if not on_floor.has(key) and int(terrain.get(key, piece["index"])) == piece["index"]:
 				missing += 1
 		if missing > 0:
 			_add(result, "error", "floating_prop", piece["index"],

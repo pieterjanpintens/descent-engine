@@ -72,6 +72,9 @@ static func prepare(result: Dictionary) -> Dictionary:
 		if BuildRules.is_bridge(piece["mesh"]):
 			for cell: Vector3i in piece["cells"]:
 				_add_floor(floors, piece["height"], cell)
+		elif BuildRules.is_terrain_floor(piece["mesh"]):
+			for key: Vector3i in BuildRules.terrain_floor_cells(piece["mesh"], piece["height"], piece["cells"]):
+				_add_floor(floors, key.y, key)
 		elif piece["mesh"] == "stair" or BuildRules.RAISED_SPACES.has(piece["mesh"]):
 			for cell: Vector3i in piece["cells"]:
 				spaces[Vector2i(cell.x, cell.z)] = true
