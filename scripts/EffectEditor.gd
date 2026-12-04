@@ -769,6 +769,19 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 		_commit_field("Edit monster damage", func(): effect.monster_damage = int(new_value))
 	)
 	damage_box.add_child(damage_spin)
+	var damage_mode_option := OptionButton.new()
+	damage_mode_option.add_item("hitpoints", Effect.DamageMode.POINTS)
+	damage_mode_option.add_item("% of current health", Effect.DamageMode.PERCENT_CURRENT)
+	damage_mode_option.add_item("% of max health", Effect.DamageMode.PERCENT_MAX)
+	damage_mode_option.select(maxi(damage_mode_option.get_item_index(effect.monster_damage_mode), 0))
+	damage_mode_option.tooltip_text = "A percentage is taken of each monster's own health, rounded down but at least 1"
+	damage_spin.max_value = 999 if effect.monster_damage_mode == Effect.DamageMode.POINTS else 100
+	damage_mode_option.item_selected.connect(func(index: int):
+		var picked: Effect.DamageMode = damage_mode_option.get_item_id(index) as Effect.DamageMode
+		damage_spin.max_value = 999 if picked == Effect.DamageMode.POINTS else 100  # clamps the value too (one commit through value_changed)
+		_commit_field("Edit monster damage", func(): effect.monster_damage_mode = picked)
+	)
+	damage_box.add_child(damage_mode_option)
 	monster_box.add_child(damage_box)
 	## MONSTER_BOON - what the monsters get and how much.
 	var boon_box := HBoxContainer.new()

@@ -1,4 +1,8 @@
-﻿## v0.0.92 - 2026-11-30
+﻿## v0.0.93 - 2026-12-04
+- Damage Monsters can now take a percentage of each monster's current or maximum health instead of a fixed number of hitpoints (rounded down, at least 1).
+- Effects play in the order they are listed: a Show Message (or a Test, question or loot popup) after a Show Stage now comes after the stage setup.
+
+## v0.0.92 - 2026-11-30
 - Lifts: a floor tile can be marked "Can lie on top of other tiles". It is then drawn lying on whatever is under it (another tile, the platform, the vault's walls) and may move there with a Move Floor Tile effect; held up by a pillar it looks like any floor tile.
 - New effect Monster Boon: extra damage or extra speed for monsters until the end of the round, or healing for wounded ones. Pick which monsters and how many.
 - New effect Move Object By: moves a prop, token or hazard by a number of squares and levels from where it is now.

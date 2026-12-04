@@ -115,6 +115,10 @@ enum MonsterBoon { DAMAGE, SPEED, HEAL }
 @export var monster_count: String = ""
 @export var monster_condition: int = 4  # MonsterCondition.Kind.ENFEEBLED
 @export var monster_damage: int = 3
+## How `monster_damage` is read (2026-12-04): POINTS = that many hitpoints; PERCENT_CURRENT / PERCENT_MAX = that percentage (1-100) of each
+## monster's current / maximum hitpoints, rounded down but at least 1. Older effects load as POINTS.
+enum DamageMode { POINTS, PERCENT_CURRENT, PERCENT_MAX }
+@export var monster_damage_mode: DamageMode = DamageMode.POINTS
 
 ## HIGHLIGHT_AREA (appended, 2026-11-15): lights up the squares of a HighlightArea drawn in the editor (`target_object_id`) on the map and tells the
 ## table what to do with them - `message` is the text (blank = "<hero>: place your figure on one of the highlighted squares."; `{hero}` is the

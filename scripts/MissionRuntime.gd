@@ -438,6 +438,12 @@ var monsters: Array[RuntimeMonster] = []
 var _next_monster_number: int = 1
 var _next_spawn_batch: int = 1
 signal monsters_changed
+## Asked right before an effect that shows a dialog (message, test, question, loot) while board changes from earlier
+## effects of the same list are still queued (a Show Stage, a spawn...): the owner with scene access (MissionPlayer)
+## carries them out and calls mark_world_flushed(), so the effects happen in the order they are listed.
+signal world_flush_requested
+signal world_flushed
+var _world_flushed := false
 ## A hero or monster changed square (position tracking).
 signal positions_changed
 ## Unaware monsters woke up (the whole group at once): (the monsters, why: "attack", "status", "conditions" or "effect"). MissionPlayer tells the table.
@@ -808,6 +814,17 @@ func monster_effect_count(effect: Effect) -> int:
 	return int(result["count"])
 
 
+## What a Damage Monsters effect takes off this monster: its points, or a percentage of the monster's current / maximum hitpoints
+## (Effect.monster_damage_mode), rounded down but at least 1.
+static func damage_amount(effect: Effect, monster: RuntimeMonster) -> int:
+	match effect.monster_damage_mode:
+		Effect.DamageMode.PERCENT_CURRENT:
+			return maxi(1, monster.hitpoints * clampi(effect.monster_damage, 0, 100) / 100)
+		Effect.DamageMode.PERCENT_MAX:
+			return maxi(1, monster.max_hitpoints * clampi(effect.monster_damage, 0, 100) / 100)
+	return effect.monster_damage
+
+
 ## Effect.Type.CONDITION_MONSTERS / DAMAGE_MONSTERS / MONSTER_BOON: picks the monsters at random (for a condition only those that can get it, for
 ## a heal only the wounded ones), applies the condition, the damage or the boon and tells the table who was hit (a defeat then follows through monster_defeated like any defeat). Returns the lines.
 func _apply_to_monsters(effect: Effect) -> PackedStringArray:
@@ -831,7 +848,9 @@ func _apply_to_monsters(effect: Effect) -> PackedStringArray:
 	for monster in candidates:
 		var record := {"name": monster.display_name(), "chip": monster.chip}
 		if damage:
-			var hit := damage_monster(monster, amount)
+			var dealt := damage_amount(effect, monster)
+			var hit := damage_monster(monster, dealt)
+			record["dealt"] = dealt
 			record["defeated"] = hit["defeated"]
 			record["hitpoints"] = hit["hitpoints"]
 		elif boon == Effect.MonsterBoon.DAMAGE:
@@ -857,9 +876,9 @@ func _apply_to_monsters(effect: Effect) -> PackedStringArray:
 			elif not damage:
 				lines.append(TranslationServer.translate("%s is now %s.") % [who, MonsterCondition.display_name(kind)])
 			elif record["defeated"]:
-				lines.append(TranslationServer.translate("%s takes %d damage and is defeated.") % [who, amount])
+				lines.append(TranslationServer.translate("%s takes %d damage and is defeated.") % [who, record["dealt"]])
 			else:
-				lines.append(TranslationServer.translate("%s takes %d damage (%d hitpoints left).") % [who, amount, record["hitpoints"]])
+				lines.append(TranslationServer.translate("%s takes %d damage (%d hitpoints left).") % [who, record["dealt"], record["hitpoints"]])
 		return "\n".join(lines)
 	if boon >= 0 and not hits.is_empty():
 		monsters_changed.emit()
@@ -1344,9 +1363,11 @@ func apply_effect(effect: Effect, hero_name: String = "") -> void:
 		_apply_math(effect)
 		return
 	if effect.type == Effect.Type.RUN_TEST:
+		await _flush_world()
 		await _run_test(effect, hero_name)
 		return
 	if effect.type == Effect.Type.ASK_QUESTION:
+		await _flush_world()
 		await _run_question(effect, hero_name)
 		return
 	if effect.type == Effect.Type.IF_ELSE:
@@ -1396,12 +1417,14 @@ func apply_effect(effect: Effect, hero_name: String = "") -> void:
 			_pending_highlights.append({"area_id": effect.target_object_id, "hero": hero_name, "message": effect.message, "variables": effect.message_variables.duplicate()})
 		return
 	if effect.type == Effect.Type.LOOT:
+		await _flush_world()
 		await _apply_loot(effect)
 		return
 	if effect.type == Effect.Type.SHOW_MESSAGE:
 		if dialog == null:
 			push_warning("SHOW_MESSAGE effect fired but MissionRuntime.dialog isn't wired - skipped")
 			return
+		await _flush_world()  # a Show Stage / spawn listed before this message is set up first
 		await dialog.ask_ok(func() -> String: return _format_message(effect.message, effect.message_variables), true, false, "Message", null, null, true)
 		return
 	if BUILTIN_TYPES.has(effect.variable_name) and not WRITABLE_BUILTINS.has(effect.variable_name):
@@ -1794,6 +1817,29 @@ func pending_removal_ids() -> Array[String]:
 ## Whether the effects that just ran queued monsters to spawn (not drained).
 func has_pending_spawns() -> bool:
 	return not _pending_monster_spawns.is_empty()
+
+
+## Whether earlier effects queued something for the board that has not been carried out yet.
+func has_pending_world() -> bool:
+	return not (_pending_stage_reveals.is_empty() and _pending_table_switch == "" and _pending_object_removals.is_empty()
+		and _pending_object_shows.is_empty() and _pending_object_hides.is_empty() and _pending_object_moves.is_empty()
+		and _pending_monster_spawns.is_empty() and _pending_highlights.is_empty())
+
+
+## Lets the owner carry out the queued board changes before a dialog effect (see world_flush_requested). Does nothing
+## without a listener (a throwaway runtime, e.g. CampaignState's) or with nothing queued.
+func _flush_world() -> void:
+	if not has_pending_world() or world_flush_requested.get_connections().is_empty():
+		return
+	_world_flushed = false
+	world_flush_requested.emit()
+	while not _world_flushed:  # the listener may finish at once (nothing to wait for) or later
+		await world_flushed
+
+
+func mark_world_flushed() -> void:
+	_world_flushed = true
+	world_flushed.emit()
 
 
 func drain_pending_object_removals() -> Array[String]:

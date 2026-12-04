@@ -303,6 +303,7 @@ func _ready() -> void:
 	# position tracking is a campaign option (single missions never track positions) - and a switch of the Play menu when playing from the editor
 	_runtime.track_positions = (GameState.campaign_folder != "" and GameState.campaign_track_positions) or (GameState.campaign_folder == "" and DebugSession.active() and DebugSession.track())
 	_runtime.dialog = dialog
+	_runtime.world_flush_requested.connect(_on_world_flush_requested)
 	_runtime.monsters_changed.connect(func():
 		monster_display.refresh_monsters(_runtime.monsters)
 		hud.monster_sidebar.set_monsters(_runtime.monsters)
@@ -2626,21 +2627,7 @@ func _advance_to(checkpoint: RoundCheckpoint.Checkpoint) -> bool:
 	var objective := await _runtime.evaluate_checkpoint(checkpoint)
 	_refresh_objective_label()
 	await _show_optional_completions()
-	for group_id in _runtime.drain_pending_stage_reveals():
-		await show_stage(group_id)
-	var table_switch := _runtime.drain_pending_table_switch()
-	if table_switch != "":
-		await _switch_table(table_switch)
-	for removed_id in _runtime.drain_pending_object_removals():
-		_remove_object(removed_id)
-	_set_objects_visible(_runtime.drain_pending_object_shows(), true)
-	_set_objects_visible(_runtime.drain_pending_object_hides(), false)
-	for move in _runtime.drain_pending_object_moves():
-		_apply_object_move(move)
-	for spawn_request in _runtime.drain_pending_monster_spawns():
-		await _run_monster_spawn(spawn_request)
-	for highlight_request in _runtime.drain_pending_highlights():
-		await _run_highlight(highlight_request)
+	await drain_world_queues()
 	_runtime.check_wake_conditions()  # a surprised group whose wake conditions now hold wakes up
 	if objective == null:
 		return true
@@ -2979,9 +2966,11 @@ func _on_game_over_requested(objective: MissionObjective) -> void:
 ## cover any of those) - refreshes the objective label and drains all
 ## three pending queues the same way _advance_to() does for the
 ## checkpoint-driven path.
-func _on_objectives_progressed() -> void:
-	_refresh_objective_label()
-	await _show_optional_completions()
+## Carries out what the effects queued for the board, in the order the queues have always been drained: stage reveals,
+## a Table switch, removals, show / hide, moves, monster spawns, highlights. Called after a checkpoint / action, and by
+## MissionRuntime itself (world_flush_requested) right before an effect that shows a dialog, so a Show Message after a
+## Show Stage in an effects list comes after the stage setup.
+func drain_world_queues() -> void:
 	for group_id in _runtime.drain_pending_stage_reveals():
 		await show_stage(group_id)
 	var table_switch := _runtime.drain_pending_table_switch()
@@ -2997,3 +2986,14 @@ func _on_objectives_progressed() -> void:
 		await _run_monster_spawn(spawn_request)
 	for highlight_request in _runtime.drain_pending_highlights():
 		await _run_highlight(highlight_request)
+
+
+func _on_world_flush_requested() -> void:
+	await drain_world_queues()
+	_runtime.mark_world_flushed()
+
+
+func _on_objectives_progressed() -> void:
+	_refresh_objective_label()
+	await _show_optional_completions()
+	await drain_world_queues()
