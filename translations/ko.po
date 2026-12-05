@@ -2955,6 +2955,12 @@ msgstr "피해 %+d"
 msgid "Speed %+d"
 msgstr "속도 %+d"
 
+msgid "Display"
+msgstr "화면"
+
+msgid "Full screen (F11)"
+msgstr "전체 화면 (F11)"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d, 플레이어 %d명일 때)"

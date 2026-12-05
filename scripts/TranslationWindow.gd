@@ -4,6 +4,8 @@ extends Window
 ## Every text of a campaign or mission next to its original, for translating it: a list of the texts on the left (the missing ones marked), the original
 ## and the translation of the selected one on the right. With AI help switched on a text - or every missing one - can be translated by the AI (a draft to
 ## check). Like the other big editor windows it covers the whole game window and has its own Close button.
+## The original is editable too (one undo step, like the translation). `open_all()` is the "All texts" view: every text in one language, searchable,
+## editable, without the translation side - to read through or correct the whole mission / campaign in one place.
 ## The owner supplies `root_provider` (the CURRENT campaign / mission - undo swaps them) and `commit(label, mutate)` (runs `mutate` as one undo step and
 ## refreshes its panels); it calls `refresh()` after an undo so the list follows.
 
@@ -24,10 +26,22 @@ var _selected_path := ""
 var _loading := false
 var _batch_running := false
 var _batch_cancelled := false
+## The "All texts" view (open_all): one language, no translation side, no AI.
+var _all_mode := false
+## The source text changed while the selected text has translations: said once in the status line.
+var _warned_path := ""
 
 var _source_picker: OptionButton
 var _target_picker: OptionButton
 var _only_missing: CheckBox
+var _search: LineEdit
+var _heading: Label
+var _from_label: Label
+var _to_label: Label
+var _original_label: Label
+var _translation_label: Label
+var _copy_button: Button
+var _next_button: Button
 var _progress_label: Label
 var _list: ItemList
 var _where_label: Label
@@ -59,18 +73,27 @@ func _ready() -> void:
 	page.add_theme_constant_override("separation", 8)
 	margin.add_child(page)
 
-	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 8)
-	page.add_child(header)
-	var heading := Label.new()
-	heading.text = "Translate"
-	heading.add_theme_font_size_override("font_size", 18)
-	header.add_child(heading)
-	header.add_child(_label("from"))
+	# The header wraps onto a second row instead of growing past the screen (a German / Russian header did not fit 1152 units and pushed Close
+	# off the screen); Close sits outside the wrapping part so it always stays at the top right.
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 8)
+	page.add_child(top)
+	var header := HFlowContainer.new()
+	header.add_theme_constant_override("h_separation", 8)
+	header.add_theme_constant_override("v_separation", 4)
+	header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(header)
+	_heading = Label.new()
+	_heading.text = "Translate"
+	_heading.add_theme_font_size_override("font_size", 18)
+	header.add_child(_heading)
+	_from_label = _label("from")
+	header.add_child(_from_label)
 	_source_picker = OptionButton.new()
 	_source_picker.item_selected.connect(func(index: int): _on_language_changed(str(_source_picker.get_item_metadata(index)), _target))
 	header.add_child(_source_picker)
-	header.add_child(_label("to"))
+	_to_label = _label("to")
+	header.add_child(_to_label)
 	_target_picker = OptionButton.new()
 	_target_picker.item_selected.connect(func(index: int): _on_language_changed(_source, str(_target_picker.get_item_metadata(index))))
 	header.add_child(_target_picker)
@@ -79,6 +102,13 @@ func _ready() -> void:
 	_only_missing.button_pressed = true
 	_only_missing.toggled.connect(func(_on: bool): _fill_list())
 	header.add_child(_only_missing)
+	_search = LineEdit.new()
+	_search.placeholder_text = "Search…"
+	_search.clear_button_enabled = true
+	_search.custom_minimum_size.x = 200
+	_search.tooltip_text = "Show only the texts containing these words (in the text, a translation or where it is used)."
+	_search.text_changed.connect(func(_text: String): _fill_list())
+	header.add_child(_search)
 	_progress_label = Label.new()
 	_progress_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -88,13 +118,13 @@ func _ready() -> void:
 	_cancel_button = _button("Stop", _on_stop_pressed)
 	_cancel_button.visible = false
 	header.add_child(_cancel_button)
-	header.add_child(_button("Close", hide))
+	top.add_child(_button("Close", hide))
 
 	var split := HSplitContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	page.add_child(split)
 	_list = ItemList.new()
-	_list.custom_minimum_size.x = 380
+	_list.custom_minimum_size.x = 300
 	_list.item_selected.connect(_on_item_selected)
 	split.add_child(_list)
 	var detail := VBoxContainer.new()
@@ -103,16 +133,19 @@ func _ready() -> void:
 	split.add_child(detail)
 	_where_label = Label.new()
 	_where_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_where_label.custom_minimum_size.x = 400  # a wrapping label with no width wraps per letter
+	_where_label.custom_minimum_size.x = 300  # a wrapping label with no width wraps per letter
 	_where_label.modulate = Color(1, 1, 1, 0.7)
 	detail.add_child(_where_label)
-	detail.add_child(_label("Original"))
+	_original_label = _label("Original")
+	detail.add_child(_original_label)
 	_source_edit = TextEdit.new()
-	_source_edit.editable = false
 	_source_edit.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	_source_edit.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_source_edit.text_changed.connect(_on_target_changed)
+	_source_edit.focus_exited.connect(_commit_current)
 	detail.add_child(_source_edit)
-	detail.add_child(_label("Translation"))
+	_translation_label = _label("Translation")
+	detail.add_child(_translation_label)
 	_target_edit = TextEdit.new()
 	_target_edit.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	_target_edit.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -121,13 +154,17 @@ func _ready() -> void:
 	detail.add_child(_target_edit)
 	var buttons := HBoxContainer.new()
 	detail.add_child(buttons)
-	buttons.add_child(_button("Copy the original", _on_copy_pressed))
+	_copy_button = _button("Copy the original", _on_copy_pressed)
+	buttons.add_child(_copy_button)
 	_translate_button = _button("Translate with AI", _on_translate_pressed)
 	buttons.add_child(_translate_button)
-	buttons.add_child(_button("Next missing", _on_next_missing_pressed))
+	_next_button = _button("Next missing", _on_next_missing_pressed)
+	buttons.add_child(_next_button)
 	_status = Label.new()
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status.modulate = Color(1, 1, 1, 0.8)
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # a long AI error must not widen the window past the screen
+	_status.custom_minimum_size.x = 200
 	buttons.add_child(_status)
 
 	_commit_timer = Timer.new()
@@ -145,9 +182,25 @@ func open(target: String) -> void:
 	var root: Resource = root_provider.call()
 	if root == null:
 		return
+	_all_mode = false
 	_source = str(root.get("default_language"))
 	_target = target if target != _source else ""
 	_selected_path = ""
+	_search.text = ""
+	_reload(true)
+	FullScreenWindow.show(self)
+
+
+## Opens the "All texts" view: every text in `language` (the default language when empty), editable and searchable.
+func open_all(language: String = "") -> void:
+	var root: Resource = root_provider.call()
+	if root == null:
+		return
+	_all_mode = true
+	_source = language if language != "" else str(root.get("default_language"))
+	_target = _source
+	_selected_path = ""
+	_search.text = ""
 	_reload(true)
 	FullScreenWindow.show(self)
 
@@ -164,6 +217,10 @@ func _reload(rebuild_pickers: bool) -> void:
 		return
 	_entries = TextWalker.with_text(TextWalker.collect(root))
 	var codes := TextWalker.content_languages(root, TextWalker.collect(root))
+	if not codes.has(_source):
+		_source = codes[0]
+	if _all_mode:
+		_target = _source
 	if rebuild_pickers:
 		_fill_picker(_source_picker, codes, _source)
 		var targets: Array[String] = []
@@ -173,8 +230,22 @@ func _reload(rebuild_pickers: bool) -> void:
 		if _target == "" or not targets.has(_target):
 			_target = targets[0] if not targets.is_empty() else _source
 		_fill_picker(_target_picker, targets if not targets.is_empty() else codes, _target)
+	_apply_mode()
 	_update_ai_buttons()
 	_fill_list()
+
+
+## What is shown: the translation side only when translating into another language.
+func _apply_mode() -> void:
+	var translating := not _all_mode and _target != _source
+	title = "All texts" if _all_mode else "Translate"
+	_heading.text = title
+	_from_label.text = "Language" if _all_mode else "from"
+	for node: Control in [_to_label, _target_picker, _only_missing, _translate_all_button]:
+		node.visible = not _all_mode
+	for node: Control in [_translation_label, _target_edit, _copy_button, _translate_button, _next_button]:
+		node.visible = translating
+	_original_label.text = "Text (%s)" % CampaignInfo.language_name(_source) if not translating else "Original (%s)" % CampaignInfo.language_name(_source)
 
 
 func _fill_picker(picker: OptionButton, codes: Array[String], current: String) -> void:
@@ -189,7 +260,7 @@ func _fill_picker(picker: OptionButton, codes: Array[String], current: String) -
 func _on_language_changed(source: String, target: String) -> void:
 	_commit_current()
 	_source = source
-	_target = target
+	_target = source if _all_mode else target
 	_reload(false)
 
 
@@ -198,20 +269,23 @@ func _fill_list() -> void:
 	_shown.clear()
 	var done := 0
 	var selected_index := -1
+	var words := _search.text.strip_edges().to_lower().split(" ", false)
 	for entry in _entries:
 		var has_translation: bool = str(entry["map"].get(_target, "")) != ""
 		if has_translation:
 			done += 1
-		elif str(entry["map"].get(_source, "")) == "":
+		elif str(entry["map"].get(_source, "")) == "" and not _all_mode:
 			continue  # nothing to translate from in this source language
-		if _only_missing.button_pressed and has_translation and entry["path"] != _selected_path:
+		if not _all_mode and _target != _source and _only_missing.button_pressed and has_translation and entry["path"] != _selected_path:
+			continue
+		if not _matches(entry, words):
 			continue
 		_shown.append(entry)
 		_list.add_item(_list_text(entry, has_translation))
 		_list.set_item_tooltip(_list.item_count - 1, str(entry["label"]))
 		if entry["path"] == _selected_path:
 			selected_index = _list.item_count - 1
-	_progress_label.text = "%d of %d translated into %s" % [done, _entries.size(), CampaignInfo.language_name(_target)]
+	_progress_label.text = _progress_text(done)
 	if selected_index >= 0:
 		_list.select(selected_index)
 		_show_entry(_shown[selected_index])
@@ -220,12 +294,40 @@ func _fill_list() -> void:
 		_show_entry({})
 
 
+## Every search word must be in the text (any language) or in where it is used (the last two steps of its path, as the list shows them).
+func _matches(entry: Dictionary, words: PackedStringArray) -> bool:
+	if words.is_empty():
+		return true
+	var parts: PackedStringArray = str(entry["label"]).split(" › ")
+	var haystack := " › ".join(parts.slice(maxi(0, parts.size() - 2))).to_lower()  # not the whole path: every path starts with the mission name
+	for code in entry["map"]:
+		haystack += "\n" + str(entry["map"][code]).to_lower()
+	for word in words:
+		if not haystack.contains(word):
+			return false
+	return true
+
+
+func _progress_text(done: int) -> String:
+	if _all_mode or _target == _source:
+		var filled := 0
+		for entry in _entries:
+			if str(entry["map"].get(_source, "")) != "":
+				filled += 1
+		return "%d texts, %d shown" % [filled, _shown.size()]
+	return "%d of %d translated into %s" % [done, _entries.size(), CampaignInfo.language_name(_target)]
+
+
 func _list_text(entry: Dictionary, has_translation: bool) -> String:
 	var parts: PackedStringArray = str(entry["label"]).split(" › ")
 	var short := " › ".join(parts.slice(maxi(0, parts.size() - 2)))
-	var first_line := str(entry["map"].get(_source, "")).strip_edges().split("\n")[0]
-	if first_line.length() > 40:
-		first_line = first_line.substr(0, 39) + "…"
+	var text := str(entry["map"].get(_source, "")).strip_edges()
+	var first_line := text.split("\n")[0] if text != "" else "(empty in %s)" % CampaignInfo.language_name(_source)
+	var room := 70 if _all_mode else 40
+	if first_line.length() > room:
+		first_line = first_line.substr(0, room - 1) + "…"
+	if _all_mode or _target == _source:
+		return "%s  -  %s" % [short, first_line]
 	return "%s  %s  -  %s" % ["●" if has_translation else "○", short, first_line]
 
 
@@ -243,8 +345,10 @@ func _show_entry(entry: Dictionary) -> void:
 	_source_edit.text = str(entry["map"].get(_source, "")) if has_entry else ""
 	_target_edit.text = str(entry["map"].get(_target, "")) if has_entry else ""
 	_target_edit.editable = has_entry and not read_only
+	_source_edit.editable = has_entry and not read_only
 	_loading = false
 	_status.text = ""
+	_warned_path = ""
 
 
 # ---------------------------------------------------------------- editing
@@ -254,23 +358,39 @@ func _on_target_changed() -> void:
 		_commit_timer.start()
 
 
-## Writes the translation box into the selected text (one undo step; typing in bursts melds into one).
+## Writes the boxes into the selected text: the original / text box into the source language, the translation box into the target language
+## (one undo step; typing in bursts melds into one).
 func _commit_current() -> void:
 	_commit_timer.stop()
 	if _selected_path == "" or read_only or _loading:
 		return
 	var path := _selected_path
-	var text := _target_edit.text
+	var source := _source
 	var target := _target
-	if text == _text_of(path, target):
+	var source_text := _source_edit.text
+	var target_text := _target_edit.text
+	var source_changed := source_text != _text_of(path, source)
+	var target_changed := not _all_mode and target != source and target_text != _text_of(path, target)
+	if not source_changed and not target_changed:
 		return
-	commit.call("Translate", func():
+	commit.call("Edit text" if source_changed else "Translate", func():
 		for entry in TextWalker.collect(root_provider.call()):
 			if entry["path"] == path:
-				LText.put_in(entry["map"], target, text)
+				if source_changed:
+					LText.put_in(entry["map"], source, source_text)
+				if target_changed:
+					LText.put_in(entry["map"], target, target_text)
 				break)
 	_entries = TextWalker.with_text(TextWalker.collect(root_provider.call()))
 	_update_marker()
+	if source_changed and _warned_path != path:
+		var others: Array[String] = []
+		for code in LText.languages_in(_find(path).get("map", {})):
+			if code != source:
+				others.append(CampaignInfo.language_name(code))
+		if not others.is_empty():
+			_warned_path = path
+			_status.text = "Changed - check the translation in %s too." % ", ".join(others)
 
 
 func _text_of(path: String, language: String) -> String:
@@ -286,7 +406,7 @@ func _update_marker() -> void:
 	for entry in _entries:
 		if str(entry["map"].get(_target, "")) != "":
 			done += 1
-	_progress_label.text = "%d of %d translated into %s" % [done, _entries.size(), CampaignInfo.language_name(_target)]
+	_progress_label.text = _progress_text(done)
 	for index in _shown.size():
 		if _shown[index]["path"] == _selected_path:
 			_list.set_item_text(index, _list_text(_find(_selected_path), str(_find(_selected_path)["map"].get(_target, "")) != ""))

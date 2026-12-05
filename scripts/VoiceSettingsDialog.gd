@@ -199,6 +199,19 @@ func _build() -> void:
 	general.add_child(language_editor)
 	language_editor.setup(PlayerSettings.preferred_languages, func(list: Array[String]): PlayerSettings.set_preferred_languages(list))
 
+	var display_title := Label.new()
+	display_title.text = "Display"
+	_bold(display_title)
+	general.add_child(display_title)
+	var fullscreen_check := CheckBox.new()
+	fullscreen_check.text = "Full screen (F11)"
+	fullscreen_check.button_pressed = PlayerSettings.fullscreen
+	fullscreen_check.toggled.connect(func(pressed: bool): PlayerSettings.set_fullscreen(pressed))
+	PlayerSettings.fullscreen_changed.connect(func(on: bool):
+		if is_instance_valid(fullscreen_check):
+			fullscreen_check.set_pressed_no_signal(on))
+	general.add_child(fullscreen_check)
+
 	var gameplay_title := Label.new()
 	gameplay_title.text = "Gameplay"
 	_bold(gameplay_title)

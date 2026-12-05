@@ -76,6 +76,9 @@ var community_catalog_url: String = CommunityService.DEFAULT_CATALOG_URL
 var community_author: String = ""
 ## App updates: ask GitHub at the main menu whether a newer release exists (AppUpdater). Never installs anything by itself.
 var check_updates: bool = true
+## The game window covers the whole screen (Options > General "Full screen", or F11 anywhere). Applied at start-up.
+var fullscreen: bool = false
+signal fullscreen_changed(on: bool)
 ## The version whose "What's new" the player has already been shown (so it opens by itself once after an update).
 var last_seen_version: String = ""
 ## The Setup Assistant (first-run wizard) has been shown once; it then only opens from its button at the main menu.
@@ -117,6 +120,36 @@ func _ready() -> void:
 	load_settings()
 	LText.set_preferred(preferred_languages)
 	apply_ui_language()
+	apply_fullscreen()
+
+
+## Puts the window in or out of full screen as `fullscreen` says (nothing in a headless run).
+func apply_fullscreen() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var full := DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
+	if fullscreen and not full:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	elif not fullscreen and full:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+## Switches full screen on / off, saves it and tells open Options dialogs.
+func set_fullscreen(on: bool) -> void:
+	if on == fullscreen:
+		return
+	fullscreen = on
+	apply_fullscreen()
+	save_settings()
+	fullscreen_changed.emit(on)
+
+
+## F11 toggles full screen everywhere (game, editors, dialogs).
+func _input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo and key.keycode == KEY_F11:
+		set_fullscreen(not fullscreen)
+		get_viewport().set_input_as_handled()
 
 
 ## The language of the app's own texts: the first of the preferred languages that the app is translated into, else English.
@@ -179,6 +212,7 @@ func load_settings() -> void:
 		community_catalog_url = CommunityService.DEFAULT_CATALOG_URL  # saved by an earlier version, now moved
 	community_author = config.get_value(_COMMUNITY, "author", community_author)
 	check_updates = config.get_value(_UPDATES, "check_updates", check_updates)
+	fullscreen = bool(config.get_value(_GAMEPLAY, "fullscreen", fullscreen))
 	last_seen_version = config.get_value(_UPDATES, "last_seen_version", last_seen_version)
 	setup_assistant_shown = config.get_value(_UPDATES, "setup_assistant_shown", setup_assistant_shown)
 	ai_enabled = config.get_value(_AI, "enabled", ai_enabled)
@@ -219,6 +253,7 @@ func save_settings() -> void:
 	config.set_value(_COMMUNITY, "catalog_url", community_catalog_url)
 	config.set_value(_COMMUNITY, "author", community_author)
 	config.set_value(_UPDATES, "check_updates", check_updates)
+	config.set_value(_GAMEPLAY, "fullscreen", fullscreen)
 	config.set_value(_UPDATES, "last_seen_version", last_seen_version)
 	config.set_value(_UPDATES, "setup_assistant_shown", setup_assistant_shown)
 	config.set_value(_AI, "enabled", ai_enabled)

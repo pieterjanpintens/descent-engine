@@ -176,3 +176,5 @@ P6|%d mentésetek van a kampány egy régebbi verziójából. Áthelyezitek most
 1050|%s %d életpontot visszanyer (most %d).
 1051|Sebzés %+d
 1052|Sebesség %+d
+1053|Megjelenítés
+1054|Teljes képernyő (F11)

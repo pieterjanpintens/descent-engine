@@ -1,4 +1,9 @@
-﻿## v0.0.93 - 2026-12-04
+﻿## v0.0.94 - 2026-12-05
+- Editors: Languages > "All texts…" lists every text of the mission or campaign in one place, searchable and editable. The original text is now editable in the translation window too.
+- The translation window no longer grows past the screen (its Close button stays visible).
+- Full screen: a new option in Options > General, or press F11 anywhere.
+
+## v0.0.93 - 2026-12-04
 - Damage Monsters can now take a percentage of each monster's current or maximum health instead of a fixed number of hitpoints (rounded down, at least 1).
 - Effects play in the order they are listed: a Show Message (or a Test, question or loot popup) after a Show Stage now comes after the stage setup.
 

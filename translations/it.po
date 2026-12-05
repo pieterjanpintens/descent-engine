@@ -2955,6 +2955,12 @@ msgstr "Danni %+d"
 msgid "Speed %+d"
 msgstr "Velocità %+d"
 
+msgid "Display"
+msgstr "Schermo"
+
+msgid "Full screen (F11)"
+msgstr "Schermo intero (F11)"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d per %d giocatore)"

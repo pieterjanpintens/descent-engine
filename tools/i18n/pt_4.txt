@@ -176,3 +176,5 @@ P6|Você tem %d jogo salvo de uma versão anterior desta campanha. Transferi-lo 
 1050|%s recupera %d pontos de vida (agora %d).
 1051|Dano %+d
 1052|Velocidade %+d
+1053|Tela
+1054|Tela cheia (F11)

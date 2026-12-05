@@ -202,11 +202,15 @@ func _build_top_menus() -> void:
 	_languages_menu.name = "Languages"
 	_languages_menu.add_item("Manage languages…", 0)
 	_languages_menu.add_item("Translate…", 1)
+	_languages_menu.add_item("All texts…", 2)
+	_languages_menu.set_item_tooltip(2, "Every text of the mission in one list: read it through, search it and correct it.")
 	_languages_menu.id_pressed.connect(func(id: int):
 		if id == 0:
 			_open_languages_dialog()
+		elif id == 1:
+			_open_translation_window()
 		else:
-			_open_translation_window())
+			_open_all_texts())
 	menu_bar.add_child(_languages_menu)
 	var ai_menu := PopupMenu.new()
 	ai_menu.name = "AI"
@@ -456,3 +460,8 @@ func _open_languages_dialog() -> void:
 func _open_translation_window() -> void:
 	_translation_window.read_only = _read_only()
 	_translation_window.open(LText.edit_language)
+
+
+func _open_all_texts() -> void:
+	_translation_window.read_only = _read_only()
+	_translation_window.open_all(LText.edit_language)

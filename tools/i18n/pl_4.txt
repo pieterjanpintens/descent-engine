@@ -176,3 +176,5 @@ P6|Masz %d zapis gry ze starszej wersji tej kampanii. Przenieść go teraz do no
 1050|%s odzyskuje %d punktów życia (teraz %d).
 1051|Obrażenia %+d
 1052|Szybkość %+d
+1053|Ekran
+1054|Pełny ekran (F11)

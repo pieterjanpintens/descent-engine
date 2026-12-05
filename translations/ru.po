@@ -2955,6 +2955,12 @@ msgstr "Урон %+d"
 msgid "Speed %+d"
 msgstr "Скорость %+d"
 
+msgid "Display"
+msgstr "Экран"
+
+msgid "Full screen (F11)"
+msgstr "Полноэкранный режим (F11)"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d для %d игрока)"

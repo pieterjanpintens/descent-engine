@@ -176,3 +176,5 @@ P6|Máte %d uloženou hru ze starší verze této kampaně. Přesunout ji nyní 
 1050|%s si vyléčí %d životů (nyní %d).
 1051|Zranění %+d
 1052|Rychlost %+d
+1053|Zobrazení
+1054|Celá obrazovka (F11)

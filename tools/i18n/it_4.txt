@@ -176,3 +176,5 @@ P6|Hai %d salvataggio di una versione precedente di questa campagna. Spostarlo o
 1050|%s recupera %d punti vita (ora %d).
 1051|Danni %+d
 1052|Velocità %+d
+1053|Schermo
+1054|Schermo intero (F11)

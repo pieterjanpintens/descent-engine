@@ -2955,6 +2955,12 @@ msgstr "伤害 %+d"
 msgid "Speed %+d"
 msgstr "速度 %+d"
 
+msgid "Display"
+msgstr "显示"
+
+msgid "Full screen (F11)"
+msgstr "全屏 (F11)"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] "（%d，%d 名玩家时）"

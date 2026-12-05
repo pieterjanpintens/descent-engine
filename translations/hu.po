@@ -2955,6 +2955,12 @@ msgstr "Sebzés %+d"
 msgid "Speed %+d"
 msgstr "Sebesség %+d"
 
+msgid "Display"
+msgstr "Megjelenítés"
+
+msgid "Full screen (F11)"
+msgstr "Teljes képernyő (F11)"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d, %d játékos esetén)"

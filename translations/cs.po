@@ -2955,6 +2955,12 @@ msgstr "Zranění %+d"
 msgid "Speed %+d"
 msgstr "Rychlost %+d"
 
+msgid "Display"
+msgstr "Zobrazení"
+
+msgid "Full screen (F11)"
+msgstr "Celá obrazovka (F11)"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d pro %d hráče)"

@@ -2955,6 +2955,12 @@ msgstr "Dégâts %+d"
 msgid "Speed %+d"
 msgstr "Vitesse %+d"
 
+msgid "Display"
+msgstr "Affichage"
+
+msgid "Full screen (F11)"
+msgstr "Plein écran (F11)"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d pour %d joueur)"

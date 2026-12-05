@@ -176,3 +176,5 @@ P6|Tienes %d partida guardada de una versión anterior de esta campaña. ¿Trasl
 1050|%s recupera %d puntos de vida (ahora %d).
 1051|Daño %+d
 1052|Velocidad %+d
+1053|Pantalla
+1054|Pantalla completa (F11)

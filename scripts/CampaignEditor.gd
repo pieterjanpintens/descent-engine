@@ -159,6 +159,9 @@ func _ready() -> void:
 	_language_bar.language_selected.connect(_on_language_selected)
 	_language_bar.manage_pressed.connect(_open_languages_dialog)
 	_language_bar.translate_pressed.connect(_open_translation_window)
+	_language_bar.all_texts_pressed.connect(func():
+		_translation_window.read_only = _read_only
+		_translation_window.open_all(LText.edit_language))
 	bar.add_child(_language_bar)
 	_status_label = Label.new()
 	_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL

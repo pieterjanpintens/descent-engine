@@ -176,3 +176,5 @@ P6|Je hebt %d opgeslagen spel van een oudere versie van deze campagne. Nu naar d
 1050|%s herstelt %d levenspunten (nu %d).
 1051|Schade %+d
 1052|Snelheid %+d
+1053|Beeld
+1054|Volledig scherm (F11)

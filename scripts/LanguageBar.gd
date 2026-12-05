@@ -9,9 +9,11 @@ extends HBoxContainer
 signal language_selected(code: String)
 signal manage_pressed
 signal translate_pressed
+signal all_texts_pressed
 
 const MENU_MANAGE := 0
 const MENU_TRANSLATE := 1
+const MENU_ALL_TEXTS := 2
 
 var _picker: OptionButton
 var _menu: MenuButton
@@ -41,11 +43,15 @@ func _init() -> void:
 	var popup := _menu.get_popup()
 	popup.add_item("Manage languages…", MENU_MANAGE)
 	popup.add_item("Translate…", MENU_TRANSLATE)
+	popup.add_item("All texts…", MENU_ALL_TEXTS)
+	popup.set_item_tooltip(2, "Every text in one list: read it through, search it and correct it.")
 	popup.id_pressed.connect(func(id: int):
 		if id == MENU_MANAGE:
 			manage_pressed.emit()
 		elif id == MENU_TRANSLATE:
-			translate_pressed.emit())
+			translate_pressed.emit()
+		elif id == MENU_ALL_TEXTS:
+			all_texts_pressed.emit())
 	_menu.visible = menu_in_bar
 	add_child(_menu)
 

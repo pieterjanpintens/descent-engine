@@ -176,3 +176,5 @@ P6|Vous avez %d sauvegarde d'une ancienne version de cette campagne. La transfé
 1050|%s récupère %d points de vie (maintenant %d).
 1051|Dégâts %+d
 1052|Vitesse %+d
+1053|Affichage
+1054|Plein écran (F11)
