@@ -13,9 +13,10 @@ extends PopupMenu
 
 ## Explicit ids: an item added without one gets its INDEX as id, which collided with FAST_START (the submenu item has
 ## index 1), so the check mark was set on the submenu entry instead of the check item.
-enum Action { PLAY = 0, FAST_START = 1, FORGET_PARTY = 2, TRACK = 3, SNAPSHOTS = 10 }
+enum Action { PLAY = 0, FAST_START = 1, FORGET_PARTY = 2, TRACK = 3, STORY_BOT = 4, SNAPSHOTS = 10 }
 
 var _snapshots: PopupMenu
+var _story_bot: StoryBotWindow
 
 
 func _ready() -> void:
@@ -28,6 +29,9 @@ func _ready() -> void:
 	add_check_item("Fast start (skip setup dialogs and banners)", Action.FAST_START)
 	add_check_item("The app moves the monsters", Action.TRACK)
 	add_item("Forget the remembered party", Action.FORGET_PARTY)
+	add_separator()
+	add_item("Test with the story bot…", Action.STORY_BOT)
+	set_item_tooltip(get_item_index(Action.STORY_BOT), "Plays the mission's logic many times on its own and reports whether it can be won, where it gets stuck and what never happens.")
 	id_pressed.connect(_on_id_pressed)
 	_snapshots.index_pressed.connect(_on_snapshot_chosen)
 	about_to_popup.connect(_refresh)
@@ -57,6 +61,12 @@ func _on_id_pressed(id: int) -> void:
 			DebugSession.set_track(not DebugSession.track())
 		Action.FORGET_PARTY:
 			DebugSession.forget_party()
+		Action.STORY_BOT:
+			if _story_bot == null:
+				_story_bot = StoryBotWindow.new()
+				get_parent().get_parent().add_child(_story_bot)  # MainLayout: a Control, so the window gets the editors' look
+			var mission := layered_map.mission
+			_story_bot.open_mission(mission, mission.mission_name if mission.mission_name != "" else "(untitled)")
 
 
 func _on_snapshot_chosen(index: int) -> void:

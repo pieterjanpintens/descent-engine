@@ -21,6 +21,7 @@ const TAB_SELECTION := 2
 
 var _campaign: Campaign
 var _folder: String = ""
+var _story_bot: StoryBotWindow
 var _act_index: int = -1
 var _selected: CampaignChapter
 var _selected_place: CampaignPlace
@@ -55,7 +56,7 @@ var _map_toolbar: HBoxContainer
 ## Controls switched off while a release is on screen: instance id -> the value they had (disabled / editable), so a draft can switch them back on.
 var _locked_state: Dictionary = {}
 
-enum FileAction { NEW, SAVE, BACK, OPEN, EXPORT, PLAYTEST, PLAYTEST_CONTINUE }
+enum FileAction { NEW, SAVE, BACK, OPEN, EXPORT, PLAYTEST, PLAYTEST_CONTINUE, STORY_BOT }
 const PLAYER_SCENE := "res://ui/CampaignPlayer.tscn"
 enum EditAction { UNDO, REDO }
 
@@ -144,6 +145,7 @@ func _ready() -> void:
 	_file_menu.add_separator()
 	_file_menu.add_item("Playtest from the start", FileAction.PLAYTEST, (KEY_MASK_CMD_OR_CTRL | KEY_ENTER) as Key)
 	_file_menu.add_item("Continue playtest", FileAction.PLAYTEST_CONTINUE)
+	_file_menu.add_item("Test with the story bot…", FileAction.STORY_BOT)
 	_file_menu.add_separator()
 	_file_menu.add_item("Back to Menu", FileAction.BACK)
 	_file_menu.id_pressed.connect(_on_file_action)
@@ -274,10 +276,13 @@ func _ready() -> void:
 
 	_section(general, "Story")
 	general.add_child(_button("Writing workspace…", _open_manuscript_window))
-	general.add_child(_button("Variables…", func(): _variables_dialog.open_for_list(_campaign.variables, func(_label: String, mutate: Callable):
-		mutate.call()
-		_mark_dirty()
-	)))
+	general.add_child(_button("Variables…", func():
+		var campaign := _campaign
+		_variables_dialog.usage_provider = func() -> Dictionary: return VariableUsage.for_campaign(campaign)
+		_variables_dialog.open_for_list(_campaign.variables, func(_label: String, mutate: Callable):
+			mutate.call()
+			_mark_dirty()
+		)))
 	general.add_child(_button("Starting equipment…", func(): _starting_set_dialog.open_for(_campaign, func():
 		_mark_dirty()
 		_update_problems()
@@ -610,6 +615,12 @@ func _on_file_action(id: int) -> void:
 			_start_playtest(true)
 		FileAction.PLAYTEST_CONTINUE:
 			_start_playtest(false)
+		FileAction.STORY_BOT:
+			if _campaign != null:
+				if _story_bot == null:
+					_story_bot = StoryBotWindow.new()
+					add_child(_story_bot)
+				_story_bot.open_campaign(_campaign, _folder)
 		FileAction.BACK:
 			_on_back_pressed()
 
@@ -1940,6 +1951,8 @@ func _update_problems() -> void:
 		lines.append(problem)
 	for problem in CampaignIO.mission_link_problems(_campaign, _folder):
 		lines.append(problem)
+	for name in VariableUsage.unused(VariableUsage.for_campaign(_campaign)):
+		lines.append("The campaign variable \"%s\" is not used anywhere. Remove it in Variables… (\"Remove unused\" removes all of them)." % name)
 	_problem_lines = lines
 	_problems_button.text = "⚠ Problems (%d)" % lines.size() if not lines.is_empty() else "No problems"
 	_problems_button.add_theme_color_override("font_color", Color(1.0, 0.65, 0.4) if not lines.is_empty() else Color(0.6, 0.85, 0.6))

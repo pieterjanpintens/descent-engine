@@ -105,6 +105,21 @@ func _random_count_names() -> Array[String]:
 	return names
 
 
+## The odds of a Test for the author: two black dice, advantages turned into successes (fatigue), per stat modifier -1 .. +2; toward an
+## accumulated total the average number of rolls instead.
+static func test_odds_text(required: int, accumulated: bool) -> String:
+	var parts: Array[String] = []
+	for modifier in [-1, 0, 1, 2]:
+		var shown := "%+d" % modifier if modifier != 0 else "0"
+		if accumulated:
+			var rolls := Dice.average_rolls(Dice.TEST_POOL, required, modifier)
+			parts.append("%s: %s" % [shown, "never" if rolls < 0.0 else "%.1f rolls" % rolls])
+		else:
+			parts.append("%s: %d%%" % [shown, roundi(Dice.chance_at_least(Dice.TEST_POOL, required, modifier) * 100.0)])
+	return ("On average with two black dice (advantage used), per stat modifier - " if accumulated else
+		"Chance with two black dice (advantage used), per stat modifier - ") + ", ".join(parts)
+
+
 func _label(text: String) -> Label:
 	var label := Label.new()
 	label.text = text
@@ -1106,10 +1121,14 @@ func _open_test_editor(effect: Effect) -> void:
 	required_spin.max_value = 99
 	required_spin.step = 1
 	required_spin.value = effect.required_successes
+	var odds := _label(test_odds_text(effect.required_successes, effect.accumulate_variable_name != "" and effect.compare_accumulated))
+	odds.modulate = Color(1, 1, 1, 0.75)
 	required_spin.value_changed.connect(func(new_value: float):
 		_commit_field("Edit test required successes", func(): effect.required_successes = int(new_value))
+		odds.text = test_odds_text(int(new_value), effect.accumulate_variable_name != "" and effect.compare_accumulated)
 	)
 	required_row.add_child(required_spin)
+	_test_editor_container.add_child(odds)
 
 	_test_editor_container.add_child(HSeparator.new())
 	_test_editor_container.add_child(_label("Accumulate raw successes into (optional - for a test repeated toward a larger total, e.g. 20 successes to put out a fire):"))
@@ -1120,6 +1139,7 @@ func _open_test_editor(effect: Effect) -> void:
 	compare_check.disabled = effect.accumulate_variable_name == ""
 	compare_check.toggled.connect(func(pressed: bool):
 		_commit_field("Edit test compare accumulated", func(): effect.compare_accumulated = pressed)
+		odds.text = test_odds_text(effect.required_successes, effect.accumulate_variable_name != "" and pressed)
 	)
 	var accumulate_option := OptionButton.new()
 	accumulate_option.add_item("(none)")
@@ -1139,6 +1159,7 @@ func _open_test_editor(effect: Effect) -> void:
 		var new_name := accumulate_names[index - 1] if index > 0 else ""
 		_commit_field("Edit test accumulate variable", func(): effect.accumulate_variable_name = new_name)
 		compare_check.disabled = new_name == ""
+		odds.text = test_odds_text(effect.required_successes, new_name != "" and effect.compare_accumulated)
 	)
 	_test_editor_container.add_child(accumulate_option)
 

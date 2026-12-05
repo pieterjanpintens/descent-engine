@@ -1,4 +1,11 @@
-﻿## v0.0.94 - 2026-12-05
+﻿## v0.0.95 - 2026-12-05
+- Editors: the Problems list now also checks the mission's logic: conditions that can never be true, undeclared or wrongly typed variables, effects writing read-only variables, $N placeholders without a variable, stages / pieces / tables nothing ever shows, events nothing fires, too many monsters for the box or the spawn area, and variables nobody uses or reads.
+- Editors: the Variables dialog marks unused variables and can remove them in one step.
+- Editors: a story bot (Play menu in the mission editor, File menu in the campaign editor) plays a mission or a whole campaign many times through the real rules: heroes walk the map, use props and fight with the game's dice and the basic hero cards, monsters move with the app's monster movement. The report shows how often it is won, in how many rounds, where it gets stuck and what never happens; the AI help can read the report. Runs keep the editor usable, can be cancelled or run in the background.
+- Editors: the Test editor shows the chance to pass with two black dice per stat modifier (or the average number of rolls toward a total).
+- Monster movement is faster.
+
+## v0.0.94 - 2026-12-05
 - Editors: Languages > "All texts…" lists every text of the mission or campaign in one place, searchable and editable. The original text is now editable in the translation window too.
 - The translation window no longer grows past the screen (its Close button stays visible).
 - Full screen: a new option in Options > General, or press F11 anywhere.

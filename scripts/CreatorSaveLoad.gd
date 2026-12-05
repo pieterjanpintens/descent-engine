@@ -272,7 +272,7 @@ func _on_objectives_button_pressed() -> void:
 
 
 func _on_variables_button_pressed() -> void:
-	_variables_dialog.open_for(layered_map.mission)
+	_variables_dialog.open_for(layered_map.mission, current_path)
 
 
 func _on_id_pressed(id: int) -> void:

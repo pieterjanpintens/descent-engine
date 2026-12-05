@@ -164,7 +164,8 @@ static func _run_checks(pieces: Array[Dictionary], creatures: Array[Dictionary],
 ## creatures (all as ordinary figures: which monster is spawned where is decided by effects). Everything counts, revealed or not. Messages
 ## name pieces the way the Creator shows them ("tree" at 3, 2 - their game position - plus their reference name when they have one), and each
 ## piece in the result carries its `node_id`, `fine_origin` and `layer`, so a list of problems can jump to what it is about.
-static func validate_mission(mission: MissionData) -> Dictionary:
+## `mission_path` (optional) = the mission's file: a mission inside a campaign folder is checked together with what that campaign gives it / takes over.
+static func validate_mission(mission: MissionData, mission_path: String = "") -> Dictionary:
 	var result := {"ok": false, "errors": [], "warnings": [], "pieces": [], "starts": [], "spawns": [], "usage": {}, "bounds": Rect2i(), "heights": []}
 	var pieces: Array[Dictionary] = []
 	for placement in mission.floor_placements:
@@ -226,6 +227,7 @@ static func validate_mission(mission: MissionData) -> Dictionary:
 	_check_table_targets(mission, result)
 	_check_start_visibility(mission, result)
 	_check_start_table(mission, result)
+	MissionLogicCheck.run(mission, result, mission_path)  # conditions that can never be true, stages nothing reveals, ... (the mission's logic)
 	result["ok"] = (result["errors"] as Array).is_empty()
 	return result
 

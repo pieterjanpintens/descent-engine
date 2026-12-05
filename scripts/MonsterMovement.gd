@@ -389,6 +389,16 @@ static func _square_steps(ctx: Dictionary, from: Vector3i) -> Array:
 ## Where a figure on `anchor` can be after ONE step, with what it costs. A large figure chooses a square next to its base and lands
 ## anywhere over it.
 static func _moves(ctx: Dictionary, anchor: Vector3i) -> Array:
+	var cache: Variant = ctx.get("moves_cache")  # plan(): the four route searches of one turn share the steps of each square
+	if cache != null and (cache as Dictionary).has(anchor):
+		return cache[anchor]
+	var found := _moves_uncached(ctx, anchor)
+	if cache != null:
+		cache[anchor] = found
+	return found
+
+
+static func _moves_uncached(ctx: Dictionary, anchor: Vector3i) -> Array:
 	var size: int = ctx["size"]
 	var cheapest: Dictionary = {}
 	if size <= 1:
@@ -418,32 +428,39 @@ static func _moves(ctx: Dictionary, anchor: Vector3i) -> Array:
 ## spikes, poison and ember are never entered; with `one_move` a route ends where it enters spikes or, when ctx["impede"], a square next to
 ## a hero (both end the move).
 static func _reach(ctx: Dictionary, start: Vector3i, budget: int, allow_bad: bool, one_move: bool) -> Dictionary:
+	# Dijkstra with a bucket per cost (step costs are small whole numbers): the same cheapest routes as picking the lowest-cost open square
+	# each time, without scanning the whole open list for it (that made a big board's monster turn take seconds).
 	var best: Dictionary = {start: {"cost": 0, "from": start, "step": 0}}
-	var open: Array[Vector3i] = [start]
+	var buckets: Dictionary = {0: [start]}
 	var done: Dictionary = {}
-	while not open.is_empty():
-		var pick := 0
-		for i in open.size():
-			if int(best[open[i]]["cost"]) < int(best[open[pick]]["cost"]):
-				pick = i
-		var current: Vector3i = open[pick]
-		open.remove_at(pick)
-		if done.has(current):
-			continue
-		done[current] = true
-		if one_move and current != start and (_hazard_at(ctx, current) == Hazard.SPIKES or _impeded_at(ctx, current)):
-			continue
-		var cost_here: int = best[current]["cost"]
-		for move: Dictionary in _moves(ctx, current):
-			var to: Vector3i = move["to"]
-			if done.has(to) or (not allow_bad and _is_bad(_hazard_at(ctx, to))):
+	var cost_here := 0
+	var highest := 0
+	while cost_here <= highest:
+		var bucket: Array = buckets.get(cost_here, [])
+		var index := 0
+		while index < bucket.size():  # the bucket can grow while it is walked (a step that costs 0 does not exist, but stay safe)
+			var current: Vector3i = bucket[index]
+			index += 1
+			if done.has(current) or int(best[current]["cost"]) != cost_here:
 				continue
-			var total := cost_here + int(move["cost"])
-			if total > budget:
+			done[current] = true
+			if one_move and current != start and (_hazard_at(ctx, current) == Hazard.SPIKES or _impeded_at(ctx, current)):
 				continue
-			if not best.has(to) or total < int(best[to]["cost"]):
-				best[to] = {"cost": total, "from": current, "step": int(move["cost"])}
-				open.append(to)
+			for move: Dictionary in _moves(ctx, current):
+				var to: Vector3i = move["to"]
+				if done.has(to) or (not allow_bad and _is_bad(_hazard_at(ctx, to))):
+					continue
+				var total := cost_here + int(move["cost"])
+				if total > budget:
+					continue
+				if not best.has(to) or total < int(best[to]["cost"]):
+					best[to] = {"cost": total, "from": current, "step": int(move["cost"])}
+					if not buckets.has(total):
+						buckets[total] = []
+					(buckets[total] as Array).append(to)
+					highest = maxi(highest, total)
+		buckets.erase(cost_here)
+		cost_here += 1
 	return best
 
 
@@ -665,7 +682,8 @@ static func plan(board: Dictionary, monster: RuntimeMonster, position: Vector3i,
 	for other: Dictionary in others:
 		for square in block(other["square"], int(other.get("size", 1))):
 			monster_squares[square] = true
-	var ctx := {"board": board, "size": size, "hero_squares": hero_squares, "monster_squares": monster_squares, "flying": is_flying(monster), "impede": not bool(stats.get("unimpeded", false))}
+	var ctx := {"board": board, "size": size, "hero_squares": hero_squares, "monster_squares": monster_squares, "flying": is_flying(monster), "impede": not bool(stats.get("unimpeded", false)),
+		"moves_cache": {}}
 
 	var speed := maxi(int(stats.get("speed", monster.effective_speed())), 0)
 	var own_range := int(stats.get("range", monster.effective_attack_range()))

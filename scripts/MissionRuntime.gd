@@ -1439,7 +1439,8 @@ func apply_effect(effect: Effect, hero_name: String = "") -> void:
 		push_warning("Effect value for '%s' doesn't match its declared type - skipped" % effect.variable_name)
 		return
 	_variables[effect.variable_name] = coerced
-	print("MissionRuntime.apply_effect: '%s' = %s" % [effect.variable_name, coerced])
+	if log_evaluations:
+		print("MissionRuntime.apply_effect: '%s' = %s" % [effect.variable_name, coerced])
 
 
 ## Effect.Type.LOOT: the gold, materials, cards and recipes go into `collected_loot` (cards and recipes under the keys
@@ -1595,7 +1596,8 @@ func _run_test(effect: Effect, hero_name: String) -> void:
 	var attribute_label := PlayerAttribute.attribute_name(effect.test_attribute)
 	var prompt := tr("%s: perform a %s test - how many successes?") % [hero_name, attribute_label] if hero_name != "" else tr("Perform a %s test - how many successes?") % attribute_label
 	var successes: int = await dialog.ask_count(prompt, 0, 99)
-	print("MissionRuntime._run_test: %s -> %d successes" % [attribute_label, successes])
+	if log_evaluations:
+		print("MissionRuntime._run_test: %s -> %d successes" % [attribute_label, successes])
 	# Lucky Charm: after the hero enters the result, 0-2 (0-3 on the "+" side) more successes are added.
 	var lucky := _lucky_bonus(hero_name)
 	if lucky > 0:
@@ -1628,7 +1630,8 @@ func _run_question(effect: Effect, hero_name: String) -> void:
 		push_warning("ASK_QUESTION effect has no question text - skipped")
 		return
 	var yes: bool = await dialog.ask_yes_no(text)
-	print("MissionRuntime._run_question: '%s' -> %s" % [text, "yes" if yes else "no"])
+	if log_evaluations:
+		print("MissionRuntime._run_question: '%s' -> %s" % [text, "yes" if yes else "no"])
 	if yes:
 		await apply_effects(effect.pass_effects, hero_name)
 	else:
@@ -1697,7 +1700,8 @@ func _accumulate(variable_name: String, delta: int) -> void:
 		return
 	var current: Variant = _variables.get(variable_name, 0)
 	_variables[variable_name] = (current if typeof(current) == TYPE_INT else 0) + delta
-	print("MissionRuntime._accumulate: '%s' += %d -> %s" % [variable_name, delta, _variables[variable_name]])
+	if log_evaluations:
+		print("MissionRuntime._accumulate: '%s' += %d -> %s" % [variable_name, delta, _variables[variable_name]])
 
 
 ## Effect.Type.MATH's own mechanism - resolves both operands (see
@@ -1752,7 +1756,8 @@ func _apply_math(effect: Effect) -> void:
 		push_warning("Math effect result for '%s' doesn't match its declared type - skipped" % effect.variable_name)
 		return
 	_variables[effect.variable_name] = coerced
-	print("MissionRuntime._apply_math: '%s' = %s" % [effect.variable_name, coerced])
+	if log_evaluations:
+		print("MissionRuntime._apply_math: '%s' = %s" % [effect.variable_name, coerced])
 
 
 ## Resolves one MATH operand - `literal_value` verbatim if `is_variable`
@@ -1953,7 +1958,8 @@ func fire_event(event_id: String, hero_name: String = "") -> MissionObjective:
 ## action, threaded through purely so a RUN_TEST effect anywhere downstream
 ## of this action can address them by name in its dialog prompt.
 func fire_prop_action(action: PropAction, hero_name: String, owner: InteractableEntry = null) -> MissionObjective:
-	print("MissionRuntime.fire_prop_action: '%s' (action_id='%s', %d effect(s))" % [action.description, action.action_id, action.effects.size()])
+	if log_evaluations:
+		print("MissionRuntime.fire_prop_action: '%s' (action_id='%s', %d effect(s))" % [action.description, action.action_id, action.effects.size()])
 	var previous_self := _self_object_id
 	_self_object_id = owner.id if owner != null else ""
 	await apply_effects(action.effects, hero_name)

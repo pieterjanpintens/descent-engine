@@ -59,6 +59,15 @@ static func slot_name(index: int) -> String:
 	return HERO_NAMES[index]
 
 
+## The basic numbers of each hero card (given by the author 2026-12-05; index-aligned with HERO_NAMES): health, movement (squares per move),
+## attack die and defense die (Dice.Kind). Surges, hero abilities and the stat modifiers are not here. Used by the story bot only - the app
+## itself never rolls or tracks hero health.
+const HERO_HEALTH: Array[int] = [11, 12, 14, 11, 11, 9]
+const HERO_MOVEMENT: Array[int] = [4, 4, 3, 3, 3, 4]
+const HERO_ATTACK_DIE: Array[int] = [Dice.Kind.BLUE, Dice.Kind.BLUE, Dice.Kind.BLACK, Dice.Kind.BLUE, Dice.Kind.BLACK, Dice.Kind.ORANGE]
+const HERO_DEFENSE_DIE: Array[int] = [Dice.Kind.BLUE, Dice.Kind.BLACK, Dice.Kind.BLACK, Dice.Kind.ORANGE, Dice.Kind.ORANGE, Dice.Kind.ORANGE]
+
+
 static func size_units(index: int) -> float:
 	return HERO_SIZE_UNITS[index]
 

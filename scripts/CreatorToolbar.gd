@@ -325,7 +325,8 @@ func _run_check() -> void:
 	if mission == null:
 		_problems_button.visible = false
 		return
-	var result := MapPlanValidator.validate_mission(mission)
+	var save_load := get_node_or_null("../MenuBar/File") as CreatorSaveLoad
+	var result := MapPlanValidator.validate_mission(mission, save_load.current_path if save_load != null else "")
 	_pieces = result["pieces"]
 	for kind in ["errors", "warnings"]:
 		for issue: Dictionary in result[kind]:
