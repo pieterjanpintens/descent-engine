@@ -13,7 +13,7 @@ extends RefCounted
 ## which the mission on its own cannot know.
 
 ## Built-ins whose values are known in advance (the rest change while playing: any value).
-const KNOWN_BUILTIN_VALUES := {"player_count": [1, 2, 3, 4, 5, 6], "difficulty": [1, 2, 3, 4]}
+const KNOWN_BUILTIN_VALUES := {"player_count": [1, 2, 3, 4, 5, 6], "difficulty": [1, 2, 3, 4], "ai_bot": [false, true]}
 
 
 static func run(mission: MissionData, result: Dictionary, mission_path: String = "") -> void:

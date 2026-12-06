@@ -34,6 +34,9 @@ var walk_map := true
 var pass_chance := 0.5
 ## Roll the dice (see the class comment); off = the % settings above.
 var use_dice := true
+## How often (0-1) a hero picks something that helps the objective the story is at now (StoryBotFocus), when there is something; the rest
+## of the time it explores like before. The author's per-action hints (PropAction.bot_hint) always count.
+var focus := 0.7
 ## Turn advantages into successes (a fatigue token each; fatigue is not tracked).
 var use_advantage := true
 ## The party's experience (the campaign's XP counter): stands in for the skills, armor and gear the heroes have by then (the author's rule of
@@ -74,6 +77,7 @@ var _done_moves: Dictionary = {}
 var _ended: MissionObjective = null
 var _lost_by_wounds := ""
 var _health: Dictionary = {}  ## slot -> health left (with dice)
+var _unreachable_run: Dictionary = {}  ## action keys the heroes could not walk to in this game
 var _stats: Dictionary = {}
 var _walking := false
 var _board: Dictionary = {}
@@ -129,6 +133,7 @@ func run_once(run_seed: int, keep_lines: bool = false) -> Dictionary:
 	_ended = null
 	_lost_by_wounds = ""
 	_health.clear()
+	_unreachable_run.clear()
 	for slot in roster:
 		_health[slot] = HeroCatalog.HERO_HEALTH[slot]
 	_stats = {"actions": 0, "attacks": 0, "spawned": 0, "tests": 0}
@@ -145,6 +150,7 @@ func run_once(run_seed: int, keep_lines: bool = false) -> Dictionary:
 	_runtime.log_evaluations = false
 	_runtime.dialog = _dialog
 	_runtime.party_roster = roster
+	_runtime.set_variable("ai_bot", true)  # the built-in: a mission can make its puzzles easier for the bot
 	_runtime.sync_builtins(_round, roster.size())
 	_runtime.set_difficulty(difficulty)
 	for name in inputs:
@@ -170,7 +176,8 @@ func run_once(run_seed: int, keep_lines: bool = false) -> Dictionary:
 	elif _lost_by_wounds != "":
 		reached = _lost_by_wounds
 	var result := {"outcome": outcome, "rounds": _round, "objective": reached, "lines": _lines.duplicate(), "stats": _stats.duplicate(),
-		"open": _runtime.get_current_objective_descriptions(true) if outcome == "stuck" else [], "variables": _runtime.get_variables_state()}
+		"open": _runtime.get_current_objective_descriptions(true) if outcome == "stuck" else [], "variables": _runtime.get_variables_state(),
+		"why": StoryBotFocus.stuck_reasons(_mission, _runtime, _unreachable_run) if outcome == "stuck" else []}
 	_runtime = null
 	return result
 
@@ -275,7 +282,8 @@ func _drain_world() -> void:
 			for group_id in _mission.find_starting_group_ids():
 				_reveal(group_id)
 			if _walking:
-				_runtime.hero_positions.clear()
+				for slot in roster:
+					_runtime.set_hero_position(slot, null)  # (signals, so the cached routes are dropped)
 				_place_heroes()
 	for removed_id in _runtime.drain_pending_object_removals():
 		_board_dirty = true
@@ -407,7 +415,11 @@ func _moves() -> Array[Dictionary]:
 
 
 ## Something not done yet in this run first (most of the time), else anything.
-func _pick(moves: Array[Dictionary]) -> Dictionary:
+func _pick(all_moves: Array[Dictionary]) -> Dictionary:
+	var steered := _steer(all_moves)
+	var moves: Array[Dictionary] = steered["moves"]
+	if bool(steered["focused"]):
+		return moves[_rng.randi() % moves.size()]
 	var fresh: Array[Dictionary] = []
 	for move in moves:
 		if not _done_moves.has(move["key"]):
@@ -603,6 +615,8 @@ func _report(results: Array[Dictionary], sample_win: Array[String], sample_other
 	var outcomes := {}
 	var win_rounds: Array[int] = []
 	var open_when_stuck := {}
+	var waits := {}  # "objective waits for ..." lines -> stuck games
+	var why_first: Array = []  # the full explanation of the first stuck game
 	for result in results:
 		counts[result["outcome"]] = int(counts[result["outcome"]]) + 1
 		var label: String = "%s: %s" % [result["outcome"], result["objective"]] if result["objective"] != "" else str(result["outcome"])
@@ -611,8 +625,13 @@ func _report(results: Array[Dictionary], sample_win: Array[String], sample_other
 			win_rounds.append(int(result["rounds"]))
 		for text in result.get("open", []):
 			open_when_stuck[text] = int(open_when_stuck.get(text, 0)) + 1
+		for line in result.get("why", []):
+			if not str(line).begins_with(" "):
+				waits[line] = int(waits.get(line, 0)) + 1
+		if why_first.is_empty() and not (result.get("why", []) as Array).is_empty():
+			why_first = result["why"]
 	var report := {"cancelled": is_cancelled(), "runs": results.size(), "wins": counts["win"], "losses": counts["lose"], "stuck": counts["stuck"], "outcomes": outcomes,
-		"open_when_stuck": open_when_stuck, "never": _never(), "sample_win": sample_win, "sample_other": sample_other,
+		"open_when_stuck": open_when_stuck, "waits": waits, "why_first": why_first, "never": _never(), "board_notes": _board_notes(), "sample_win": sample_win, "sample_other": sample_other,
 		"settings": "%d heroes, difficulty %d, %d runs, at most %d rounds, %s, %s" % [roster.size(), difficulty, results.size(), max_rounds,
 			"walking the map (the cards' movement, 1 move + 2 actions per hero)" if walk_map else "no positions",
 			_fight_settings()]}
@@ -637,6 +656,12 @@ static func format_report(report: Dictionary) -> String:
 	lines.append("Won %d, lost %d, stuck %d of %d games." % [report["wins"], report["losses"], report["stuck"], report["runs"]])
 	if report.has("rounds_min"):
 		lines.append("A win took %d to %d rounds (%.1f on average)." % [report["rounds_min"], report["rounds_max"], report["rounds_avg"]])
+	if not (report.get("board_notes", []) as Array).is_empty():
+		lines.append("")
+		lines.append("PROBLEMS WITH THE BOARD:")
+		for text in report["board_notes"]:
+			lines.append("  - " + str(text))
+		lines.append("")
 	lines.append("How the games ended:")
 	for outcome in report["outcomes"]:
 		lines.append("  %d x %s" % [report["outcomes"][outcome], outcome])
@@ -645,6 +670,14 @@ static func format_report(report: Dictionary) -> String:
 		lines.append("When it got stuck (no end after the last round), the open objectives were:")
 		for text in report["open_when_stuck"]:
 			lines.append("  %d x %s" % [report["open_when_stuck"][text], text])
+	if not (report.get("waits", {}) as Dictionary).is_empty():
+		lines.append("")
+		lines.append("WHY IT GOT STUCK - what the open objectives were still waiting for:")
+		for text in report["waits"]:
+			lines.append("  %d x %s" % [report["waits"][text], text])
+		lines.append("In the first stuck game, what could have changed it:")
+		for text in report["why_first"]:
+			lines.append("  " + str(text))
 	lines.append("")
 	if (report["never"] as Array).is_empty():
 		lines.append("Everything happened in at least one game.")
@@ -663,6 +696,21 @@ static func format_report(report: Dictionary) -> String:
 
 
 ## What the author made that never happened in any run (each line once: three barricades with the same action are one line).
+## Problems the bot ran into with the board itself (a Table switch without start squares).
+func _board_notes() -> Array[String]:
+	var lines: Array[String] = []
+	for key in _seen:
+		var text := str(key)
+		var table_id := text.get_slice("|", 1)
+		var table := _source.find_table(table_id)
+		var name := "the main table" if table_id == "" else ("Table \"%s\"" % MissionLogicCheck._node_name(table) if table != null else table_id)
+		if text.begins_with("start_borrowed|"):
+			lines.append("%s has no player start of its own; a start that lies on its floor belongs to another Table in the outline (move it into %s). In the Player the heroes would get no start squares there." % [name, name])
+		elif text.begins_with("start_missing|"):
+			lines.append("%s has no player start squares at all - the bot put the heroes anywhere on its floor; in the Player they get none." % name)
+	return lines
+
+
 func _never() -> Array[String]:
 	var found := _never_all()
 	var lines: Array[String] = []
@@ -740,16 +788,55 @@ func _get_board() -> Dictionary:
 func _place_heroes() -> bool:
 	var cells := _mission.player_start_cells_of(_mission.active_table_id)
 	if cells.is_empty():
-		return false
+		cells = _start_cells_on_floor_of(_mission.active_table_id)
+		if not cells.is_empty():
+			_note("NOTE: this Table has no player start of its own; the bot uses start squares that lie on its floor but belong to another Table in the outline (in the Player the table would see no start squares here)")
+			_mark("start_borrowed", _mission.active_table_id)
 	var board := _get_board()
+	if cells.is_empty():
+		if board["squares"].is_empty():
+			return false
+		_note("NOTE: this Table has no player start squares; the bot puts the heroes on its floor")
+		_mark("start_missing", _mission.active_table_id)
+		for square: Vector3i in board["squares"]:
+			cells.append(Vector3i(square.x + 1, square.y, square.z + 1))
+			break
+	var starts: Array[Vector3i] = []
+	for cell in cells:
+		starts.append(Vector3i(cell.x - 1, cell.y, cell.z - 1))
 	for slot in roster:
 		var taken := _runtime.occupied_squares()
-		for cell in cells:
-			var square := Vector3i(cell.x - 1, cell.y, cell.z - 1)
+		for square in starts:
 			if not taken.has(square) and MonsterMovement.can_place(board, square, 1, taken):
 				_runtime.set_hero_position(slot, square)
 				break
+		if not _runtime.hero_positions.has(slot):
+			# More heroes than free start squares (or a monster on them): the nearest free floor square to the start area.
+			var best: Variant = null
+			var best_distance := 1 << 30
+			for square: Vector3i in board["squares"]:
+				if taken.has(square) or not MonsterMovement.can_place(board, square, 1, taken):
+					continue
+				for start in starts:
+					var distance: int = absi(square.x - start.x) + absi(square.z - start.z) + absi(square.y - start.y) * 3
+					if distance < best_distance:
+						best_distance = distance
+						best = square
+			if best != null:
+				_runtime.set_hero_position(slot, best)
 	return not _runtime.hero_positions.is_empty()
+
+
+## Start squares of any player start that lie on the floor of `table_id` (a start put in the wrong Table in the outline).
+func _start_cells_on_floor_of(table_id: String) -> Array[Vector3i]:
+	var cells: Array[Vector3i] = []
+	for start in _mission.player_starts:
+		if not start.visible:
+			continue
+		for cell in start.cells:
+			if _mission.table_of_cell(cell) == table_id and not cells.has(cell):
+				cells.append(cell)
+	return cells
 
 
 ## Every hero in turn: one free move and two actions (interact, attack or move again). A hero picks something to do (what it has not done
@@ -767,6 +854,8 @@ func _walk_phase() -> bool:
 		var guard := 0
 		while guard < 12:
 			guard += 1
+			if not _runtime.hero_positions.has(slot):  # e.g. the table switched and there was no square left for this hero
+				break
 			if goal.is_empty() or not _goal_valid(goal):
 				goal = _choose_goal(slot)
 				if goal.is_empty():
@@ -783,7 +872,7 @@ func _walk_phase() -> bool:
 			if not free_move and actions == 0:
 				break
 			if not _walk_towards(slot, spots):
-				_mark("unreachable", goal["key"])
+				_unreachable(goal["key"])
 				goal = {}
 				continue
 			if free_move:
@@ -814,7 +903,7 @@ func _choose_goal(slot: int) -> Dictionary:
 			if paths.has(square):
 				cost = mini(cost, int(paths[square]["cost"]))
 		if cost == FAR_COST:
-			_mark("unreachable", move["key"])
+			_unreachable(move["key"])
 			continue
 		move["hero"] = slot
 		move["cost"] = cost
@@ -830,6 +919,11 @@ func _choose_goal(slot: int) -> Dictionary:
 		in_reach.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 			return (a["monster"] as RuntimeMonster).hitpoints < (b["monster"] as RuntimeMonster).hitpoints)
 		return in_reach[0]
+	var steered := _steer(options)
+	options = steered["moves"]
+	if bool(steered["focused"]):
+		options.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["cost"]) < int(b["cost"]))
+		return options[0]
 	var fresh: Array[Dictionary] = []
 	for option in options:
 		if option.has("monster") or not _done_moves.has(option["key"]):  # attacking again is never "already done"
@@ -842,6 +936,40 @@ func _choose_goal(slot: int) -> Dictionary:
 
 
 const FAR_COST := 1 << 20
+
+
+## The author's hints and the current objective narrow the choice: preferred actions not done yet in this game first, avoided actions
+## only when nothing else is left, and `focus` of the time the moves that help the objective the story is at now (StoryBotFocus).
+## {moves, focused}: focused = the bot knows what it wants (preferred / helping) and goes for the nearest.
+func _steer(options: Array[Dictionary]) -> Dictionary:
+	var preferred: Array[Dictionary] = []
+	var normal: Array[Dictionary] = []
+	for option in options:
+		var hint: int = (option["action"] as PropAction).bot_hint if option.has("action") else PropAction.BotHint.NORMAL
+		if hint == PropAction.BotHint.PREFER and not _done_moves.has(option["key"]):
+			preferred.append(option)
+		elif hint != PropAction.BotHint.AVOID:
+			normal.append(option)
+	if not preferred.is_empty():
+		return {"moves": preferred, "focused": true}
+	var pool: Array[Dictionary] = normal if not normal.is_empty() else options
+	if focus > 0.0 and _rng.randf() < focus:
+		var useful := StoryBotFocus.useful(_mission, _runtime)
+		var helping: Array[Dictionary] = []
+		for option in pool:
+			if option.has("action") and (useful["actions"] as Dictionary).has(StoryBotFocus.action_key(option["entry"], option["action"])):
+				helping.append(option)
+			elif option.has("monster") and (useful["monsters"] as Dictionary).has((option["monster"] as RuntimeMonster).id):
+				helping.append(option)
+		if not helping.is_empty():
+			return {"moves": helping, "focused": true}
+	return {"moves": pool, "focused": false}
+
+
+func _unreachable(key: String) -> void:
+	_mark("unreachable", key)
+	if key.begins_with("a:"):
+		_unreachable_run[key.substr(2)] = true
 
 
 ## Where the hero can stand to do `move`: on or next to the prop (one level up or down at most), or within its weapon range of the monster.
@@ -884,6 +1012,8 @@ func _paths(slot: int) -> Dictionary:
 
 
 func _find_paths(slot: int) -> Dictionary:
+	if not _runtime.hero_positions.has(slot):
+		return {}
 	var start: Vector3i = _runtime.hero_positions[slot]
 	var blockers: Dictionary = {}
 	for monster in _runtime.monsters:

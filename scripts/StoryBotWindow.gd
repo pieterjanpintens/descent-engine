@@ -18,6 +18,7 @@ var _rounds: SpinBox
 var _wounds: SpinBox
 var _passes: SpinBox
 var _walk: CheckBox
+var _focus: SpinBox
 var _dice: CheckBox
 var _advantage: CheckBox
 var _xp: SpinBox
@@ -93,6 +94,8 @@ func _ready() -> void:
 	_walk.button_pressed = true
 	_walk.tooltip_text = "Heroes start on the start squares; each round every hero has one free move and two actions (interact, move or attack); monsters move with the app's monster movement. Gives an idea of the rounds a mission takes. Off: the bot does things anywhere (fast)."
 	settings.add_child(_walk)
+	_focus = _spin(settings, "Follow the objective (%)", 0, 100, 70)
+	_focus.tooltip_text = "How often a hero goes for something that helps the objective the story is at now (an action that sets a variable the objective waits for, the action that makes it possible, the stage reveal that shows it, a monster whose defeat counts). The rest of the time it explores. Per action you can also tell the bot to prefer or avoid it (Actions editor, \"Story bot\")."
 	settings.add_child(_text("Difficulty"))
 	_difficulty = OptionButton.new()
 	for level in [1, 2, 3, 4]:
@@ -235,6 +238,7 @@ func _on_run_pressed() -> void:
 		bot.wound_chance = _wounds.value / 100.0
 		bot.pass_chance = _passes.value / 100.0
 		bot.walk_map = _walk.button_pressed
+		bot.focus = _focus.value / 100.0
 		bot.use_dice = _dice.button_pressed
 		bot.use_advantage = _advantage.button_pressed
 		bot.experience = int(_xp.value)
@@ -255,6 +259,7 @@ func _on_run_pressed() -> void:
 		bot.wound_chance = _wounds.value / 100.0
 		bot.pass_chance = _passes.value / 100.0
 		bot.walk_map = _walk.button_pressed
+		bot.focus = _focus.value / 100.0
 		bot.use_dice = _dice.button_pressed
 		bot.use_advantage = _advantage.button_pressed
 		bot.heal_every = int(_heal_every.value)

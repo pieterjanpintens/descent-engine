@@ -46,6 +46,10 @@ extends Resource
 ## token). The app does not detect anyone walking next to it - the table drags the hero onto the prop as always.
 @export var auto_apply: bool = false
 @export var already_used: bool = false
+## A hint for the editors' story bot (StoryBot) only - the game ignores it: PREFER = the bot does it whenever it can (the main path),
+## AVOID = only when nothing else is left (a trap, a red herring). Lets an author steer the playtest without changing the mission.
+enum BotHint { NORMAL, PREFER, AVOID }
+@export var bot_hint: int = BotHint.NORMAL
 
 @export var action_id: String = ""    ## short, stable id for triggers - e.g. "push" (not shown to the player)
 ## What the table sees as the thing to activate, and what voice control listens for - e.g. "Push the lever". Empty = the description is

@@ -41,6 +41,7 @@ const BUILTIN_TYPES := {
 	"difficulty": MissionVariable.Type.INT,  ## 1-4 (Difficulty), read-only: the player chooses it
 	"monsters_on_the_map": MissionVariable.Type.INT,  ## how many monsters are on the board right now, read-only (kept in step with `monsters`)
 	"party_wounds": MissionVariable.Type.INT,  ## the wounds of all heroes together, read-only (kept in step with `hero_wounds`); a hero is lost at 3 wounds
+	"ai_bot": MissionVariable.Type.BOOL,  ## true only while the editors' story bot plays (StoryBot): lets a mission make puzzles easier for it; read-only, false in real play
 }
 
 ## Built-ins an Effect MAY write (the rest are runtime-owned). `affliction_damage`
@@ -94,6 +95,7 @@ func _init(p_mission: MissionData) -> void:
 	_variables["difficulty"] = Difficulty.DEFAULT
 	_variables["monsters_on_the_map"] = 0
 	_variables["party_wounds"] = 0
+	_variables["ai_bot"] = false
 	monsters_changed.connect(_sync_monster_count)  # every spawn, defeat, restore and clear goes through this signal
 	for variable in mission.custom_variables:
 		var coerced: Variant = _coerce(variable.default_value, variable.type)
@@ -167,6 +169,8 @@ func get_variables_state() -> Dictionary:
 
 func load_variables_state(state: Dictionary) -> void:
 	_variables = state.duplicate()
+	if not _variables.has("ai_bot"):  # a save from before the variable existed
+		_variables["ai_bot"] = false
 	_sync_monster_count()
 	sync_wound_count()
 

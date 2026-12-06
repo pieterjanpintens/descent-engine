@@ -1281,6 +1281,42 @@ func _build_effects_section(heading: String, effects: Array[Effect], parent: Con
 	))
 
 
+func _confirm_to_side_quest(chapter: CampaignChapter) -> void:
+	_confirm("Turn the chapter '%s' into a side quest?
+Its links and the links to it are removed, it is no longer the start or finale, and it is offered at no chapter yet (choose them in its panel). Mission, stories, rewards and effects are kept." % chapter.title,
+		func():
+			var act := _current_act()
+			if act == null:
+				return
+			var quest := CampaignQuestConvert.to_side_quest(_campaign, act, chapter)
+			if quest == null:
+				return
+			_selected = null
+			_selected_place = null
+			_selected_quest = quest
+			_tabs.current_tab = TAB_SELECTION
+			_mark_dirty()
+			_refresh_act())
+
+
+func _confirm_to_chapter(quest: CampaignSideQuest) -> void:
+	var act := _current_act()
+	if act == null:
+		return
+	_confirm("Turn the side quest '%s' into a main quest chapter of '%s'?
+The chapters it is offered at and its conditions are cleared, and it has no links yet (add them in its panel). Mission, stories, rewards and effects are kept." % [quest.title, act.act_name],
+		func():
+			var chapter := CampaignQuestConvert.to_chapter(_campaign, act, quest)
+			if chapter == null:
+				return
+			_selected = chapter
+			_selected_place = null
+			_selected_quest = null
+			_tabs.current_tab = TAB_SELECTION
+			_mark_dirty()
+			_refresh_act())
+
+
 func _delete_side_quest(quest: CampaignSideQuest) -> void:
 	_campaign.side_quests.erase(quest)
 	_selected_quest = null
@@ -1392,6 +1428,10 @@ func _build_side_quest_panel(quest: CampaignSideQuest) -> void:
 	_build_skill_reward_rows(quest)
 
 	_chapter_panel.add_child(HSeparator.new())
+	var to_main := _button("Turn into a main quest chapter…", func(): _confirm_to_chapter(quest))
+	to_main.tooltip_text = "Becomes a chapter of the act shown on the map, without links. Its mission, stories, rewards and effects are kept; the chapters it is offered at and its conditions are cleared."
+	to_main.disabled = _current_act() == null
+	_chapter_panel.add_child(to_main)
 	_chapter_panel.add_child(_button("Delete side quest", func(): _delete_side_quest(quest)))
 
 
@@ -2185,6 +2225,10 @@ func _rebuild_chapter_panel() -> void:
 	_build_skill_reward_rows(chapter)
 
 	_chapter_panel.add_child(HSeparator.new())
+	var to_side := _button("Turn into a side quest…", func(): _confirm_to_side_quest(chapter))
+	to_side.disabled = not CampaignQuestConvert.can_become_side_quest(chapter)
+	to_side.tooltip_text = "Becomes a side quest. Its mission, stories, rewards and effects are kept; its links, the links to it and the finale / start / choice settings are cleared, and it is offered at no chapter yet." if not to_side.disabled else "A narrative chapter cannot be a side quest (side quests are missions)."
+	_chapter_panel.add_child(to_side)
 	_chapter_panel.add_child(_button("Delete chapter", func(): _on_delete_chapter_pressed(chapter)))
 
 

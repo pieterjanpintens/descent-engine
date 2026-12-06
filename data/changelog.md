@@ -1,4 +1,11 @@
-﻿## v0.0.95 - 2026-12-05
+﻿## v0.0.96 - 2026-12-06
+- Editors: a chapter can be turned into a side quest and back (campaign editor, at the bottom of its panel). Links and side quest settings are cleared.
+- Story bot: heroes follow the current objective most of the time (new setting "Follow the objective"), fight monsters next to them, use their hero card numbers (health, movement, attack and defense die) and get bonuses from the party's XP; every 4 rounds the most hurt hero heals 3.
+- Story bot: each prop action can carry a hint for the bot (Prefer / Avoid) in the Actions editor, and the new built-in variable ai_bot is true only while the bot plays, to make puzzles easier for it.
+- Story bot: the report explains why a game got stuck (what the objective waits for and what could change it) and lists problems with the board, such as a Table without start squares.
+- Story bot: fixed a crash and a standstill after a Table switch.
+
+## v0.0.95 - 2026-12-05
 - Editors: the Problems list now also checks the mission's logic: conditions that can never be true, undeclared or wrongly typed variables, effects writing read-only variables, $N placeholders without a variable, stages / pieces / tables nothing ever shows, events nothing fires, too many monsters for the box or the spawn area, and variables nobody uses or reads.
 - Editors: the Variables dialog marks unused variables and can remove them in one step.
 - Editors: a story bot (Play menu in the mission editor, File menu in the campaign editor) plays a mission or a whole campaign many times through the real rules: heroes walk the map, use props and fight with the game's dice and the basic hero cards, monsters move with the app's monster movement. The report shows how often it is won, in how many rounds, where it gets stuck and what never happens; the AI help can read the report. Runs keep the editor usable, can be cancelled or run in the background.

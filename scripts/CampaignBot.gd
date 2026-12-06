@@ -18,6 +18,7 @@ var walk_map := true
 var use_dice := true
 var use_advantage := true
 var heal_every := 4
+var focus := 0.7
 var heal_amount := 3
 var max_rounds := 30
 ## true: every mission counts as won (only the campaign's own structure is tested); false: the missions are played.
@@ -176,6 +177,7 @@ func _play_mission(file: String, inputs: Array[MissionVariableMap], state: Campa
 	bot.wound_chance = wound_chance
 	bot.pass_chance = pass_chance
 	bot.walk_map = walk_map
+	bot.focus = focus
 	bot.use_dice = use_dice
 	bot.use_advantage = use_advantage
 	bot.experience = state.experience

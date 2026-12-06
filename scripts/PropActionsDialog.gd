@@ -198,6 +198,23 @@ func _build_action_block(action: PropAction) -> Control:
 	)
 	box.add_child(auto_apply_check)
 
+	var hint_row := HBoxContainer.new()
+	var hint_label := Label.new()
+	hint_label.text = "Story bot:"
+	hint_row.add_child(hint_label)
+	var hint_option := OptionButton.new()
+	hint_option.add_item("Normal", PropAction.BotHint.NORMAL)
+	hint_option.add_item("Prefer (the main path - do it whenever it can)", PropAction.BotHint.PREFER)
+	hint_option.add_item("Avoid (only when nothing else is left)", PropAction.BotHint.AVOID)
+	hint_option.select(hint_option.get_item_index(action.bot_hint))
+	hint_option.tooltip_text = "Only steers the editors' story bot when it playtests the mission; the game itself ignores it."
+	hint_option.item_selected.connect(func(_index: int):
+		var hint := hint_option.get_selected_id()
+		_commit_field("Edit action bot hint", func(): action.bot_hint = hint)
+	)
+	hint_row.add_child(hint_option)
+	box.add_child(hint_row)
+
 	# Only offered to the ticked heroes (none ticked = every hero), e.g. Syrus's bird setting a barricade on fire.
 	var heroes_label := Label.new()
 	heroes_label.text = "Only for these heroes (none ticked = every hero):"
