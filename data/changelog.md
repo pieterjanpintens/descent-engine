@@ -1,4 +1,8 @@
-﻿## v0.0.97 - 2026-12-06
+﻿## v0.0.98 - 2026-12-06
+- Story bot: the balance test also works for a campaign (campaign editor, File > Test with the story bot…): every game plays the whole campaign with one random party, and the report shows each mission's win rate per party size with advice per mission.
+- Story bot: the window explains that the hero ticks are for Run, while the balance test picks random parties from all six heroes.
+
+## v0.0.97 - 2026-12-06
 - Rules: the Exposed status adds 20% damage rounded up, as in the game.
 - Rules (when the app moves the monsters): a hero next to a fire, or attacking a monster next to a barricade, gets +1 success instead of +1 damage, as in the game. The successes screen says the app adds it, so do not count it yourself.
 - Story bot: a balance test plays a mission with 1 to 6 heroes (random parties) and compares them: a table per party size with win rate, rounds, wounds and monsters, a verdict (too easy / fair / too hard) and advice, such as monsters that only come for bigger parties (player_count).

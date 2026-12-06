@@ -15,6 +15,10 @@ const STUCK := 0.30
 const TREND := 0.40
 
 var mission: MissionData
+## Campaign mode (instead of `mission`): every game plays the whole campaign with one party (CampaignBot); `configure` then gets a
+## CampaignBot. See run_campaign() / format_campaign_report().
+var campaign: Campaign
+var folder := ""
 var sizes: Array[int] = [1, 2, 3, 4, 5, 6]
 var games := 10
 ## Callable(bot: StoryBot): sets the shared settings on each size's bot.
@@ -28,6 +32,8 @@ var seed := 1
 
 ## Plays every size; returns {sizes: [StoryBot report with "party_size"], games, settings, never, waits, why_first, scaling, cancelled}.
 func run() -> Dictionary:
+	if campaign != null:
+		return await run_campaign()
 	var reports: Array[Dictionary] = []
 	var total := sizes.size() * games
 	var done := 0
@@ -315,7 +321,7 @@ static func advice(result: Dictionary) -> Array[String]:
 			"unclear":
 				unclear.append(size)
 	if not unclear.is_empty():
-		lines.append("With %s heroes the bot often ran out of rounds: those numbers say little. See \"Why it got stuck\", raise \"At most rounds\" or help the bot with Prefer hints on the key actions." % _list(unclear))
+		lines.append("With %s the bot often ran out of rounds: those numbers say little. See \"Why it got stuck\", raise \"At most rounds\" or help the bot with Prefer hints on the key actions." % _heroes(unclear))
 	var tested: Array = rates.keys()
 	tested.sort()
 	if not easy.is_empty() and easy.has(tested[0]):
@@ -323,7 +329,7 @@ static func advice(result: Dictionary) -> Array[String]:
 			tested[0], "hero" if tested[0] == 1 else "heroes", _rates(easy, rates), _list(easy)])
 	elif not easy.is_empty():
 		var from: int = easy.min()
-		var text := "Too easy with %s heroes (won %s)." % [_list(easy), _rates(easy, rates)]
+		var text := "Too easy with %s (won %s)." % [_heroes(easy), _rates(easy, rates)]
 		text += " Add pressure that only comes for big parties: extra monsters with the spawn condition player_count >= %d (monster properties > Spawns only if...), a Spawn Random Monsters count that grows with the party (e.g. player_count - 2), or monster levels that grow with it (Mission > Monster levels, e.g. difficulty - 2 + (player_count - 3) / 2)." % from
 		lines.append(text)
 	if not hard.is_empty() and hard.has(tested[-1]):
@@ -335,7 +341,7 @@ static func advice(result: Dictionary) -> Array[String]:
 		for report: Dictionary in reports:
 			if int(report["party_size"]) == upto:
 				worst = report
-		var text := "Too hard with %s heroes (won %s).%s" % [_list(hard), _rates(hard, rates), _hard_reason(worst)]
+		var text := "Too hard with %s (won %s).%s" % [_heroes(hard), _rates(hard, rates), _hard_reason(worst)]
 		text += " Take pressure off small parties: give some monsters the spawn condition player_count >= %d, spawn fewer with a count formula, or lower the levels for small parties." % (upto + 1)
 		if int(worst.get("lost_by_wounds", 0)) * 2 < int(worst["losses"]):
 			text += " Or give small parties more time if a round limit decides it."
@@ -370,8 +376,192 @@ static func _list(sizes: Array[int]) -> String:
 	return ", ".join(parts.slice(0, parts.size() - 1)) + " and " + parts[-1]
 
 
+static func _heroes(sizes: Array[int]) -> String:
+	return _list(sizes) + (" hero" if sizes.size() == 1 and sizes[0] == 1 else " heroes")
+
+
 static func _rates(sizes: Array[int], rates: Dictionary) -> String:
 	var parts: Array[String] = []
 	for size in sizes:
 		parts.append("%d%%" % roundi(float(rates[size]) * 100))
 	return ", ".join(parts)
+
+
+# ---- campaigns
+
+## Plays the campaign `games` times per party size; returns {campaign: true, sizes: [CampaignBot report with "party_size"], games,
+## settings, missions: [{title, file, scaling, sizes: {size: {runs, wins, losses, stuck, rounds_avg}}}] in play order, cancelled}.
+func run_campaign() -> Dictionary:
+	var reports: Array[Dictionary] = []
+	var total := sizes.size() * games
+	var done := 0
+	var settings := ""
+	var order: Array[String] = []  # mission titles in the order they were first played
+	var per_mission := {}  # title -> {file, sizes: {size: counts}}
+	for size in sizes:
+		if cancelled:
+			break
+		var bot := CampaignBot.new()
+		bot.campaign = campaign
+		bot.folder = folder
+		if configure.is_valid():
+			configure.call(bot)
+		bot.runs = games
+		bot.seed = seed + 1000 * size
+		var picker_seed := seed * 7919 + size
+		bot.roster_picker = func(index: int) -> Array[int]: return pick_party(size, picker_seed + index)
+		bot.roster = pick_party(size, picker_seed)
+		var done_before := done
+		bot.on_status = func(text: String):
+			if on_status.is_valid():
+				on_status.call("%d %s - %s" % [size, "hero" if size == 1 else "heroes", text])
+		bot.on_progress = func(game: int, _all: int):
+			if on_progress.is_valid():
+				on_progress.call(done_before + game, total)
+		# CampaignBot has no cancel callable of its own: pass the flag on while it runs.
+		var watch := func() -> void:
+			while bot.runs > 0 and not bot.cancelled:
+				if cancelled:
+					bot.cancelled = true
+					return
+				await (Engine.get_main_loop() as SceneTree).process_frame
+		watch.call()
+		var report := await bot.run_all()
+		bot.runs = 0  # ends the watcher
+		done += int(report["runs"])
+		if int(report["runs"]) == 0:
+			break
+		report["party_size"] = size
+		reports.append(report)
+		settings = str(report["settings"])
+		var files: Dictionary = report.get("mission_files", {})
+		for title in report["missions"]:
+			if not per_mission.has(title):
+				per_mission[title] = {"file": str(files.get(title, "")), "sizes": {}}
+				order.append(str(title))
+			var counts: Dictionary = report["missions"][title]
+			var wins := int(counts.get("win", 0))
+			per_mission[title]["sizes"][size] = {"party_size": size, "runs": wins + int(counts.get("lose", 0)) + int(counts.get("stuck", 0)),
+				"wins": wins, "losses": int(counts.get("lose", 0)), "stuck": int(counts.get("stuck", 0)),
+				"rounds_avg": float(counts.get("rounds", 0)) / wins if wins > 0 else -1.0}
+	var missions: Array[Dictionary] = []
+	for title in order:
+		var entry: Dictionary = per_mission[title]
+		var scaling: Array[String] = []
+		var path := CampaignIO.folder_path(folder).path_join(str(entry["file"]))
+		if str(entry["file"]) != "" and FileAccess.file_exists(path):
+			var data := MissionIO.load_mission(path)
+			if data != null:
+				scaling = scaling_places(data)
+		missions.append({"title": title, "file": entry["file"], "scaling": scaling, "sizes": entry["sizes"]})
+	return {"campaign": true, "sizes": reports, "games": games, "settings": settings, "missions": missions, "cancelled": cancelled}
+
+
+## Fewer tries than this at a party size: too few to judge a mission (it is shown, not advised on).
+const MIN_TRIES := 3
+
+
+## The campaign balance test as text.
+static func format_campaign_report(result: Dictionary) -> String:
+	var lines: Array[String] = []
+	var reports: Array = result["sizes"]
+	var games := int(result["games"])
+	lines.append("CAMPAIGN BALANCE TEST - %d campaign %s per party size, the same random party plays a whole campaign" % [games, "game" if games == 1 else "games"])
+	var setting_parts := str(result["settings"]).split(", ")
+	var kept: Array[String] = []
+	for part in setting_parts:
+		if not part.ends_with(" heroes") and not part.ends_with(" runs") and not part.ends_with(" hero") and not part.ends_with(" run"):
+			kept.append(part)
+	lines.append("Settings: " + ", ".join(kept))
+	if bool(result.get("cancelled", false)):
+		lines.append("CANCELLED - only the party sizes and games that were finished are counted.")
+	lines.append("")
+	if reports.is_empty():
+		lines.append("No campaign game was finished.")
+		return "\n".join(lines)
+	lines.append("THE WHOLE CAMPAIGN:")
+	lines.append("Heroes  Reached the end  Chapters  How the other games ended")
+	for report: Dictionary in reports:
+		var runs := maxi(int(report["runs"]), 1)
+		var others: Array[String] = []
+		for outcome in report["outcomes"]:
+			if outcome != "complete":
+				others.append("%d x %s" % [report["outcomes"][outcome], _clip(str(outcome), 60)])
+		lines.append("%-6d  %14d%%  %8s  %s" % [int(report["party_size"]), roundi(100.0 * int(report["complete"]) / runs),
+			"%.1f" % float(report["chapters_avg"]) if int(report["complete"]) > 0 else "-", "; ".join(others) if not others.is_empty() else "-"])
+	lines.append("")
+	lines.append("EVERY MISSION: won % per party size (tries; a lost mission is played again, so a hard one gets many tries)")
+	var size_list: Array[int] = []
+	for report: Dictionary in reports:
+		size_list.append(int(report["party_size"]))
+	var header := "%-34s" % "Mission"
+	for size in size_list:
+		header += "  %9s" % ("%d heroes" % size if size > 1 else "1 hero")
+	lines.append(header)
+	for mission_entry: Dictionary in result["missions"]:
+		var row := "%-34s" % _clip(str(mission_entry["title"]), 34)
+		for size in size_list:
+			var counts: Dictionary = (mission_entry["sizes"] as Dictionary).get(size, {})
+			if counts.is_empty() or int(counts["runs"]) == 0:
+				row += "  %9s" % "-"
+			else:
+				var mark := ""
+				if int(counts["runs"]) >= MIN_TRIES:
+					mark = {"easy": "+", "hard": "!", "unclear": "?"}.get(verdict(counts), "")
+				row += "  %9s" % ("%d%%%s (%d)" % [roundi(100.0 * int(counts["wins"]) / int(counts["runs"])), mark, int(counts["runs"])])
+		lines.append(row)
+	lines.append("(+ too easy: won %d%% or more, ! too hard: %d%% or less, ? often ran out of rounds; judged from %d tries up. With %d campaign %s per size a mission win rate is rough - more games give firmer numbers.)" % [
+		roundi(EASY * 100), roundi(HARD * 100), MIN_TRIES, games, "game" if games == 1 else "games"])
+	lines.append("")
+	lines.append("ADVICE PER MISSION:")
+	var any := false
+	for mission_entry: Dictionary in result["missions"]:
+		var judged: Array[Dictionary] = []
+		for size in size_list:
+			var counts: Dictionary = (mission_entry["sizes"] as Dictionary).get(size, {})
+			if not counts.is_empty() and int(counts["runs"]) >= MIN_TRIES:
+				judged.append(counts)
+		if judged.is_empty():
+			continue
+		var balanced := true
+		for counts in judged:
+			if verdict(counts) != "fair":
+				balanced = false
+		if balanced and judged.size() < 2:
+			continue
+		var tips := advice({"sizes": judged, "scaling": mission_entry["scaling"]})
+		if balanced and tips.size() == 1 and tips[0].begins_with("Every party size"):
+			continue
+		any = true
+		lines.append("  %s%s:" % [mission_entry["title"], "" if mission_entry["scaling"].is_empty() else " (already depends on player_count in %d place%s)" % [
+			mission_entry["scaling"].size(), "" if mission_entry["scaling"].size() == 1 else "s"]])
+		for tip in tips:
+			lines.append("    - " + tip)
+	if not any:
+		lines.append("  Nothing stands out: every mission that was tried often enough is fair for the party sizes tested.")
+	lines.append("")
+	# Never happened at ANY size once; per size only what differs.
+	var never_all: Array = (reports[0]["never"] as Array).duplicate()
+	for report: Dictionary in reports:
+		never_all = never_all.filter(func(line): return (report["never"] as Array).has(line))
+	lines.append("PER PARTY SIZE:")
+	for report: Dictionary in reports:
+		lines.append("%d %s:" % [int(report["party_size"]), "hero" if int(report["party_size"]) == 1 else "heroes"])
+		for outcome in report["outcomes"]:
+			lines.append("  %d x %s" % [report["outcomes"][outcome], outcome])
+		for line in report["never"]:
+			if not never_all.has(line):
+				lines.append("  never at this size: " + str(line))
+	if not never_all.is_empty():
+		lines.append("")
+		lines.append("Never happened at any party size:")
+		for line in never_all:
+			lines.append("  - " + str(line))
+	lines.append("")
+	lines.append("The bot plays without surges, skills, hero abilities and armor; a campaign's XP still counts (it stands in for gear and skills). Read this as a direction, not as exact numbers.")
+	return "\n".join(lines)
+
+
+static func _clip(text: String, length: int) -> String:
+	return text if text.length() <= length else text.substr(0, length - 3) + "..."
+

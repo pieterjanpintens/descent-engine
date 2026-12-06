@@ -88,7 +88,9 @@ func _ready() -> void:
 	page.add_child(settings)
 	_runs = _spin(settings, "Games", 1, 1000, 30)
 	var heroes := HBoxContainer.new()
-	heroes.add_child(_text("Heroes"))
+	var heroes_label := _text("Heroes (for Run)")
+	heroes_label.tooltip_text = "The party Run plays with. The balance test ignores these ticks: it picks its own random parties from all six heroes."
+	heroes.add_child(heroes_label)
 	for slot in HeroCatalog.HERO_NAMES.size():
 		var check := CheckBox.new()
 		check.text = HeroCatalog.slot_name(slot)
@@ -155,7 +157,7 @@ func _ready() -> void:
 	_balance_row = balance
 	page.add_child(balance)
 	var balance_label := _text("Balance test - party sizes:")
-	balance_label.tooltip_text = "Plays the mission with each ticked number of heroes (the heroes picked at random every game, so all six get played) and compares how often each party size wins. A size that wins almost every game needs more monsters that only come for big parties (spawn condition player_count >= N)."
+	balance_label.tooltip_text = "Plays the mission with each ticked number of heroes (the heroes picked at random every game, so all six get played) and compares how often each party size wins. A size that wins almost every game needs more monsters that only come for big parties (spawn condition player_count >= N). For a campaign every game plays the whole campaign with one random party, and the report shows each mission's win rate per party size."
 	balance.add_child(balance_label)
 	for size in range(1, 7):
 		var check := CheckBox.new()
@@ -165,7 +167,10 @@ func _ready() -> void:
 		balance.add_child(check)
 		_size_checks.append(check)
 	_per_size = _spin(balance, "Games per size", 1, 500, 10)
-	_per_size.tooltip_text = "10 is a quick look (a win rate can be some 30 points off); use 30 or more before changing the mission."
+	_per_size.tooltip_text = "For a mission: 10 is a quick look (a win rate can be some 30 points off); use 30 or more before changing the mission. For a campaign: every game plays the whole campaign, so a few games already take a while (it runs in the background)."
+	var balance_hint := _text("Each game gets a random party of that size from all six heroes (the hero ticks above are only for Run).")
+	balance_hint.modulate = Color(1, 1, 1, 0.7)
+	balance.add_child(balance_hint)
 
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 8)
@@ -240,12 +245,13 @@ func open_campaign(campaign: Campaign, folder: String) -> void:
 	_folder = folder
 	_mission = null
 	_heading.text = "Story bot - campaign: %s" % campaign.campaign_name
-	_balance_row.visible = false
-	_balance_button.visible = false
+	_balance_row.visible = true
+	_balance_button.visible = true
 	_always_won.visible = true
 	_stuck_won.visible = true
 	_xp.get_parent().visible = false
 	_runs.value = 10
+	_per_size.value = 3  # a campaign game is long
 	_report.text = "Press Run. Each game plays the whole campaign; a mission chapter is played once by the mission bot."
 	_bot_report = ""
 	_update_ai_button()
@@ -283,18 +289,7 @@ func _on_run_pressed() -> void:
 		bot.folder = _folder
 		bot.roster = roster
 		bot.runs = int(_runs.value)
-		bot.difficulty = _difficulty.get_selected_id()
-		bot.max_rounds = int(_rounds.value)
-		bot.wound_chance = _wounds.value / 100.0
-		bot.pass_chance = _passes.value / 100.0
-		bot.walk_map = _walk.button_pressed
-		bot.focus = _focus.value / 100.0
-		bot.use_dice = _dice.button_pressed
-		bot.use_advantage = _advantage.button_pressed
-		bot.heal_every = int(_heal_every.value)
-		bot.heal_amount = int(_heal_amount.value)
-		bot.missions_always_won = _always_won.button_pressed
-		bot.stuck_counts_as_won = _stuck_won.button_pressed
+		_configure_campaign_bot(bot)
 		bot.on_progress = func(done: int, total: int): _progress.text = "Campaign %d of %d done" % [done, total]
 		report_text = CampaignBot.format_report(await bot.run_all())
 	if not is_instance_valid(self):
@@ -336,14 +331,36 @@ func set_games_per_size(count: int) -> void:
 	_per_size.value = count
 
 
+## The window's settings on a campaign bot (Run and the campaign balance test).
+func _configure_campaign_bot(bot: CampaignBot) -> void:
+	bot.difficulty = _difficulty.get_selected_id()
+	bot.max_rounds = int(_rounds.value)
+	bot.wound_chance = _wounds.value / 100.0
+	bot.pass_chance = _passes.value / 100.0
+	bot.walk_map = _walk.button_pressed
+	bot.focus = _focus.value / 100.0
+	bot.use_dice = _dice.button_pressed
+	bot.use_advantage = _advantage.button_pressed
+	bot.heal_every = int(_heal_every.value)
+	bot.heal_amount = int(_heal_amount.value)
+	bot.missions_always_won = _always_won.button_pressed
+	bot.stuck_counts_as_won = _stuck_won.button_pressed
+
+
 func _on_balance_pressed() -> void:
-	if _running or _mission == null:
+	if _running or (_mission == null and _campaign == null):
 		return
 	_last_was_balance = true
-	if mission_provider.is_valid():
-		_mission = mission_provider.call()
 	var test := StoryBotBalance.new()
-	test.mission = _mission.duplicate(true) as MissionData
+	if _campaign != null:
+		test.campaign = _campaign.duplicate(true) as Campaign
+		test.folder = _folder
+		test.configure = _configure_campaign_bot
+	else:
+		if mission_provider.is_valid():
+			_mission = mission_provider.call()
+		test.mission = _mission.duplicate(true) as MissionData
+		test.configure = _configure_bot
 	test.sizes.clear()
 	for index in _size_checks.size():
 		if _size_checks[index].button_pressed:
@@ -351,15 +368,16 @@ func _on_balance_pressed() -> void:
 	if test.sizes.is_empty():
 		return
 	test.games = int(_per_size.value)
-	test.configure = _configure_bot
 	test.on_status = func(text: String): _progress.text = text
 	test.on_progress = func(done: int, total: int): _progress.text = "Game %d of %d done" % [done, total]
 	_start_running()
 	_bot = test
-	_report.text = "Balance test: %d games for each of %d party sizes. The editor stays usable; Cancel reports what was finished." % [test.games, test.sizes.size()]
+	_report.text = "Balance test: %d %s for each of %d party sizes. The editor stays usable; Cancel reports what was finished." % [test.games,
+		"campaign games" if _campaign != null else "games", test.sizes.size()]
 	await get_tree().process_frame
 	await get_tree().process_frame
-	var report_text := StoryBotBalance.format_report(await test.run())
+	var result := await test.run()
+	var report_text := StoryBotBalance.format_campaign_report(result) if bool(result.get("campaign", false)) else StoryBotBalance.format_report(result)
 	if not is_instance_valid(self):
 		return
 	_finish_running(report_text)

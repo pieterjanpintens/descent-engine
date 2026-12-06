@@ -11,6 +11,9 @@ var folder := ""
 var runs := 20
 ## Settings handed to the mission bot.
 var roster: Array[int] = [0, 1, 2, 3]
+## Optional Callable(game index) -> Array[int]: a new party for every campaign game (the balance test; the same party plays the whole
+## campaign).
+var roster_picker: Callable
 var difficulty := 2
 var wound_chance := 0.0
 var pass_chance := 0.5
@@ -37,7 +40,8 @@ var seed := 1
 
 var _missions: Dictionary = {}  ## file -> MissionData (loaded once)
 var _seen: Dictionary = {}
-var _mission_stats: Dictionary = {}  ## chapter title -> {win, lose, stuck}
+var _mission_stats: Dictionary = {}  ## chapter title -> {win, lose, stuck, rounds (sum over the wins)}
+var _mission_files: Dictionary = {}  ## chapter title -> mission file
 var _lines: Array[String] = []
 var _keep := false
 
@@ -45,6 +49,7 @@ var _keep := false
 func run_all() -> Dictionary:
 	_seen.clear()
 	_mission_stats.clear()
+	_mission_files.clear()
 	var outcomes := {}
 	var steps_total := 0
 	var finished := 0
@@ -56,6 +61,8 @@ func run_all() -> Dictionary:
 		_keep = sample.is_empty()
 		_status_game = "Campaign %d of %d" % [index + 1, runs]
 		_status(_status_game)
+		if roster_picker.is_valid():
+			roster.assign(roster_picker.call(index))
 		var result := await _run_once(seed + index * 7919)
 		if result["outcome"] == "cancelled":
 			break
@@ -70,7 +77,7 @@ func run_all() -> Dictionary:
 			on_progress.call(index + 1, runs)
 			await (Engine.get_main_loop() as SceneTree).process_frame
 	return {"runs": played, "cancelled": cancelled, "complete": finished, "outcomes": outcomes, "chapters_avg": float(steps_total) / finished if finished > 0 else 0.0,
-		"missions": _mission_stats, "never": _never(), "sample": sample,
+		"missions": _mission_stats, "mission_files": _mission_files, "party_size": roster.size(), "never": _never(), "sample": sample,
 		"settings": "%d runs, %d heroes, difficulty %d, %s" % [played, roster.size(), difficulty,
 			"every mission counts as won" if missions_always_won else "missions played by the bot (stuck = %s)" % ("won" if stuck_counts_as_won else "lost")]}
 
@@ -166,6 +173,7 @@ func _play_mission(file: String, inputs: Array[MissionVariableMap], state: Campa
 	if missions_always_won:
 		return {"won": true, "variables": {}, "text": "counted as won"}
 	var mission := _mission(file)
+	_mission_files[title] = file
 	if mission == null:
 		_count(title, "stuck")
 		return {"won": stuck_counts_as_won, "variables": {}, "text": "NO MISSION FILE (%s) - counted as %s" % [file, "won" if stuck_counts_as_won else "lost"]}
@@ -191,7 +199,7 @@ func _play_mission(file: String, inputs: Array[MissionVariableMap], state: Campa
 	var result := await bot.run_once(rng.randi())
 	if result["outcome"] == "cancelled":
 		return {"won": false, "variables": {}, "text": "cancelled"}
-	_count(title, result["outcome"])
+	_count(title, result["outcome"], int(result["rounds"]))
 	var won: bool = result["outcome"] == "win" or (result["outcome"] == "stuck" and stuck_counts_as_won)
 	var text := "%s in %d rounds" % ["won" if result["outcome"] == "win" else "lost" if result["outcome"] == "lose" else "STUCK", result["rounds"]]
 	if result["outcome"] == "stuck":
@@ -251,10 +259,12 @@ func _mark_places(state: CampaignState) -> void:
 			_mark("place", place.id)
 
 
-func _count(title: String, outcome: String) -> void:
+func _count(title: String, outcome: String, rounds: int = 0) -> void:
 	if not _mission_stats.has(title):
-		_mission_stats[title] = {"win": 0, "lose": 0, "stuck": 0}
+		_mission_stats[title] = {"win": 0, "lose": 0, "stuck": 0, "rounds": 0}
 	_mission_stats[title][outcome] = int(_mission_stats[title].get(outcome, 0)) + 1
+	if outcome == "win":
+		_mission_stats[title]["rounds"] = int(_mission_stats[title].get("rounds", 0)) + rounds
 
 
 func _mark(kind: String, id: String) -> void:
