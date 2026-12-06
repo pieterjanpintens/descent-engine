@@ -178,3 +178,5 @@ P6|Você tem %d jogo salvo de uma versão anterior desta campanha. Transferi-lo 
 1052|Velocidade %+d
 1053|Tela
 1054|Tela cheia (F11)
+P7|Fogo / barricada: o app adiciona %d sucesso - não o adicione você mesmo.|Fogo / barricada: o app adiciona %d sucessos - não os adicione você mesmo.
+P8|Fogo / barricada: +%d sucesso|Fogo / barricada: +%d sucessos

@@ -2505,9 +2505,6 @@ msgstr "쓰러뜨리기 (디버그)"
 msgid "embers (Doomed, Afflicted)"
 msgstr "잉걸불 (파멸, 고통)"
 
-msgid "Fire / barricade: +%d damage"
-msgstr "불 / 바리케이드: 피해 +%d"
-
 msgid "It lashes out at %s: %d damage."
 msgstr "%s을(를) 후려칩니다: 피해 %d."
 
@@ -2984,3 +2981,11 @@ msgstr[0] "새 보조 퀘스트: %s"
 msgid "You have %d save game of an older version of this campaign. Move it to the new version now? (A copy is made; the original stays as it is.)"
 msgid_plural "You have %d save games of older versions of this campaign. Move them to the new version now? (Copies are made; the originals stay as they are.)"
 msgstr[0] "이 캠페인의 이전 버전 저장 게임이 %d개 있습니다. 지금 새 버전으로 옮기시겠습니까? (사본이 만들어지며 원본은 그대로 남습니다.)"
+
+msgid "Fire / barricade: the app adds %d success - do not add it yourself."
+msgid_plural "Fire / barricade: the app adds %d successes - do not add them yourself."
+msgstr[0] "불 / 바리케이드: 앱이 성공 %d개를 더합니다. 직접 더하지 마세요."
+
+msgid "Fire / barricade: +%d success"
+msgid_plural "Fire / barricade: +%d successes"
+msgstr[0] "불 / 바리케이드: 성공 +%d"

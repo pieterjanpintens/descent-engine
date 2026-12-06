@@ -2505,9 +2505,6 @@ msgstr "擊敗（除錯）"
 msgid "embers (Doomed, Afflicted)"
 msgstr "餘燼（命定、創傷）"
 
-msgid "Fire / barricade: +%d damage"
-msgstr "火焰 / 路障：+%d 傷害"
-
 msgid "It lashes out at %s: %d damage."
 msgstr "它猛擊 %s：%d 點傷害。"
 
@@ -2984,3 +2981,11 @@ msgstr[0] "新的支線任務：%s"
 msgid "You have %d save game of an older version of this campaign. Move it to the new version now? (A copy is made; the original stays as it is.)"
 msgid_plural "You have %d save games of older versions of this campaign. Move them to the new version now? (Copies are made; the originals stay as they are.)"
 msgstr[0] "你有 %d 個此戰役舊版本的存檔。現在將其遷移到新版本嗎？（會建立副本；原存檔保持不變。）"
+
+msgid "Fire / barricade: the app adds %d success - do not add it yourself."
+msgid_plural "Fire / barricade: the app adds %d successes - do not add them yourself."
+msgstr[0] "火焰 / 路障：應用程式會加上 %d 個成功，請勿自行加入。"
+
+msgid "Fire / barricade: +%d success"
+msgid_plural "Fire / barricade: +%d successes"
+msgstr[0] "火焰 / 路障：+%d 成功"

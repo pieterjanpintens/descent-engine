@@ -1,4 +1,11 @@
-﻿## v0.0.96 - 2026-12-06
+﻿## v0.0.97 - 2026-12-06
+- Rules: the Exposed status adds 20% damage rounded up, as in the game.
+- Rules (when the app moves the monsters): a hero next to a fire, or attacking a monster next to a barricade, gets +1 success instead of +1 damage, as in the game. The successes screen says the app adds it, so do not count it yourself.
+- Story bot: a balance test plays a mission with 1 to 6 heroes (random parties) and compares them: a table per party size with win rate, rounds, wounds and monsters, a verdict (too easy / fair / too hard) and advice, such as monsters that only come for bigger parties (player_count).
+- Story bot: every report now shows wounds, damage taken and monsters per game, wounds per hero, and how the losses happened.
+- Tutorials: a fifth tutorial, "Testing with the story bot": running the bot, reading the report, the Prefer / Avoid hints, the ai_bot variable for puzzles only people can solve, and the balance test.
+
+## v0.0.96 - 2026-12-06
 - Editors: a chapter can be turned into a side quest and back (campaign editor, at the bottom of its panel). Links and side quest settings are cleared.
 - Story bot: heroes follow the current objective most of the time (new setting "Follow the objective"), fight monsters next to them, use their hero card numbers (health, movement, attack and defense die) and get bonuses from the party's XP; every 4 rounds the most hurt hero heals 3.
 - Story bot: each prop action can carry a hint for the bot (Prefer / Avoid) in the Actions editor, and the new built-in variable ai_bot is true only while the bot plays, to make puzzles easier for it.

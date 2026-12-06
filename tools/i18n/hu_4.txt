@@ -178,3 +178,5 @@ P6|%d mentésetek van a kampány egy régebbi verziójából. Áthelyezitek most
 1052|Sebesség %+d
 1053|Megjelenítés
 1054|Teljes képernyő (F11)
+P7|Tűz / barikád: az app hozzáad %d sikert - ne add hozzá magad.|Tűz / barikád: az app hozzáad %d sikert - ne add hozzá magad.
+P8|Tűz / barikád: +%d siker|Tűz / barikád: +%d siker

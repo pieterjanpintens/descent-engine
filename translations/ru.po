@@ -2505,9 +2505,6 @@ msgstr "Победить (отладка)"
 msgid "embers (Doomed, Afflicted)"
 msgstr "угли (Обречён, Сокрушён)"
 
-msgid "Fire / barricade: +%d damage"
-msgstr "Огонь / баррикада: +%d урона"
-
 msgid "It lashes out at %s: %d damage."
 msgstr "Он бьёт цель: %s, урон %d."
 
@@ -2996,3 +2993,15 @@ msgid_plural "You have %d save games of older versions of this campaign. Move th
 msgstr[0] "У вас %d сохранение из старой версии этой кампании. Перенести его на новую версию сейчас? (Создаётся копия; оригинал остаётся без изменений.)"
 msgstr[1] "У вас %d сохранения из старых версий этой кампании. Перенести их на новую версию сейчас? (Создаются копии; оригиналы остаются без изменений.)"
 msgstr[2] "У вас %d сохранений из старых версий этой кампании. Перенести их на новую версию сейчас? (Создаются копии; оригиналы остаются без изменений.)"
+
+msgid "Fire / barricade: the app adds %d success - do not add it yourself."
+msgid_plural "Fire / barricade: the app adds %d successes - do not add them yourself."
+msgstr[0] "Огонь / баррикада: приложение добавляет %d успех - не добавляйте его сами."
+msgstr[1] "Огонь / баррикада: приложение добавляет %d успеха - не добавляйте их сами."
+msgstr[2] "Огонь / баррикада: приложение добавляет %d успехов - не добавляйте их сами."
+
+msgid "Fire / barricade: +%d success"
+msgid_plural "Fire / barricade: +%d successes"
+msgstr[0] "Огонь / баррикада: +%d успех"
+msgstr[1] "Огонь / баррикада: +%d успеха"
+msgstr[2] "Огонь / баррикада: +%d успехов"

@@ -2505,9 +2505,6 @@ msgstr "Porazit (ladění)"
 msgid "embers (Doomed, Afflicted)"
 msgstr "uhlíky (Odsouzený, Sužovaný)"
 
-msgid "Fire / barricade: +%d damage"
-msgstr "Oheň / barikáda: +%d zranění"
-
 msgid "It lashes out at %s: %d damage."
 msgstr "Udeří na %s: %d zranění."
 
@@ -2996,3 +2993,15 @@ msgid_plural "You have %d save games of older versions of this campaign. Move th
 msgstr[0] "Máte %d uloženou hru ze starší verze této kampaně. Přesunout ji nyní do nové verze? (Vytvoří se kopie; originál zůstane beze změny.)"
 msgstr[1] "Máte %d uložené hry ze starších verzí této kampaně. Přesunout je nyní do nové verze? (Vytvoří se kopie; originály zůstanou beze změny.)"
 msgstr[2] "Máte %d uložených her ze starších verzí této kampaně. Přesunout je nyní do nové verze? (Vytvoří se kopie; originály zůstanou beze změny.)"
+
+msgid "Fire / barricade: the app adds %d success - do not add it yourself."
+msgid_plural "Fire / barricade: the app adds %d successes - do not add them yourself."
+msgstr[0] "Oheň / barikáda: aplikace přičte %d úspěch - nepřičítejte ho sami."
+msgstr[1] "Oheň / barikáda: aplikace přičte %d úspěchy - nepřičítejte je sami."
+msgstr[2] "Oheň / barikáda: aplikace přičte %d úspěchů - nepřičítejte je sami."
+
+msgid "Fire / barricade: +%d success"
+msgid_plural "Fire / barricade: +%d successes"
+msgstr[0] "Oheň / barikáda: +%d úspěch"
+msgstr[1] "Oheň / barikáda: +%d úspěchy"
+msgstr[2] "Oheň / barikáda: +%d úspěchů"

@@ -53,7 +53,7 @@ msgstr ""
 msgid " - only if %d condition(s)"
 msgstr ""
 
-#: PlayerInteractionController.gd:681
+#: PlayerInteractionController.gd:686
 msgid " = %d damage\nDefense roll: -%d\n\n%d damage dealt"
 msgstr ""
 
@@ -89,11 +89,11 @@ msgstr ""
 msgid "%d from the community to install."
 msgstr ""
 
-#: CampaignPlayer.gd:710 CampaignState.gd:166 MissionRuntime.gd:1251
+#: CampaignPlayer.gd:710 CampaignState.gd:166 MissionRuntime.gd:1255
 msgid "%d gold"
 msgstr ""
 
-#: MissionRuntime.gd:1177
+#: MissionRuntime.gd:1181
 msgid "%d gold (Dead Man's Compass)"
 msgstr ""
 
@@ -125,7 +125,7 @@ msgstr ""
 msgid "%d x %d tiles"
 msgstr ""
 
-#: MissionPlayer.gd:1313 MissionRuntime.gd:1251 MissionRuntime.gd:1298
+#: MissionPlayer.gd:1313 MissionRuntime.gd:1255 MissionRuntime.gd:1302
 msgid "%dx %s"
 msgstr ""
 
@@ -137,7 +137,7 @@ msgstr ""
 msgid "%s %d (no table rows)"
 msgstr ""
 
-#: MissionPlayer.gd:1955 MissionPlayer.gd:2599 MissionRuntime.gd:869
+#: MissionPlayer.gd:1955 MissionPlayer.gd:2599 MissionRuntime.gd:873
 msgid "%s (%s chip)"
 msgstr ""
 
@@ -229,7 +229,7 @@ msgstr ""
 msgid "%s attacks %s.\nWhich weapon?"
 msgstr ""
 
-#: PlayerInteractionController.gd:670
+#: PlayerInteractionController.gd:675
 msgid "%s attacks %s\nwith the %s (damage %d)\n"
 msgstr ""
 
@@ -245,7 +245,7 @@ msgstr ""
 msgid "%s completed the feat \"%s\"!"
 msgstr ""
 
-#: MissionRuntime.gd:871
+#: MissionRuntime.gd:875
 msgid "%s deals %d extra damage until the end of the round."
 msgstr ""
 
@@ -265,7 +265,7 @@ msgstr ""
 msgid "%s gains %s"
 msgstr ""
 
-#: MissionRuntime.gd:873
+#: MissionRuntime.gd:877
 msgid "%s has %d extra speed until the end of the round."
 msgstr ""
 
@@ -313,7 +313,7 @@ msgstr ""
 msgid "%s is not next to %s"
 msgstr ""
 
-#: MissionRuntime.gd:877
+#: MissionRuntime.gd:881
 msgid "%s is now %s."
 msgstr ""
 
@@ -353,7 +353,7 @@ msgstr ""
 msgid "%s receives a benefit: %s."
 msgstr ""
 
-#: MissionRuntime.gd:875
+#: MissionRuntime.gd:879
 msgid "%s recovers %d hitpoints (now %d)."
 msgstr ""
 
@@ -365,7 +365,7 @@ msgstr ""
 msgid "%s stays where it is."
 msgstr ""
 
-#: MissionRuntime.gd:2256
+#: MissionRuntime.gd:2266
 msgid "%s steps on spikes: %d damage."
 msgstr ""
 
@@ -385,11 +385,11 @@ msgstr ""
 msgid "%s takes %d affliction damage and is defeated! Remove it from the board."
 msgstr ""
 
-#: MissionRuntime.gd:881
+#: MissionRuntime.gd:885
 msgid "%s takes %d damage (%d hitpoints left)."
 msgstr ""
 
-#: MissionRuntime.gd:879
+#: MissionRuntime.gd:883
 msgid "%s takes %d damage and is defeated."
 msgstr ""
 
@@ -413,11 +413,11 @@ msgstr ""
 msgid "%s triggered"
 msgstr ""
 
-#: MissionRuntime.gd:2265
+#: MissionRuntime.gd:2275
 msgid "%s walks through embers: %s."
 msgstr ""
 
-#: MissionRuntime.gd:2259
+#: MissionRuntime.gd:2269
 msgid "%s walks through poison: Enfeebled."
 msgstr ""
 
@@ -445,7 +445,7 @@ msgstr ""
 msgid "%s: defense +%d until the end of the round"
 msgstr ""
 
-#: PlayerInteractionController.gd:808
+#: PlayerInteractionController.gd:813
 msgid "%s: interact with '%s'"
 msgstr ""
 
@@ -457,7 +457,7 @@ msgstr ""
 msgid "%s: needs %d, you have %d"
 msgstr ""
 
-#: MissionRuntime.gd:1596
+#: MissionRuntime.gd:1601
 msgid "%s: perform a %s test - how many successes?"
 msgstr ""
 
@@ -549,7 +549,7 @@ msgstr ""
 msgid "\n%d save game(s) of it are moved aside (user://campaign_saves/_removed), not deleted."
 msgstr ""
 
-#: PlayerInteractionController.gd:678
+#: PlayerInteractionController.gd:683
 msgid "\n%d successes x %d weapon damage"
 msgstr ""
 
@@ -557,11 +557,11 @@ msgstr ""
 msgid "\n\n%s gains the \"%s\" injury: put its card in your play area."
 msgstr ""
 
-#: PlayerInteractionController.gd:687
+#: PlayerInteractionController.gd:692
 msgid "\n\n%s has %d hitpoints left."
 msgstr ""
 
-#: PlayerInteractionController.gd:683
+#: PlayerInteractionController.gd:688
 msgid "\n\n%s is defeated! Remove it from the board."
 msgstr ""
 
@@ -597,23 +597,23 @@ msgstr ""
 msgid "\nAlso some crafting materials for the party: %s."
 msgstr ""
 
-#: PlayerInteractionController.gd:693
+#: PlayerInteractionController.gd:698
 msgid "\nAt the table: "
 msgstr ""
 
-#: PlayerInteractionController.gd:699
+#: PlayerInteractionController.gd:704
 msgid "\nConditions applied: %s"
 msgstr ""
 
-#: PlayerInteractionController.gd:680
+#: PlayerInteractionController.gd:685
 msgid "\nExposed: +%d damage"
 msgstr ""
 
-#: PlayerInteractionController.gd:705
+#: PlayerInteractionController.gd:710
 msgid "\nImmune to: %s"
 msgstr ""
 
-#: PlayerInteractionController.gd:676
+#: PlayerInteractionController.gd:681
 msgid "\nImmune! The attack does no damage.\n\n0 damage dealt"
 msgstr ""
 
@@ -621,7 +621,7 @@ msgstr ""
 msgid "\nIn development (a draft)"
 msgstr ""
 
-#: MissionPlayer.gd:2822 PlayerInteractionController.gd:685
+#: MissionPlayer.gd:2822 PlayerInteractionController.gd:690
 msgid "\nLoot for the party: %s."
 msgstr ""
 
@@ -633,7 +633,7 @@ msgstr ""
 msgid "\nNot installed yet - open it to install."
 msgstr ""
 
-#: PlayerInteractionController.gd:674
+#: PlayerInteractionController.gd:679
 msgid "\nResistance: -%d damage"
 msgstr ""
 
@@ -641,11 +641,11 @@ msgstr ""
 msgid "\nThe package was checked: it only contains game data."
 msgstr ""
 
-#: PlayerInteractionController.gd:672
+#: PlayerInteractionController.gd:677
 msgid "\nWeakness: +%d damage"
 msgstr ""
 
-#: PlayerInteractionController.gd:690
+#: PlayerInteractionController.gd:695
 msgid "\nWeapon parts and trinket: "
 msgstr ""
 
@@ -885,7 +885,7 @@ msgstr ""
 msgid "At the table:"
 msgstr ""
 
-#: PlayerInteractionController.gd:709
+#: PlayerInteractionController.gd:714
 msgid "Attack"
 msgstr ""
 
@@ -1313,7 +1313,7 @@ msgstr ""
 msgid "Damage %+d"
 msgstr ""
 
-#: PlayerInteractionController.gd:729 Weapon.gd:41
+#: PlayerInteractionController.gd:734 Weapon.gd:41
 msgid "damage %d"
 msgstr ""
 
@@ -1345,7 +1345,7 @@ msgstr ""
 msgid "Defeat."
 msgstr ""
 
-#: MissionPlayer.gd:2828 MissionRuntime.gd:1125
+#: MissionPlayer.gd:2828 MissionRuntime.gd:1129
 msgid "Defeated"
 msgstr ""
 
@@ -1353,7 +1353,7 @@ msgstr ""
 msgid "defense %+d until the end of the round (now %d)"
 msgstr ""
 
-#: MissionRuntime.gd:735
+#: MissionRuntime.gd:739
 msgid "defense +%d during this attack"
 msgstr ""
 
@@ -1573,10 +1573,6 @@ msgstr ""
 msgid "Finish"
 msgstr ""
 
-#: PlayerInteractionController.gd:651
-msgid "Fire / barricade: +%d damage"
-msgstr ""
-
 #: MissionPlayer.gd:892
 msgid "first"
 msgstr ""
@@ -1757,7 +1753,7 @@ msgstr ""
 msgid "health"
 msgstr ""
 
-#: MissionRuntime.gd:1120
+#: MissionRuntime.gd:1124
 msgid "Healthy"
 msgstr ""
 
@@ -1773,7 +1769,7 @@ msgstr ""
 msgid "Heard: %s"
 msgstr ""
 
-#: MissionRuntime.gd:1124
+#: MissionRuntime.gd:1128
 msgid "Heavily wounded"
 msgstr ""
 
@@ -2057,15 +2053,15 @@ msgstr ""
 msgid "Looking for shared campaigns…"
 msgstr ""
 
-#: MissionPlayer.gd:2661 MissionPlayer.gd:2666 MissionRuntime.gd:1471
+#: MissionPlayer.gd:2661 MissionPlayer.gd:2666 MissionRuntime.gd:1476
 msgid "Loot"
 msgstr ""
 
-#: MissionRuntime.gd:1467
+#: MissionRuntime.gd:1472
 msgid "Loot for the party: "
 msgstr ""
 
-#: MissionRuntime.gd:1603
+#: MissionRuntime.gd:1609
 msgid "Lucky Charm"
 msgstr ""
 
@@ -2081,11 +2077,11 @@ msgstr ""
 msgid "Lunge, no bite"
 msgstr ""
 
-#: MissionRuntime.gd:420
+#: MissionRuntime.gd:424
 msgid "Mage-Sight Goggles"
 msgstr ""
 
-#: MissionRuntime.gd:420
+#: MissionRuntime.gd:424
 msgid "Mage-Sight Goggles - %s gains an additional action!"
 msgstr ""
 
@@ -2117,7 +2113,7 @@ msgstr ""
 msgid "melee"
 msgstr ""
 
-#: MissionRuntime.gd:1428
+#: MissionRuntime.gd:1432
 msgid "Message"
 msgstr ""
 
@@ -2181,7 +2177,7 @@ msgstr ""
 msgid "Monster tactic"
 msgstr ""
 
-#: MissionRuntime.gd:886
+#: MissionRuntime.gd:890
 msgid "Monsters"
 msgstr ""
 
@@ -2529,7 +2525,7 @@ msgstr ""
 msgid "perform %s"
 msgstr ""
 
-#: MissionRuntime.gd:1596
+#: MissionRuntime.gd:1601
 msgid "Perform a %s test - how many successes?"
 msgstr ""
 
@@ -2553,7 +2549,7 @@ msgstr ""
 msgid "Place the monsters on the map as shown."
 msgstr ""
 
-#: MissionRuntime.gd:1887
+#: MissionRuntime.gd:1896
 msgid "Place your figure on one of the highlighted squares."
 msgstr ""
 
@@ -2657,7 +2653,7 @@ msgstr ""
 msgid "Random (from the name)"
 msgstr ""
 
-#: MissionPlayer.gd:2510 PlayerInteractionController.gd:731 Weapon.gd:45
+#: MissionPlayer.gd:2510 PlayerInteractionController.gd:736 Weapon.gd:45
 msgid "range %d"
 msgstr ""
 
@@ -2797,7 +2793,7 @@ msgstr ""
 msgid "Rules Reference"
 msgstr ""
 
-#: PlayerInteractionController.gd:734
+#: PlayerInteractionController.gd:739
 msgid "Rune"
 msgstr ""
 
@@ -3465,7 +3461,7 @@ msgstr ""
 msgid "This app ships without the game's art. If you own \"Descent: Legends of the Dark\", the real pictures, figures and game data can be copied from your own install. Nothing of the game is downloaded and nothing leaves this computer."
 msgstr ""
 
-#: MissionRuntime.gd:714
+#: MissionRuntime.gd:718
 msgid "this attack cannot damage it"
 msgstr ""
 
@@ -3665,11 +3661,11 @@ msgstr ""
 msgid "Use this calibration"
 msgstr ""
 
-#: MissionRuntime.gd:189
+#: MissionRuntime.gd:193
 msgid "Variable '%s' changed type - it has its default again."
 msgstr ""
 
-#: MissionRuntime.gd:185
+#: MissionRuntime.gd:189
 msgid "Variable '%s' no longer exists (it was %s)."
 msgstr ""
 
@@ -3869,7 +3865,7 @@ msgstr ""
 msgid "Wound"
 msgstr ""
 
-#: MissionRuntime.gd:1122
+#: MissionRuntime.gd:1126
 msgid "Wounded"
 msgstr ""
 
@@ -3933,7 +3929,7 @@ msgstr ""
 msgid "Your table"
 msgstr ""
 
-#: MissionRuntime.gd:1887
+#: MissionRuntime.gd:1896
 msgid "{hero}: place your figure on one of the highlighted squares."
 msgstr ""
 
@@ -3957,13 +3953,25 @@ msgid_plural "+%d successes"
 msgstr[0] ""
 msgstr[1] ""
 
+#: PlayerInteractionController.gd:656
+msgid "Fire / barricade: +%d success"
+msgid_plural "Fire / barricade: +%d successes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: PlayerInteractionController.gd:588
+msgid "Fire / barricade: the app adds %d success - do not add it yourself."
+msgid_plural "Fire / barricade: the app adds %d successes - do not add them yourself."
+msgstr[0] ""
+msgstr[1] ""
+
 #: PartEffectRunner.gd:496
 msgid "lost %d status, %d damage"
 msgid_plural "lost %d statuses, %d damage"
 msgstr[0] ""
 msgstr[1] ""
 
-#: MissionRuntime.gd:1603
+#: MissionRuntime.gd:1609
 msgid "Lucky Charm: %d extra success is added to %s's result."
 msgid_plural "Lucky Charm: %d extra successes are added to %s's result."
 msgstr[0] ""

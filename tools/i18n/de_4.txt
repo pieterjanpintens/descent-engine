@@ -178,3 +178,5 @@ P6|Ihr habt %d Spielstand einer älteren Version dieser Kampagne. Jetzt auf die 
 1052|Geschwindigkeit %+d
 1053|Anzeige
 1054|Vollbild (F11)
+P7|Feuer / Barrikade: Die App zählt %d Erfolg hinzu - zählt ihn nicht selbst.|Feuer / Barrikade: Die App zählt %d Erfolge hinzu - zählt sie nicht selbst.
+P8|Feuer / Barrikade: +%d Erfolg|Feuer / Barrikade: +%d Erfolge

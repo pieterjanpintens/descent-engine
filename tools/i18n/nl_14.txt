@@ -178,3 +178,5 @@ P6|Je hebt %d opgeslagen spel van een oudere versie van deze campagne. Nu naar d
 1052|Snelheid %+d
 1053|Beeld
 1054|Volledig scherm (F11)
+P7|Vuur / barricade: de app telt %d succes erbij - tel het zelf niet mee.|Vuur / barricade: de app telt %d successen erbij - tel ze zelf niet mee.
+P8|Vuur / barricade: +%d succes|Vuur / barricade: +%d successen

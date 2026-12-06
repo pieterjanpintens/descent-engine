@@ -2505,9 +2505,6 @@ msgstr "Pokonaj (debug)"
 msgid "embers (Doomed, Afflicted)"
 msgstr "żar (Zguba, Cierpienie)"
 
-msgid "Fire / barricade: +%d damage"
-msgstr "Ogień / barykada: +%d obrażeń"
-
 msgid "It lashes out at %s: %d damage."
 msgstr "Uderza w: %s, %d obrażeń."
 
@@ -2996,3 +2993,15 @@ msgid_plural "You have %d save games of older versions of this campaign. Move th
 msgstr[0] "Masz %d zapis gry ze starszej wersji tej kampanii. Przenieść go teraz do nowej wersji? (Zostanie zrobiona kopia; oryginał pozostaje bez zmian.)"
 msgstr[1] "Masz %d zapisy gry ze starszych wersji tej kampanii. Przenieść je teraz do nowej wersji? (Zostaną zrobione kopie; oryginały pozostają bez zmian.)"
 msgstr[2] "Masz %d zapisów gry ze starszych wersji tej kampanii. Przenieść je teraz do nowej wersji? (Zostaną zrobione kopie; oryginały pozostają bez zmian.)"
+
+msgid "Fire / barricade: the app adds %d success - do not add it yourself."
+msgid_plural "Fire / barricade: the app adds %d successes - do not add them yourself."
+msgstr[0] "Ogień / barykada: aplikacja dodaje %d sukces - nie dodawaj go sam."
+msgstr[1] "Ogień / barykada: aplikacja dodaje %d sukcesy - nie dodawaj ich sam."
+msgstr[2] "Ogień / barykada: aplikacja dodaje %d sukcesów - nie dodawaj ich sam."
+
+msgid "Fire / barricade: +%d success"
+msgid_plural "Fire / barricade: +%d successes"
+msgstr[0] "Ogień / barykada: +%d sukces"
+msgstr[1] "Ogień / barykada: +%d sukcesy"
+msgstr[2] "Ogień / barykada: +%d sukcesów"

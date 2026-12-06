@@ -2505,9 +2505,6 @@ msgstr "Derrotar (depuração)"
 msgid "embers (Doomed, Afflicted)"
 msgstr "brasas (Condenado, Atormentado)"
 
-msgid "Fire / barricade: +%d damage"
-msgstr "Fogo / barricada: +%d de dano"
-
 msgid "It lashes out at %s: %d damage."
 msgstr "Ele ataca %s: %d de dano."
 
@@ -2990,3 +2987,13 @@ msgid "You have %d save game of an older version of this campaign. Move it to th
 msgid_plural "You have %d save games of older versions of this campaign. Move them to the new version now? (Copies are made; the originals stay as they are.)"
 msgstr[0] "Você tem %d jogo salvo de uma versão anterior desta campanha. Transferi-lo agora para a nova versão? (É feita uma cópia; o original fica como está.)"
 msgstr[1] "Você tem %d jogos salvos de versões anteriores desta campanha. Transferi-los agora para a nova versão? (São feitas cópias; os originais ficam como estão.)"
+
+msgid "Fire / barricade: the app adds %d success - do not add it yourself."
+msgid_plural "Fire / barricade: the app adds %d successes - do not add them yourself."
+msgstr[0] "Fogo / barricada: o app adiciona %d sucesso - não o adicione você mesmo."
+msgstr[1] "Fogo / barricada: o app adiciona %d sucessos - não os adicione você mesmo."
+
+msgid "Fire / barricade: +%d success"
+msgid_plural "Fire / barricade: +%d successes"
+msgstr[0] "Fogo / barricada: +%d sucesso"
+msgstr[1] "Fogo / barricada: +%d sucessos"

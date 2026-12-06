@@ -2505,9 +2505,6 @@ msgstr "击败（调试）"
 msgid "embers (Doomed, Afflicted)"
 msgstr "余烬（灭亡、苦痛）"
 
-msgid "Fire / barricade: +%d damage"
-msgstr "火焰 / 路障：+%d 伤害"
-
 msgid "It lashes out at %s: %d damage."
 msgstr "它猛击 %s：%d 点伤害。"
 
@@ -2984,3 +2981,11 @@ msgstr[0] "新的支线任务：%s"
 msgid "You have %d save game of an older version of this campaign. Move it to the new version now? (A copy is made; the original stays as it is.)"
 msgid_plural "You have %d save games of older versions of this campaign. Move them to the new version now? (Copies are made; the originals stay as they are.)"
 msgstr[0] "你有 %d 个此战役旧版本的存档。现在将其迁移到新版本吗？（会创建副本；原存档保持不变。）"
+
+msgid "Fire / barricade: the app adds %d success - do not add it yourself."
+msgid_plural "Fire / barricade: the app adds %d successes - do not add them yourself."
+msgstr[0] "火焰 / 路障：应用会加上 %d 个成功，请勿自行添加。"
+
+msgid "Fire / barricade: +%d success"
+msgid_plural "Fire / barricade: +%d successes"
+msgstr[0] "火焰 / 路障：+%d 成功"

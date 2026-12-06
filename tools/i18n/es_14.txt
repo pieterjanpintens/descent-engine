@@ -178,3 +178,5 @@ P6|Tienes %d partida guardada de una versión anterior de esta campaña. ¿Trasl
 1052|Velocidad %+d
 1053|Pantalla
 1054|Pantalla completa (F11)
+P7|Fuego / barricada: la app añade %d éxito; no lo añadas tú.|Fuego / barricada: la app añade %d éxitos; no los añadas tú.
+P8|Fuego / barricada: +%d éxito|Fuego / barricada: +%d éxitos

@@ -2505,9 +2505,6 @@ msgstr "Vaincre (débogage)"
 msgid "embers (Doomed, Afflicted)"
 msgstr "braises (Damné, Accablé)"
 
-msgid "Fire / barricade: +%d damage"
-msgstr "Feu / barricade : +%d dégâts"
-
 msgid "It lashes out at %s: %d damage."
 msgstr "Il frappe %s : %d dégâts."
 
@@ -2990,3 +2987,13 @@ msgid "You have %d save game of an older version of this campaign. Move it to th
 msgid_plural "You have %d save games of older versions of this campaign. Move them to the new version now? (Copies are made; the originals stay as they are.)"
 msgstr[0] "Vous avez %d sauvegarde d'une ancienne version de cette campagne. La transférer maintenant vers la nouvelle version ? (Une copie est créée ; l'original reste tel quel.)"
 msgstr[1] "Vous avez %d sauvegardes d'anciennes versions de cette campagne. Les transférer maintenant vers la nouvelle version ? (Des copies sont créées ; les originaux restent tels quels.)"
+
+msgid "Fire / barricade: the app adds %d success - do not add it yourself."
+msgid_plural "Fire / barricade: the app adds %d successes - do not add them yourself."
+msgstr[0] "Feu / barricade : l'appli ajoute %d succès - ne l'ajoutez pas vous-même."
+msgstr[1] "Feu / barricade : l'appli ajoute %d succès - ne les ajoutez pas vous-même."
+
+msgid "Fire / barricade: +%d success"
+msgid_plural "Fire / barricade: +%d successes"
+msgstr[0] "Feu / barricade : +%d succès"
+msgstr[1] "Feu / barricade : +%d succès"

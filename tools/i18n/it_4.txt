@@ -178,3 +178,5 @@ P6|Hai %d salvataggio di una versione precedente di questa campagna. Spostarlo o
 1052|Velocità %+d
 1053|Schermo
 1054|Schermo intero (F11)
+P7|Fuoco / barricata: l'app aggiunge %d successo, non aggiungerlo tu.|Fuoco / barricata: l'app aggiunge %d successi, non aggiungerli tu.
+P8|Fuoco / barricata: +%d successo|Fuoco / barricata: +%d successi

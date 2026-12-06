@@ -132,6 +132,33 @@ static func check(spec: Dictionary, r: TutorialRunner) -> bool:
 			return has_macro(named_prop(mission, "pot", CAULDRON_NAME), WELL_MACRO_ID)
 		"cauldron_variable":
 			return cauldron_variable_ok(mission)
+		# ---- tutorial 5: the story bot ----
+		"lair_goal":
+			var progress := lair_chest_counter(mission)
+			if progress == "":
+				return false
+			for node in objective_nodes(mission):
+				if mentions(node.conditions, progress):
+					return true
+			return false
+		"bot_window":
+			return r.story_bot_window() != null
+		"bot_runs":
+			return r.bot_runs_since_step() >= int(spec.get("n", 1))
+		"balance_runs":
+			return r.balance_runs_since_step() >= int(spec.get("n", 1))
+		"unlock_variable":
+			return _has_bool_variable(mission, UNLOCK_VARIABLE)
+		"door_locked":
+			var opening := door_open_action(mission)
+			return opening != null and _requires_true(opening.conditions, UNLOCK_VARIABLE)
+		"password_action":
+			return password_action(mission) != null
+		"password_avoided":
+			var password := password_action(mission)
+			return password != null and password.bot_hint == PropAction.BotHint.AVOID
+		"bot_shortcut":
+			return bot_shortcut(mission) != null
 		"no_errors":
 			return MapPlanValidator.validate_mission(mission)["errors"].is_empty()
 	push_warning("TutorialChecks: unknown check '%s'" % spec.get("check", ""))
@@ -558,3 +585,79 @@ static func restless_trigger_ok(mission: MissionData) -> bool:
 		if mentions(trigger.conditions, "round_number") and has_effect_type(trigger.effects, Effect.Type.WAKE_MONSTERS):
 			return true
 	return false
+
+
+# ---- tutorial 5: the story bot ----
+
+## The door's lock: yes/no, no at the start; the password (or, for the story bot only, the bot's shortcut) sets it.
+const UNLOCK_VARIABLE := "lair_door_unlocked"
+const PASSWORD_ACTION_ID := "speak_password"
+const SHORTCUT_ACTION_ID := "bot_pick_lock"
+
+
+## The door's action that opens it (the one that reveals the Lair).
+static func door_open_action(mission: MissionData) -> PropAction:
+	var entry := door(mission)
+	if entry == null:
+		return null
+	for action in entry.actions:
+		if has_effect_type(action.effects, Effect.Type.SHOW_STAGE):
+			return action
+	return null
+
+
+## True when the conditions need `variable_name` to be yes.
+static func _requires_true(conditions: Array[Condition], variable_name: String) -> bool:
+	for condition in conditions:
+		if condition.variable_name == variable_name and condition.operator == Condition.Operator.EQUALS and typeof(condition.value) == TYPE_BOOL and condition.value:
+			return true
+	return false
+
+
+## The door's password action: an Ask Question whose Yes answer unlocks the door.
+static func password_action(mission: MissionData) -> PropAction:
+	var entry := door(mission)
+	if entry == null:
+		return null
+	for action in entry.actions:
+		for effect in action.effects:
+			if effect.type == Effect.Type.ASK_QUESTION and sets_variable(effect.pass_effects, UNLOCK_VARIABLE):
+				return action
+	return null
+
+
+## The story bot's own way through the lock: an action offered only while ai_bot is yes that unlocks the door.
+static func bot_shortcut(mission: MissionData) -> PropAction:
+	var entry := door(mission)
+	if entry == null:
+		return null
+	for action in entry.actions:
+		if _requires_true(action.conditions, "ai_bot") and sets_variable(action.effects, UNLOCK_VARIABLE):
+			return action
+	return null
+
+
+## The running total of the Lair chest's Treasure chest macro (tutorial 3), e.g. "lair_chest_progress"; "" without it.
+static func lair_chest_counter(mission: MissionData) -> String:
+	var chest := lair_chest(mission)
+	if chest == null:
+		return ""
+	for record in chest.macros:
+		if record.macro_id == "treasure_chest" and not record.variable_names.is_empty():
+			return record.variable_names[0]
+	return ""
+
+
+## The successes the Lair chest needs in total (the macro's input; 4 in the example).
+static func lair_chest_needed(mission: MissionData) -> int:
+	var chest := lair_chest(mission)
+	if chest != null:
+		for record in chest.macros:
+			if record.macro_id == "treasure_chest":
+				return int(record.values.get("needed", 4))
+	return 4
+
+
+static func objective_nodes(mission: MissionData) -> Array[MissionObjective]:
+	return MissionLogicCheck.objective_nodes(mission)
+

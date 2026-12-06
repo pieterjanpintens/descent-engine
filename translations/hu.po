@@ -2505,9 +2505,6 @@ msgstr "Legyőzés (hibakeresés)"
 msgid "embers (Doomed, Afflicted)"
 msgstr "parázs (Kárhozott, Gyötört)"
 
-msgid "Fire / barricade: +%d damage"
-msgstr "Tűz / barikád: +%d sebzés"
-
 msgid "It lashes out at %s: %d damage."
 msgstr "Lecsap rá: %s, %d sebzés."
 
@@ -2990,3 +2987,13 @@ msgid "You have %d save game of an older version of this campaign. Move it to th
 msgid_plural "You have %d save games of older versions of this campaign. Move them to the new version now? (Copies are made; the originals stay as they are.)"
 msgstr[0] "%d mentésetek van a kampány egy régebbi verziójából. Áthelyezitek most az új verzióra? (Másolat készül; az eredeti változatlan marad.)"
 msgstr[1] "%d mentésetek van a kampány régebbi verzióiból. Áthelyezitek most őket az új verzióra? (Másolatok készülnek; az eredetiek változatlanok maradnak.)"
+
+msgid "Fire / barricade: the app adds %d success - do not add it yourself."
+msgid_plural "Fire / barricade: the app adds %d successes - do not add them yourself."
+msgstr[0] "Tűz / barikád: az app hozzáad %d sikert - ne add hozzá magad."
+msgstr[1] "Tűz / barikád: az app hozzáad %d sikert - ne add hozzá magad."
+
+msgid "Fire / barricade: +%d success"
+msgid_plural "Fire / barricade: +%d successes"
+msgstr[0] "Tűz / barikád: +%d siker"
+msgstr[1] "Tűz / barikád: +%d siker"

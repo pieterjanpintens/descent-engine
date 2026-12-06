@@ -178,3 +178,5 @@ P6|Vous avez %d sauvegarde d'une ancienne version de cette campagne. La transfé
 1052|Vitesse %+d
 1053|Affichage
 1054|Plein écran (F11)
+P7|Feu / barricade : l'appli ajoute %d succès - ne l'ajoutez pas vous-même.|Feu / barricade : l'appli ajoute %d succès - ne les ajoutez pas vous-même.
+P8|Feu / barricade : +%d succès|Feu / barricade : +%d succès

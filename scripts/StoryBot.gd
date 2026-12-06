@@ -16,6 +16,9 @@ extends RefCounted
 
 ## The heroes playing (HeroCatalog slots).
 var roster: Array[int] = [0, 1, 2, 3]
+## Optional Callable(game index) -> Array[int]: a new party for every game of run_all() (the balance test picks heroes at random, so every
+## hero gets played); the party size should stay the same.
+var roster_picker: Callable
 var difficulty := 2
 var runs := 100
 var max_rounds := 30
@@ -106,6 +109,8 @@ func run_all() -> Dictionary:
 		var keep := sample_win.is_empty() or sample_other.is_empty()
 		_game_label = "Game %d of %d - " % [index + 1, runs]
 		_status(_game_label + "round 1")
+		if roster_picker.is_valid():
+			roster.assign(roster_picker.call(index))
 		var result := await run_once(seed + index, keep)
 		if result["outcome"] == "cancelled":
 			break
@@ -136,7 +141,7 @@ func run_once(run_seed: int, keep_lines: bool = false) -> Dictionary:
 	_unreachable_run.clear()
 	for slot in roster:
 		_health[slot] = HeroCatalog.HERO_HEALTH[slot]
-	_stats = {"actions": 0, "attacks": 0, "spawned": 0, "tests": 0}
+	_stats = {"actions": 0, "attacks": 0, "spawned": 0, "tests": 0, "defeated": 0, "wounds": 0, "damage_taken": 0, "wounds_by": {}}
 	_round = 1
 	_dialog = StoryBotDialog.new()
 	_dialog.rng = _rng
@@ -175,6 +180,9 @@ func run_once(run_seed: int, keep_lines: bool = false) -> Dictionary:
 		reached = _ended.description
 	elif _lost_by_wounds != "":
 		reached = _lost_by_wounds
+	_stats["alive_at_end"] = _runtime.monsters.size()
+	_stats["lost_by_wounds"] = _lost_by_wounds != ""
+	_stats["roster"] = roster.duplicate()
 	var result := {"outcome": outcome, "rounds": _round, "objective": reached, "lines": _lines.duplicate(), "stats": _stats.duplicate(),
 		"open": _runtime.get_current_objective_descriptions(true) if outcome == "stuck" else [], "variables": _runtime.get_variables_state(),
 		"why": StoryBotFocus.stuck_reasons(_mission, _runtime, _unreachable_run) if outcome == "stuck" else []}
@@ -247,6 +255,7 @@ func _after_change(objective: MissionObjective) -> bool:
 			objective = await _runtime.fire_event(MissionRuntime.EVENT_MONSTER_ESCAPED)
 		else:
 			_note("%s is defeated" % gone.display_name())
+			_stats["defeated"] = int(_stats["defeated"]) + 1
 			await _runtime.apply_effects(gone.defeat_effects, "")
 			objective = await _runtime.fire_event(MissionRuntime.EVENT_MONSTER_DEFEATED)
 		if objective != null:
@@ -462,6 +471,7 @@ func _monster_phase() -> bool:
 				continue
 			var blocked := _defense_roll(slot)
 			var suffered := maxi(damage - blocked, 0)
+			_stats["damage_taken"] = int(_stats["damage_taken"]) + suffered
 			_health[slot] = int(_health.get(slot, HeroCatalog.HERO_HEALTH[slot])) - suffered
 			if not _walking:
 				_note("%s attacks %s" % [monster.display_name(), HeroCatalog.slot_name(slot)])
@@ -476,6 +486,8 @@ func _monster_phase() -> bool:
 			if _rng.randf() >= wound_chance:
 				continue
 		var wounds := _runtime.wound_hero(slot)
+		_stats["wounds"] = int(_stats["wounds"]) + 1
+		_stats["wounds_by"][slot] = int(_stats["wounds_by"].get(slot, 0)) + 1
 		_note("%s wounds %s (wound %d)" % [monster.display_name(), HeroCatalog.slot_name(slot), wounds])
 		_mark("wound", str(slot))
 		if wounds >= MissionRuntime.HERO_WOUND_LIMIT:
@@ -630,7 +642,29 @@ func _report(results: Array[Dictionary], sample_win: Array[String], sample_other
 				waits[line] = int(waits.get(line, 0)) + 1
 		if why_first.is_empty() and not (result.get("why", []) as Array).is_empty():
 			why_first = result["why"]
-	var report := {"cancelled": is_cancelled(), "runs": results.size(), "wins": counts["win"], "losses": counts["lose"], "stuck": counts["stuck"], "outcomes": outcomes,
+	var totals := {}  # per-game numbers added up (see "per_game")
+	var lost_wounds := 0
+	var hero_games := {}  # slot -> games played
+	var hero_wounds := {}  # slot -> wounds in those games
+	for result in results:
+		var stats: Dictionary = result.get("stats", {})
+		for key in ["wounds", "damage_taken", "spawned", "defeated", "alive_at_end", "attacks", "actions", "tests"]:
+			totals[key] = int(totals.get(key, 0)) + int(stats.get(key, 0))
+		if result["outcome"] == "lose" and bool(stats.get("lost_by_wounds", false)):
+			lost_wounds += 1
+		for slot in stats.get("roster", []):
+			hero_games[slot] = int(hero_games.get(slot, 0)) + 1
+		var by: Dictionary = stats.get("wounds_by", {})
+		for slot in by:
+			hero_wounds[slot] = int(hero_wounds.get(slot, 0)) + int(by[slot])
+	var per_game := {}
+	for key in totals:
+		per_game[key] = float(totals[key]) / maxi(results.size(), 1)
+	var hero_wound_rate := {}
+	for slot in hero_games:
+		hero_wound_rate[slot] = float(hero_wounds.get(slot, 0)) / int(hero_games[slot])
+	var report := {"cancelled": is_cancelled(), "runs": results.size(), "per_game": per_game, "lost_by_wounds": lost_wounds,
+		"hero_wound_rate": hero_wound_rate, "party_size": roster.size(), "wins": counts["win"], "losses": counts["lose"], "stuck": counts["stuck"], "outcomes": outcomes,
 		"open_when_stuck": open_when_stuck, "waits": waits, "why_first": why_first, "never": _never(), "board_notes": _board_notes(), "sample_win": sample_win, "sample_other": sample_other,
 		"settings": "%d heroes, difficulty %d, %d runs, at most %d rounds, %s, %s" % [roster.size(), difficulty, results.size(), max_rounds,
 			"walking the map (the cards' movement, 1 move + 2 actions per hero)" if walk_map else "no positions",
@@ -656,6 +690,13 @@ static func format_report(report: Dictionary) -> String:
 	lines.append("Won %d, lost %d, stuck %d of %d games." % [report["wins"], report["losses"], report["stuck"], report["runs"]])
 	if report.has("rounds_min"):
 		lines.append("A win took %d to %d rounds (%.1f on average)." % [report["rounds_min"], report["rounds_max"], report["rounds_avg"]])
+	lines.append_array(StoryBotBalance.game_summary(report))
+	var advice := StoryBotBalance.single_advice(report)
+	if not advice.is_empty():
+		lines.append("")
+		lines.append("BALANCE (%d heroes):" % int(report.get("party_size", 0)))
+		for text in advice:
+			lines.append("  - " + text)
 	if not (report.get("board_notes", []) as Array).is_empty():
 		lines.append("")
 		lines.append("PROBLEMS WITH THE BOARD:")

@@ -2505,9 +2505,6 @@ msgstr "Verslaan (debug)"
 msgid "embers (Doomed, Afflicted)"
 msgstr "sintels (Gedoemd, Gekweld)"
 
-msgid "Fire / barricade: +%d damage"
-msgstr "Vuur / barricade: +%d schade"
-
 msgid "It lashes out at %s: %d damage."
 msgstr "Hij haalt uit naar %s: %d schade."
 
@@ -2990,3 +2987,13 @@ msgid "You have %d save game of an older version of this campaign. Move it to th
 msgid_plural "You have %d save games of older versions of this campaign. Move them to the new version now? (Copies are made; the originals stay as they are.)"
 msgstr[0] "Je hebt %d opgeslagen spel van een oudere versie van deze campagne. Nu naar de nieuwe versie overzetten? (Er wordt een kopie gemaakt; het origineel blijft zoals het is.)"
 msgstr[1] "Je hebt %d opgeslagen spellen van oudere versies van deze campagne. Nu naar de nieuwe versie overzetten? (Er worden kopieën gemaakt; de originelen blijven zoals ze zijn.)"
+
+msgid "Fire / barricade: the app adds %d success - do not add it yourself."
+msgid_plural "Fire / barricade: the app adds %d successes - do not add them yourself."
+msgstr[0] "Vuur / barricade: de app telt %d succes erbij - tel het zelf niet mee."
+msgstr[1] "Vuur / barricade: de app telt %d successen erbij - tel ze zelf niet mee."
+
+msgid "Fire / barricade: +%d success"
+msgid_plural "Fire / barricade: +%d successes"
+msgstr[0] "Vuur / barricade: +%d succes"
+msgstr[1] "Vuur / barricade: +%d successen"

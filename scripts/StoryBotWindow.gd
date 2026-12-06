@@ -29,6 +29,16 @@ var _chance_controls: Array[Control] = []
 var _always_won: CheckBox
 var _stuck_won: CheckBox
 var _run_button: Button
+var _balance_button: Button
+var _balance_row: Control
+var _size_checks: Array[CheckBox] = []
+var _per_size: SpinBox
+## Callable() -> MissionData: the mission as it is NOW in the editor (an undo swaps the mission object); each Run takes it again.
+var mission_provider: Callable
+## How many runs / balance tests have finished (not cancelled) in this session - what the tutorial's "run the bot" steps check.
+static var runs_finished := 0
+static var balance_runs_finished := 0
+var _last_was_balance := false
 var _background_button: Button
 var _bot: RefCounted  ## the StoryBot / CampaignBot of the run in progress (to cancel it)
 var _ai_button: Button
@@ -139,13 +149,37 @@ func _ready() -> void:
 	_stuck_won.button_pressed = true
 	settings.add_child(_stuck_won)
 
+	# The balance test: every ticked party size, heroes picked at random each game.
+	var balance := HFlowContainer.new()
+	balance.add_theme_constant_override("h_separation", 8)
+	_balance_row = balance
+	page.add_child(balance)
+	var balance_label := _text("Balance test - party sizes:")
+	balance_label.tooltip_text = "Plays the mission with each ticked number of heroes (the heroes picked at random every game, so all six get played) and compares how often each party size wins. A size that wins almost every game needs more monsters that only come for big parties (spawn condition player_count >= N)."
+	balance.add_child(balance_label)
+	for size in range(1, 7):
+		var check := CheckBox.new()
+		check.text = str(size)
+		check.button_pressed = true
+		check.toggled.connect(func(_on): _update_run_button())
+		balance.add_child(check)
+		_size_checks.append(check)
+	_per_size = _spin(balance, "Games per size", 1, 500, 10)
+	_per_size.tooltip_text = "10 is a quick look (a win rate can be some 30 points off); use 30 or more before changing the mission."
+
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 8)
 	page.add_child(actions)
 	_run_button = Button.new()
 	_run_button.text = "Run"
+	_run_button.tooltip_text = "Plays the number of games set above with the ticked heroes."
 	_run_button.pressed.connect(_on_run_pressed)
 	actions.add_child(_run_button)
+	_balance_button = Button.new()
+	_balance_button.text = "Balance test"
+	_balance_button.tooltip_text = "Plays every ticked party size (1-6 heroes) and compares them."
+	_balance_button.pressed.connect(_on_balance_pressed)
+	actions.add_child(_balance_button)
 	_background_button = Button.new()
 	_background_button.text = "Run in the background"
 	_background_button.tooltip_text = "Hides this window; the bot keeps playing while you work in the editor (it plays a copy of the mission as it was when you pressed Run). The window comes back with the report when it is done."
@@ -171,6 +205,10 @@ func _ready() -> void:
 	_report.add_theme_color_override("font_readonly_color", Color(0.92, 0.92, 0.92))  # read-only text is dimmed by default
 	_report.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	_report.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var mono := SystemFont.new()
+	mono.font_names = PackedStringArray(["Consolas", "Menlo", "DejaVu Sans Mono", "Liberation Mono", "monospace"])
+	_report.add_theme_font_override("font", mono)  # the balance table lines up
+	_report.add_theme_font_size_override("font_size", 13)
 	page.add_child(_report)
 	close_requested.connect(hide)
 
@@ -182,6 +220,8 @@ func open_mission(mission: MissionData, name_text: String) -> void:
 	_mission = mission
 	_campaign = null
 	_heading.text = "Story bot - mission: %s" % name_text
+	_balance_row.visible = true
+	_balance_button.visible = true
 	_always_won.visible = false
 	_stuck_won.visible = false
 	_xp.get_parent().visible = _dice.button_pressed
@@ -200,6 +240,8 @@ func open_campaign(campaign: Campaign, folder: String) -> void:
 	_folder = folder
 	_mission = null
 	_heading.text = "Story bot - campaign: %s" % campaign.campaign_name
+	_balance_row.visible = false
+	_balance_button.visible = false
 	_always_won.visible = true
 	_stuck_won.visible = true
 	_xp.get_parent().visible = false
@@ -214,12 +256,9 @@ func _on_run_pressed() -> void:
 	if _running:
 		_cancel()
 		return
-	_running = true
-	_run_button.text = "Cancel"
-	_background_button.visible = true
-	_update_ai_button()
+	_last_was_balance = false
+	_start_running()
 	_report.text = "Running... the editor stays usable; press Cancel to stop (the games finished so far are reported) or run it in the background."
-	_progress.text = "Starting..."
 	await get_tree().process_frame  # show the above before the first game starts
 	await get_tree().process_frame
 	var roster: Array[int] = []
@@ -233,17 +272,7 @@ func _on_run_pressed() -> void:
 		bot.on_status = func(text: String): _progress.text = text
 		bot.roster = roster
 		bot.runs = int(_runs.value)
-		bot.difficulty = _difficulty.get_selected_id()
-		bot.max_rounds = int(_rounds.value)
-		bot.wound_chance = _wounds.value / 100.0
-		bot.pass_chance = _passes.value / 100.0
-		bot.walk_map = _walk.button_pressed
-		bot.focus = _focus.value / 100.0
-		bot.use_dice = _dice.button_pressed
-		bot.use_advantage = _advantage.button_pressed
-		bot.experience = int(_xp.value)
-		bot.heal_every = int(_heal_every.value)
-		bot.heal_amount = int(_heal_amount.value)
+		_configure_bot(bot)
 		bot.on_progress = func(done: int, total: int): _progress.text = "Game %d of %d done" % [done, total]
 		report_text = StoryBot.format_report(await bot.run_all())
 	elif _campaign != null:
@@ -270,11 +299,94 @@ func _on_run_pressed() -> void:
 		report_text = CampaignBot.format_report(await bot.run_all())
 	if not is_instance_valid(self):
 		return
+	_finish_running(report_text)
+
+
+## The window's settings on a mission bot (shared by Run and the balance test).
+func _configure_bot(bot: StoryBot) -> void:
+	bot.difficulty = _difficulty.get_selected_id()
+	bot.max_rounds = int(_rounds.value)
+	bot.wound_chance = _wounds.value / 100.0
+	bot.pass_chance = _passes.value / 100.0
+	bot.walk_map = _walk.button_pressed
+	bot.focus = _focus.value / 100.0
+	bot.use_dice = _dice.button_pressed
+	bot.use_advantage = _advantage.button_pressed
+	bot.experience = int(_xp.value)
+	bot.heal_every = int(_heal_every.value)
+	bot.heal_amount = int(_heal_amount.value)
+
+
+## Starts a run as if Run was pressed (the tutorial's "Do it for me").
+func run_now() -> void:
+	if not _running:
+		_on_run_pressed()
+
+
+func run_balance_now() -> void:
+	if not _running:
+		_on_balance_pressed()
+
+
+func set_games(count: int) -> void:
+	_runs.value = count
+
+
+func set_games_per_size(count: int) -> void:
+	_per_size.value = count
+
+
+func _on_balance_pressed() -> void:
+	if _running or _mission == null:
+		return
+	_last_was_balance = true
+	if mission_provider.is_valid():
+		_mission = mission_provider.call()
+	var test := StoryBotBalance.new()
+	test.mission = _mission.duplicate(true) as MissionData
+	test.sizes.clear()
+	for index in _size_checks.size():
+		if _size_checks[index].button_pressed:
+			test.sizes.append(index + 1)
+	if test.sizes.is_empty():
+		return
+	test.games = int(_per_size.value)
+	test.configure = _configure_bot
+	test.on_status = func(text: String): _progress.text = text
+	test.on_progress = func(done: int, total: int): _progress.text = "Game %d of %d done" % [done, total]
+	_start_running()
+	_bot = test
+	_report.text = "Balance test: %d games for each of %d party sizes. The editor stays usable; Cancel reports what was finished." % [test.games, test.sizes.size()]
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var report_text := StoryBotBalance.format_report(await test.run())
+	if not is_instance_valid(self):
+		return
+	_finish_running(report_text)
+
+
+func _start_running() -> void:
+	if mission_provider.is_valid() and _mission != null:
+		_mission = mission_provider.call()
+	_running = true
+	_run_button.text = "Cancel"
+	_balance_button.disabled = true
+	_background_button.visible = true
+	_update_ai_button()
+	_progress.text = "Starting..."
+
+
+func _finish_running(report_text: String) -> void:
 	var was_cancelled: bool = _bot != null and bool(_bot.get("cancelled"))
 	_bot = null
 	_report.text = report_text
 	_bot_report = report_text
 	_progress.text = "Cancelled." if was_cancelled else "Done."
+	if not was_cancelled:
+		if _last_was_balance:
+			balance_runs_finished += 1
+		else:
+			runs_finished += 1
 	_running = false
 	_run_button.text = "Run"
 	_background_button.visible = false
@@ -332,7 +444,7 @@ func _on_ai_pressed() -> void:
 
 
 static func system_prompt() -> String:
-	return "You help the author of a fan-made mission or campaign for a digital companion app of a fantasy board game (heroes explore a " 		+ "map, use props, fight monsters; the app tells the table the story and keeps the rules). You get the report of an automatic playtest: " 		+ "a bot played it many times - rolling the game's dice, choosing actions at random and answering questions at random - and wrote down " 		+ "how the games ended, what never happened, and one or two games step by step with every text the players were shown. Read it as a " 		+ "player and an editor and answer in plain English with short bullet points under these headings: Story (does it make sense in the " 		+ "order things happen, is anything confusing, missing or contradictory), Texts (unclear, too long, typos, placeholders like $1 left), " 		+ "Flow (dead ends, things that never happen and the likely reason, objectives that are hard to understand), Pace (the number of " 		+ "rounds, given that the bot's fights are rough: no surges, abilities, armor or stat modifiers). Point to the exact text or step. Do not invent mechanics " 		+ "the report does not show, and say when something might just be the bot's random play."
+	return "You help the author of a fan-made mission or campaign for a digital companion app of a fantasy board game (heroes explore a " 		+ "map, use props, fight monsters; the app tells the table the story and keeps the rules). You get the report of an automatic playtest: " 		+ "a bot played it many times - rolling the game's dice, choosing actions at random and answering questions at random - and wrote down " 		+ "how the games ended, what never happened, and one or two games step by step with every text the players were shown. Read it as a " 		+ "player and an editor and answer in plain English with short bullet points under these headings: Story (does it make sense in the " 		+ "order things happen, is anything confusing, missing or contradictory), Texts (unclear, too long, typos, placeholders like $1 left), " 		+ "Flow (dead ends, things that never happen and the likely reason, objectives that are hard to understand), Pace (the number of " 		+ "rounds, given that the bot's fights are rough: no surges, abilities, armor or stat modifiers). Point to the exact text or step. Do not invent mechanics " 		+ "the report does not show, and say when something might just be the bot's random play. If the report is a BALANCE TEST (several party sizes), add a heading " + "Balance: which party sizes are too easy or too hard for the bot and what to change in the mission (for example extra monsters with the spawn " + "condition player_count >= N), using only what the report shows."
 
 
 func _update_dice_controls() -> void:
@@ -349,6 +461,11 @@ func _update_run_button() -> void:
 	for check in _hero_checks:
 		any = any or check.button_pressed
 	_run_button.disabled = not _running and not any
+	var sizes := false
+	for check in _size_checks:
+		sizes = sizes or check.button_pressed
+	if _balance_button != null:
+		_balance_button.disabled = _running or not sizes
 
 func _spin(parent: Control, caption: String, low: int, high: int, value: int) -> SpinBox:
 	var box := HBoxContainer.new()

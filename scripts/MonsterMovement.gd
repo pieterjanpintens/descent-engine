@@ -23,7 +23,8 @@ extends RefCounted
 ## - RANGED monsters take the attack position farthest from every hero.
 ## - LARGE monsters (2x2): one point = choose a square next to the base and put the base anywhere over it, so up to two squares per
 ##   point; every landing needs room for the whole base, and on a stair the whole base must be on stair squares.
-## - A figure NEXT TO A BARRICADE takes +1 damage; an attacker NEXT TO A FIRE does +1. Monsters keep away from barricades and like fires.
+## - The game's rules: a figure NEXT TO A BARRICADE is hit harder and an attacker NEXT TO A FIRE hits harder - a monster's attack does
+##   +1 damage, a hero's attack gets +1 success (each). Monsters keep away from barricades and like fires.
 ##
 ## Positions are squares (x, height, z) in 0-based game units like MissionSight's; a large monster's position is the corner of its base
 ## with the lowest x and z.
@@ -232,7 +233,7 @@ static func can_place(board: Dictionary, anchor: Vector3i, size: int, occupied: 
 
 
 ## +1 for an attacker standing next to a fire, +1 for a defender standing next to a barricade (`attacker` / `defender`: the squares each
-## covers). The same for heroes and monsters.
+## covers). For a monster's attack it is extra damage, for a hero's attack extra successes (PlayerInteractionController).
 static func damage_bonus(board: Dictionary, attacker: Array[Vector3i], defender: Array[Vector3i]) -> int:
 	return (1 if _any_in(attacker, board["near_fire"]) else 0) + (1 if _any_in(defender, board["near_barricade"]) else 0)
 

@@ -22,6 +22,8 @@ const TUTORIALS: Array[Dictionary] = [
 		"finished": "res://data/tutorials/finished_macros.tres", "start": "res://data/tutorials/finished_fork.tres"},
 	{"id": "own_macro", "title": "Your own macro: capture, reuse, manage", "file": "res://data/tutorials/own_macro.json",
 		"finished": "res://data/tutorials/finished_own_macro.tres", "start": "res://data/tutorials/finished_macros.tres"},
+	{"id": "story_bot", "title": "Testing with the story bot", "file": "res://data/tutorials/story_bot.json",
+		"finished": "res://data/tutorials/finished_story_bot.tres", "start": "res://data/tutorials/finished_own_macro.tres"},
 ]
 const PROGRESS_FILE := "user://configuration/tutorial.cfg"
 const PANEL_WIDTH := 410.0
@@ -49,6 +51,8 @@ var _tutorial: Dictionary = {}
 var _steps: Array = []
 var _index := -1
 
+var _bot_runs_at_step := 0  ## StoryBotWindow.runs_finished when the step began
+var _balance_runs_at_step := 0
 var _events: Dictionary = {}  ## "op:Rotate" / "undo" / "redo" -> how often since the step began
 var _camera_origin := Vector3.ZERO
 var _camera_rotation := Quaternion.IDENTITY
@@ -253,6 +257,8 @@ func _go_to(index: int) -> void:
 	var step: Dictionary = _steps[index]
 	_store_step(_tutorial["id"], index)
 	_events.clear()
+	_bot_runs_at_step = StoryBotWindow.runs_finished
+	_balance_runs_at_step = StoryBotWindow.balance_runs_finished
 	_camera_origin = camera.global_position
 	_camera_rotation = camera.global_transform.basis.get_rotation_quaternion()
 	var tab: String = step.get("tab", "")
@@ -331,6 +337,31 @@ func _bump(event: String) -> void:
 
 func event_count(event: String) -> int:
 	return int(_events.get(event, 0))
+
+
+## Story bot runs / balance tests finished since the step began.
+func bot_runs_since_step() -> int:
+	return StoryBotWindow.runs_finished - _bot_runs_at_step
+
+
+func balance_runs_since_step() -> int:
+	return StoryBotWindow.balance_runs_finished - _balance_runs_at_step
+
+
+## The story bot window when it is open (null otherwise).
+func story_bot_window() -> StoryBotWindow:
+	for node in get_parent().find_children("*", "", true, false):
+		if node is StoryBotWindow and (node as StoryBotWindow).visible:
+			return node
+	return null
+
+
+## Opens the story bot window (the Play menu's "Test with the story bot…").
+func open_story_bot() -> StoryBotWindow:
+	for node in get_parent().find_children("*", "", true, false):
+		if node is CreatorPlayMenu:
+			return (node as CreatorPlayMenu).open_story_bot()
+	return null
 
 
 func camera_turned_degrees() -> float:

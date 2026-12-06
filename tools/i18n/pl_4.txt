@@ -178,3 +178,5 @@ P6|Masz %d zapis gry ze starszej wersji tej kampanii. Przenieść go teraz do no
 1052|Szybkość %+d
 1053|Ekran
 1054|Pełny ekran (F11)
+P7|Ogień / barykada: aplikacja dodaje %d sukces - nie dodawaj go sam.|Ogień / barykada: aplikacja dodaje %d sukcesy - nie dodawaj ich sam.|Ogień / barykada: aplikacja dodaje %d sukcesów - nie dodawaj ich sam.
+P8|Ogień / barykada: +%d sukces|Ogień / barykada: +%d sukcesy|Ogień / barykada: +%d sukcesów

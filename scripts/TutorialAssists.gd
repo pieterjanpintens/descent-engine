@@ -117,6 +117,25 @@ static func run(name: String, r: TutorialRunner) -> String:
 			return _place_named_prop(r, "pot", TutorialChecks.CAULDRON_NAME)
 		"apply_cauldron_macro":
 			return _apply_cauldron_macro(r)
+		# ---- tutorial 5: the story bot ----
+		"lair_goal":
+			return _add_lair_goal(r)
+		"open_bot":
+			return "Opened the story bot." if r.open_story_bot() != null else "Use Play > Test with the story bot…"
+		"run_bot":
+			return _run_bot(r, false)
+		"run_balance":
+			return _run_bot(r, true)
+		"add_unlock_variable":
+			return _add_unlock_variable(r)
+		"lock_door":
+			return _lock_door(r)
+		"add_password_action":
+			return _add_password_action(r)
+		"avoid_password":
+			return _avoid_password(r)
+		"add_bot_shortcut":
+			return _add_bot_shortcut(r)
 	push_warning("TutorialAssists: unknown assist '%s'" % name)
 	return ""
 
@@ -1181,3 +1200,132 @@ static func _apply_cauldron_macro(r: TutorialRunner) -> String:
 	r.history.record("Apply macro", func(): MacroEngine.apply(mission, cauldron, macro, values))
 	r.layered_map.notify_objects_changed()
 	return "Applied 'Limited well' to the cauldron: 2 uses, its own message."
+
+
+# ---- tutorial 5: the story bot ----
+
+## Opens the story bot (when needed) and starts a run - 10 games - or a balance test (5 games per party size: quick, rough).
+static func _run_bot(r: TutorialRunner, balance: bool) -> String:
+	var window := r.story_bot_window()
+	if window == null:
+		window = r.open_story_bot()
+	if window == null:
+		return "Use Play > Test with the story bot…"
+	if balance:
+		window.set_games_per_size(5)
+		window.run_balance_now()
+		return "Started a balance test: 5 games for every party size (a quick look). The report appears when it is done."
+	window.set_games(10)
+	window.run_now()
+	return "Started 10 games. The report appears when they are done."
+
+
+static func _add_unlock_variable(r: TutorialRunner) -> String:
+	var mission := r.layered_map.mission
+	for variable in mission.custom_variables:
+		if variable.name == TutorialChecks.UNLOCK_VARIABLE:
+			return "The variable is already there."
+	r.history.record("Add variable", func():
+		var variable := MissionVariable.new()
+		variable.name = TutorialChecks.UNLOCK_VARIABLE
+		variable.type = MissionVariable.Type.BOOL
+		variable.default_value = false
+		mission.custom_variables.append(variable)
+	)
+	r.layered_map.notify_objects_changed()
+	return "Added %s (yes/no, no at the start)." % TutorialChecks.UNLOCK_VARIABLE
+
+
+static func _lock_door(r: TutorialRunner) -> String:
+	var mission := r.layered_map.mission
+	var opening := TutorialChecks.door_open_action(mission)
+	if opening == null:
+		return "The door needs its 'Open the door' action (tutorial 2) first."
+	if TutorialChecks._requires_true(opening.conditions, TutorialChecks.UNLOCK_VARIABLE):
+		return "The door is already locked."
+	r.history.record("Edit action conditions", func():
+		opening.conditions.append(_condition_on(TutorialChecks.UNLOCK_VARIABLE, Condition.Operator.EQUALS, true)))
+	r.layered_map.notify_objects_changed()
+	return "'Open the door' is now only offered while %s is yes." % TutorialChecks.UNLOCK_VARIABLE
+
+
+static func _message(text: String) -> Effect:
+	var effect := Effect.new()
+	effect.type = Effect.Type.SHOW_MESSAGE
+	effect.message = text
+	return effect
+
+
+static func _add_password_action(r: TutorialRunner) -> String:
+	var mission := r.layered_map.mission
+	var entry := TutorialChecks.door(mission)
+	if entry == null:
+		return "Place the door first (tutorial 2)."
+	if TutorialChecks.password_action(mission) != null:
+		return "The door already has its password action."
+	var question := Effect.new()
+	question.type = Effect.Type.ASK_QUESTION
+	question.message = "Speak your answer aloud. Did you name what warms the hearth but burns the hand? (Answer honestly.)"
+	question.pass_effects.append(_set_true(TutorialChecks.UNLOCK_VARIABLE))
+	question.pass_effects.append(_message("The word echoes through the door and the lock clicks open."))
+	question.fail_effects.append(_message("The door stays silent. Perhaps think about the riddle a little longer."))
+	var action := PropAction.new()
+	action.action_id = TutorialChecks.PASSWORD_ACTION_ID
+	action.action_name = "Speak the password"
+	action.description = "Words are carved around the lock: \"Speak what warms the hearth but burns the hand, and I shall open.\""
+	action.conditions.append(_condition_on(TutorialChecks.UNLOCK_VARIABLE, Condition.Operator.EQUALS, false))
+	action.effects.append(question)
+	r.history.record("Add action", func(): entry.actions.append(action))
+	r.layered_map.notify_objects_changed()
+	return "Gave the door the action 'Speak the password': a riddle, and a question whose Yes unlocks the door."
+
+
+static func _avoid_password(r: TutorialRunner) -> String:
+	var action := TutorialChecks.password_action(r.layered_map.mission)
+	if action == null:
+		return "Add the password action first."
+	r.history.record("Edit action bot hint", func(): action.bot_hint = PropAction.BotHint.AVOID)
+	r.layered_map.notify_objects_changed()
+	return "The story bot now avoids 'Speak the password' (it only does it when nothing else is left)."
+
+
+static func _add_bot_shortcut(r: TutorialRunner) -> String:
+	var mission := r.layered_map.mission
+	var entry := TutorialChecks.door(mission)
+	if entry == null:
+		return "Place the door first (tutorial 2)."
+	if TutorialChecks.bot_shortcut(mission) != null:
+		return "The door already has the story bot's shortcut."
+	var action := PropAction.new()
+	action.action_id = TutorialChecks.SHORTCUT_ACTION_ID
+	action.action_name = "Pick the lock (story bot only)"
+	action.description = "Only the story bot is offered this: ai_bot is always no in real play."
+	action.conditions.append(_condition_on("ai_bot", Condition.Operator.EQUALS, true))
+	action.conditions.append(_condition_on(TutorialChecks.UNLOCK_VARIABLE, Condition.Operator.EQUALS, false))
+	action.effects.append(_set_true(TutorialChecks.UNLOCK_VARIABLE))
+	action.bot_hint = PropAction.BotHint.PREFER
+	r.history.record("Add action", func(): entry.actions.append(action))
+	r.layered_map.notify_objects_changed()
+	return "Gave the door 'Pick the lock (story bot only)': offered only while ai_bot is yes, unlocks the door, and the bot prefers it."
+
+
+## The final objective also waits for the Lair chest's treasure (its running total reaching what it needs).
+static func _add_lair_goal(r: TutorialRunner) -> String:
+	var mission := r.layered_map.mission
+	var progress := TutorialChecks.lair_chest_counter(mission)
+	if progress == "":
+		return "This needs the Lair chest with the Treasure chest macro (tutorial 3)."
+	var target: MissionObjective = null
+	for node in TutorialChecks.objective_nodes(mission):
+		if node.children.is_empty() and node.outcome == MissionObjective.Outcome.WIN:
+			target = node
+	if target == null:
+		return "The mission has no winning objective to change."
+	if TutorialChecks.mentions(target.conditions, progress):
+		return "The objective already waits for the Lair's treasure."
+	var needed := TutorialChecks.lair_chest_needed(mission)
+	r.history.record("Edit objective", func():
+		target.conditions.append(_condition_on(progress, Condition.Operator.GREATER_EQUAL, needed)))
+	r.layered_map.notify_objects_changed()
+	return "'%s' now also waits for %s >= %d: the Lair's chest must be opened." % [target.description, progress, needed]
+

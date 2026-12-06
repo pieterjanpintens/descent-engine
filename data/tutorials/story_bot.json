@@ -1,0 +1,236 @@
+{
+	"id": "story_bot",
+	"title": "Testing with the story bot",
+	"steps": [
+		{
+			"id": "welcome",
+			"chapter": "The story bot",
+			"title": "Part five: let a bot play your mission",
+			"text": "You have built a cave with a door, a side passage, a Lair, chests and a well. Does it all work? Can it be won? Is it too easy for six heroes and too hard for one? Playing it yourself every time you change something takes long. The [b]story bot[/b] plays it for you, dozens of times in a few seconds, and writes a report.\n\nThis tutorial carries on from tutorial 4. If its mission is still open you are ready; otherwise load the example.",
+			"highlight": [
+				"menu_bar"
+			],
+			"done": {
+				"check": "fork_ready"
+			},
+			"assist": "load_start",
+			"assist_label": "Load the example"
+		},
+		{
+			"id": "what",
+			"chapter": "The story bot",
+			"title": "What the bot does",
+			"text": "The bot plays the mission's [b]real rules[/b] without a screen: the same triggers, objectives, actions, Tests and monsters the Player uses.\n\n- The heroes start on the start squares and walk the map: each round one move and two actions each (use a prop, move, attack).\n- It rolls the game's dice with the basic numbers of the hero cards (health, movement, attack and defense die). Surges, skills and armor are not played, so its fights are rough.\n- Monsters move and attack with the app's own monster movement.\n- Tests are rolled; [b]yes/no questions are answered at random[/b] - remember that, it matters later.\n- Most of the time a hero goes for what helps the objective the story is at now; the rest of the time it explores.\n\nIt is not a player: it does not read your texts and it does not solve riddles. It tells you what [i]can[/i] happen.",
+			"highlight": []
+		},
+		{
+			"id": "open",
+			"chapter": "First run",
+			"title": "Open the story bot",
+			"text": "Open the [b]Play[/b] menu and choose [b]Test with the story bot…[/b]. The window covers the editor; [b]Close[/b] (top right) brings you back, and opening it again keeps your settings.\n\nAt the top are the settings: the number of games, which heroes play, the difficulty, the dice, the party's XP (it stands in for the skills and gear the heroes have by then), healing, and how often a hero follows the objective. The defaults are fine for now.",
+			"highlight": [
+				"menu_bar"
+			],
+			"done": {
+				"check": "bot_window"
+			},
+			"assist": "open_bot",
+			"assist_label": "Open it"
+		},
+		{
+			"id": "run",
+			"chapter": "First run",
+			"title": "Run it",
+			"text": "Set [b]Games[/b] to 10 and press [b]Run[/b]. The editor stays usable while it plays: [b]Cancel[/b] stops it (the games played so far are reported), [b]Run in the background[/b] hides the window until the report is ready.\n\nThe bot plays a copy of the mission as it is when you press Run, so you can keep editing meanwhile.",
+			"highlight": [
+				"button:Run"
+			],
+			"done": {
+				"check": "bot_runs",
+				"n": 1
+			},
+			"assist": "run_bot",
+			"assist_label": "Run 10 games"
+		},
+		{
+			"id": "report",
+			"chapter": "First run",
+			"title": "Reading the report",
+			"text": "From the top:\n\n- [b]Won, lost, stuck[/b] - [i]stuck[/i] means no ending after the last round: something the story waits for never happened.\n- [b]A win took ... rounds[/b] - the pace of your mission.\n- [b]Per game on average[/b] - wounds, damage taken, monsters that came, were defeated and were still around at the end. Wounds per hero show who takes the beating.\n- [b]Balance[/b] - a first verdict for this party size (more on that later).\n- [b]How the games ended[/b] - which objective ended them.\n- [b]Why it got stuck[/b] (only when it did) - the conditions the open objectives were still waiting for, and for every variable what could have changed it and why that did not happen.\n- [b]Never happened[/b] - triggers that never fired, actions never offered or never used, stages never revealed. Often a typo in a condition, sometimes a part of the map the heroes cannot reach.\n- One game won and one lost or stuck, [b]step by step[/b], with every text the table would have been shown.\n\nNotice how quickly this mission is won: defeat the wolf, search the first chest - the Lair does not matter for winning, so the bot hardly ever goes there. Let us change that first.",
+			"highlight": []
+		},
+		{
+			"id": "goal",
+			"chapter": "First run",
+			"title": "Make the Lair's treasure the goal",
+			"text": "Close the bot window. Open [b]Objectives…[/b] (Mission menu), select the last objective [i]Loot the monster's lair[/i] and add the condition [i]lair_chest_progress[/i] [b]>=[/b] [b]4[/b]: the running total of the Lair chest's Test (the Treasure chest macro from tutorial 3), which reaches 4 when the chest opens.\n\nNow the heroes must get into the Lair - through the door or the side passage - and open its chest. Run the bot again if you like: the games take longer, and you can see the heroes head for the Lair. The bot follows the objective: it looks at what the open objective waits for, which actions set that, and which actions make those possible (here: the Lair's reveal).",
+			"highlight": [
+				"menu_bar",
+				"button:Objectives…"
+			],
+			"done": {
+				"check": "lair_goal"
+			},
+			"assist": "lair_goal",
+			"assist_label": "Change the objective"
+		},
+		{
+			"id": "plan",
+			"chapter": "A puzzle the bot cannot solve",
+			"title": "A locked door with a riddle",
+			"text": "We will lock the [i]lair_door[/i]. The players open it by solving a riddle carved in the door: they say their answer aloud, and the app asks them honestly whether it was right.\n\nThat is a real puzzle for people, but not for the bot: it answers questions at random, so it would simply guess. We will see what that does to the report, tell the bot not to guess, and then give the bot - and only the bot - its own way through the lock.\n\n[b]Close the story bot window[/b] for the next steps.",
+			"highlight": []
+		},
+		{
+			"id": "variable",
+			"chapter": "A puzzle the bot cannot solve",
+			"title": "A variable for the lock",
+			"text": "Open [b]Variables…[/b] and add a [b]yes/no[/b] variable [i]lair_door_unlocked[/i], [b]no[/b] at the start.",
+			"highlight": [
+				"menu_bar",
+				"button:Variables…"
+			],
+			"done": {
+				"check": "unlock_variable"
+			},
+			"assist": "add_unlock_variable",
+			"assist_label": "Add the variable"
+		},
+		{
+			"id": "lock",
+			"chapter": "A puzzle the bot cannot solve",
+			"title": "Lock the door",
+			"text": "Select [i]lair_door[/i], open [b]Actions…[/b] and give its action [b]Open the door[/b] the condition [i]lair_door_unlocked[/i] = [b]yes[/b].\n\nAn action whose conditions do not hold is simply not offered: the heroes can no longer open the door until something sets the variable.",
+			"highlight": [
+				"outline_tree",
+				"button:Actions…"
+			],
+			"done": {
+				"check": "door_locked"
+			},
+			"assist": "lock_door",
+			"assist_label": "Lock it"
+		},
+		{
+			"id": "password",
+			"chapter": "A puzzle the bot cannot solve",
+			"title": "The riddle",
+			"text": "Still in the door's Actions, add an action [b]Speak the password[/b]:\n\n- [b]Description[/b]: the riddle, e.g. [i]Words are carved around the lock: \"Speak what warms the hearth but burns the hand, and I shall open.\"[/i]\n- [b]Condition[/b]: [i]lair_door_unlocked[/i] = no (once it is open the action goes away).\n- [b]Effect[/b]: an [b]Ask Question[/b] - [i]Speak your answer aloud. Did you name what warms the hearth but burns the hand?[/i] - with [b]Edit answers…[/b]: on [b]Yes[/b] Set Variable [i]lair_door_unlocked[/i] = yes and a Show Message that the lock clicks open; on [b]No[/b] a Show Message that the door stays silent.\n\nNot single shot: the heroes may try again.",
+			"highlight": [
+				"button:Actions…",
+				"button:Add Action"
+			],
+			"done": {
+				"check": "password_action"
+			},
+			"assist": "add_password_action",
+			"assist_label": "Add the riddle"
+		},
+		{
+			"id": "run_guess",
+			"chapter": "A puzzle the bot cannot solve",
+			"title": "The bot guesses",
+			"text": "Open the story bot again (Play > Test with the story bot…) and press [b]Run[/b].\n\nThe Lair is the goal now, so the bot goes for the door, finds it locked, and uses [b]Speak the password[/b]. In the step-by-step games look for that action and the [i][question][/i] line after it: the bot answered [b]at random[/b]. About half the time it says yes and walks in; otherwise it tries again or takes the side passage.\n\nSo the report says the door works - but that tells you nothing about whether real players will solve your riddle. The bot just guessed.",
+			"highlight": [
+				"menu_bar",
+				"button:Run"
+			],
+			"done": {
+				"check": "bot_runs",
+				"n": 1
+			},
+			"assist": "run_bot",
+			"assist_label": "Run 10 games"
+		},
+		{
+			"id": "avoid",
+			"chapter": "Hints for the bot",
+			"title": "Tell the bot not to guess",
+			"text": "Close the bot window. In the door's [b]Actions…[/b], every action has a [b]Story bot[/b] picker:\n\n- [b]Normal[/b] - the bot treats it like any other action.\n- [b]Prefer[/b] - the bot does it as soon as it can, before anything else (once per game). Handy for the key actions of a puzzle the bot is slow to find.\n- [b]Avoid[/b] - the bot only does it when nothing else is left. For actions it should not try: guesses, traps, an action that ends the mission early.\n\nThe game itself ignores this setting; it only steers the bot. Set [b]Speak the password[/b] to [b]Avoid[/b].",
+			"highlight": [
+				"button:Actions…"
+			],
+			"done": {
+				"check": "password_avoided"
+			},
+			"assist": "avoid_password",
+			"assist_label": "Set it to Avoid"
+		},
+		{
+			"id": "run_avoid",
+			"chapter": "Hints for the bot",
+			"title": "Now the door stays shut",
+			"text": "Run the bot again. Now the bot takes the [b]side passage[/b] almost every time and the door opens in a game or two at most: the bot only speaks the password when it has nothing else to do.\n\nThat is honest - the bot no longer pretends to solve the riddle - but now the door and what happens when it opens (the guards being spawned and woken by the door) are hardly tested any more. In a mission where the door is the [i]only[/i] way on, the games would end [b]stuck[/b], and [b]Why it got stuck[/b] would point at [i]lair_door_unlocked[/i] and at the actions that could set it.",
+			"highlight": [
+				"menu_bar",
+				"button:Run"
+			],
+			"done": {
+				"check": "bot_runs",
+				"n": 1
+			},
+			"assist": "run_bot",
+			"assist_label": "Run 10 games"
+		},
+		{
+			"id": "ai_bot",
+			"chapter": "Hints for the bot",
+			"title": "The ai_bot variable: a key only the bot gets",
+			"text": "Every mission has a built-in yes/no variable [b]ai_bot[/b]. It is [b]no[/b] in real play - always - and [b]yes[/b] while the story bot plays. Use it to let the bot past puzzles it cannot solve, without making them easier for people.\n\nAdd a third action to the door: [b]Pick the lock (story bot only)[/b] with the conditions [i]ai_bot[/i] = yes and [i]lair_door_unlocked[/i] = no, the effect Set Variable [i]lair_door_unlocked[/i] = yes, and Story bot: [b]Prefer[/b]. Real players never see it: its condition never holds for them.\n\nAnother way: put an [b]If / Else[/b] on [i]ai_bot[/i] inside the riddle's action. Keep such shortcuts small - everything the bot skips is not tested.",
+			"highlight": [
+				"button:Actions…",
+				"button:Add Action"
+			],
+			"done": {
+				"check": "bot_shortcut"
+			},
+			"assist": "add_bot_shortcut",
+			"assist_label": "Add the shortcut"
+		},
+		{
+			"id": "run_shortcut",
+			"chapter": "Hints for the bot",
+			"title": "The bot opens the door again",
+			"text": "Run the bot once more. In the step-by-step games the bot now uses [i]Pick the lock (story bot only)[/i], opens the door and plays what lies behind it, while the riddle stays a riddle for your players.\n\nUnder [b]Never happened[/b] you will find [i]Speak the password[/i] never used: expected, the bot takes its own way. That line is your reminder that the riddle itself is something to test with people.",
+			"highlight": [
+				"menu_bar",
+				"button:Run"
+			],
+			"done": {
+				"check": "bot_runs",
+				"n": 1
+			},
+			"assist": "run_bot",
+			"assist_label": "Run 10 games"
+		},
+		{
+			"id": "balance",
+			"chapter": "Balance",
+			"title": "The balance test: 1 to 6 heroes",
+			"text": "A mission must work for one hero and for six. Under the settings is the row [b]Balance test - party sizes[/b]: tick the sizes to compare (all six by default) and set [b]Games per size[/b]. Then press [b]Balance test[/b].\n\nEvery game gets a random party of that size, so all six heroes get played. Use 5 games per size for a quick look; for a real verdict use 30 or more, it takes a few minutes and runs in the background.",
+			"highlight": [
+				"button:Balance test"
+			],
+			"done": {
+				"check": "balance_runs",
+				"n": 1
+			},
+			"assist": "run_balance",
+			"assist_label": "Run a quick balance test"
+		},
+		{
+			"id": "balance_report",
+			"chapter": "Balance",
+			"title": "Reading the balance test",
+			"text": "The table has one row per party size: won, lost and stuck in percent, the rounds a win took, wounds, monsters that came, were defeated and were left, and a verdict - [b]too easy[/b] (won 85% or more), [b]too hard[/b] (30% or less), [b]fair[/b], or [b]unclear[/b] when too many games ran out of rounds. Under it: how far off a win rate can be with this few games.\n\n[b]Advice[/b] turns the table into suggestions. Too easy only for big parties? Add monsters that only come for them: in a monster's properties, [b]Spawns only if…[/b] [i]player_count >= 5[/i], or let a count or the monster levels grow with [i]player_count[/i]. Too hard for small parties? The other way round. Too easy for everyone? More pressure overall.\n\n[b]What already depends on the party size[/b] lists every place [i]player_count[/i] is used - here the [i]Extra guard[/i] from tutorial 2, who only comes for three or more heroes.\n\nThe bot plays without surges, skills and armor: read it as a direction, not as exact numbers.",
+			"highlight": []
+		},
+		{
+			"id": "done",
+			"chapter": "Done",
+			"title": "Well done",
+			"text": "You can now let the bot test your missions:\n\n- [b]Run[/b] after every bigger change: is it still winnable, did something stop happening?\n- [b]Never happened[/b] and [b]Why it got stuck[/b] find broken conditions and unreachable parts.\n- [b]Prefer[/b] and [b]Avoid[/b] steer the bot; [b]ai_bot[/b] lets it past puzzles only people can solve.\n- The [b]balance test[/b] shows how the mission plays for 1 to 6 heroes.\n- [b]Ask the AI to read it[/b] (with AI help set up in Options) reads the games as a player would: texts, story order, pace and balance.\n\nThe story bot also plays whole campaigns: open it from the campaign editor's File menu.",
+			"highlight": []
+		}
+	]
+}

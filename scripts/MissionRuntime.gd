@@ -658,7 +658,7 @@ func register_monster(template: MonsterTemplate) -> RuntimeMonster:
 ## have and isn't immune to (the monster's resolved condition immunities, from its templates - those go
 ## to `conditions_resisted` instead); `conditions_applied` lists the NEW ones - and then count for the damage:
 ## an Exposed monster takes `EXPOSED_DAMAGE_PERCENT`% extra damage (rounded
-## down, `exposed_bonus`), added to successes x weapon damage before the defense
+## up, `exposed_bonus`), added to successes x weapon damage before the defense
 ## roll is subtracted.
 ## `modifiers` (PartEffectRunner, the weapon part abilities of this attack; all optional): `extra_types` (damage types
 ## the attack gains), `damage_delta` (added to the weapon's damage per success), `damage_double` (the weapon's own
@@ -721,10 +721,10 @@ func resolve_attack(monster: RuntimeMonster, successes: int, weapon: Weapon = nu
 	var own_damage: int = weapon.damage * (2 if modifiers.get("damage_double", false) else 1) + int(modifiers.get("damage_delta", 0))
 	var weapon_damage := maxi(own_damage + bonus - penalty, 0)
 	var base_total := 0 if immune else final_successes * weapon_damage
-	# Exposed: +20% of the attack's damage, rounded down (before the defense roll).
+	# Exposed: +20% of the attack's damage, rounded UP like the game (before the defense roll). Whole-number maths: 15 gives 3, not 4.
 	var exposed_bonus := 0
 	if not immune and monster.conditions.has(MonsterCondition.Kind.EXPOSED):
-		exposed_bonus = floori(base_total * EXPOSED_DAMAGE_PERCENT / 100.0)
+		exposed_bonus = (base_total * EXPOSED_DAMAGE_PERCENT + 99) / 100
 	var bonus_damage := 0 if immune else int(modifiers.get("bonus_damage", 0))
 	var debug_damage := int(modifiers.get("debug_damage", 0))  # debug "Defeat" button: this much extra damage, immunity or not
 	if debug_damage > 0:

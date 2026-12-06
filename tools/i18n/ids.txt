@@ -1058,3 +1058,5 @@ P3|lost %d status, %d damage|lost %d statuses, %d damage
 P4|Lucky Charm: %d extra success is added to %s's result.|Lucky Charm: %d extra successes are added to %s's result.
 P5|New side quest: %s|New side quests: %s
 P6|You have %d save game of an older version of this campaign. Move it to the new version now? (A copy is made; the original stays as it is.)|You have %d save games of older versions of this campaign. Move them to the new version now? (Copies are made; the originals stay as they are.)
+P7|Fire / barricade: the app adds %d success - do not add it yourself.|Fire / barricade: the app adds %d successes - do not add them yourself.
+P8|Fire / barricade: +%d success|Fire / barricade: +%d successes
