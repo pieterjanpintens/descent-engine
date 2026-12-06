@@ -82,6 +82,7 @@ var _lost_by_wounds := ""
 var _health: Dictionary = {}  ## slot -> health left (with dice)
 var _unreachable_run: Dictionary = {}  ## action keys the heroes could not walk to in this game
 var _stats: Dictionary = {}
+var _all_effects: Array[Effect] = []  ## _mission.all_effects() of the game (random spawns are counted by their index in it)
 var _walking := false
 var _board: Dictionary = {}
 var _board_dirty := true
@@ -141,7 +142,9 @@ func run_once(run_seed: int, keep_lines: bool = false) -> Dictionary:
 	_unreachable_run.clear()
 	for slot in roster:
 		_health[slot] = HeroCatalog.HERO_HEALTH[slot]
-	_stats = {"actions": 0, "attacks": 0, "spawned": 0, "tests": 0, "defeated": 0, "wounds": 0, "damage_taken": 0, "wounds_by": {}}
+	_stats = {"actions": 0, "attacks": 0, "spawned": 0, "tests": 0, "defeated": 0, "wounds": 0, "damage_taken": 0, "wounds_by": {},
+		"random_spawned": 0, "random_by": {}, "random_fired": {}}
+	_all_effects = _mission.all_effects()
 	_round = 1
 	_dialog = StoryBotDialog.new()
 	_dialog.rng = _rng
@@ -354,6 +357,12 @@ func _spawn(request: Dictionary) -> void:
 				var anchor := area.cells[i]
 				_runtime.set_monster_position(spawned[i], MonsterMovement.settle(_get_board(), Vector3i(anchor.x - size_tiles, anchor.y, anchor.z - size_tiles)))
 	_stats["spawned"] = int(_stats["spawned"]) + spawned.size()
+	var random: Effect = request.get("random_effect")
+	if random != null:  # a Spawn Random Monsters effect: counted per effect (its index in all_effects(), the same in the editor's mission)
+		var index := _all_effects.find(random)
+		_stats["random_spawned"] = int(_stats["random_spawned"]) + spawned.size()
+		_stats["random_by"][index] = int(_stats["random_by"].get(index, 0)) + spawned.size()
+		_stats["random_fired"][index] = int(_stats["random_fired"].get(index, 0)) + 1
 	_mark("spawn", str(request.get("spawn_id", "")))
 	if not names.is_empty():
 		_note("Monsters appear%s: %s" % [" (unaware)" if bool(request.get("unaware", false)) else "", ", ".join(names)])
@@ -643,13 +652,19 @@ func _report(results: Array[Dictionary], sample_win: Array[String], sample_other
 		if why_first.is_empty() and not (result.get("why", []) as Array).is_empty():
 			why_first = result["why"]
 	var totals := {}  # per-game numbers added up (see "per_game")
+	var random_monsters := {}  # effect index -> monsters it spawned in all games
+	var random_fired := {}  # effect index -> times it spawned something
 	var lost_wounds := 0
 	var hero_games := {}  # slot -> games played
 	var hero_wounds := {}  # slot -> wounds in those games
 	for result in results:
 		var stats: Dictionary = result.get("stats", {})
-		for key in ["wounds", "damage_taken", "spawned", "defeated", "alive_at_end", "attacks", "actions", "tests"]:
+		for key in ["wounds", "damage_taken", "spawned", "random_spawned", "defeated", "alive_at_end", "attacks", "actions", "tests"]:
 			totals[key] = int(totals.get(key, 0)) + int(stats.get(key, 0))
+		for index in stats.get("random_by", {}):
+			random_monsters[index] = int(random_monsters.get(index, 0)) + int(stats["random_by"][index])
+		for index in stats.get("random_fired", {}):
+			random_fired[index] = int(random_fired.get(index, 0)) + int(stats["random_fired"][index])
 		if result["outcome"] == "lose" and bool(stats.get("lost_by_wounds", false)):
 			lost_wounds += 1
 		for slot in stats.get("roster", []):
@@ -660,10 +675,16 @@ func _report(results: Array[Dictionary], sample_win: Array[String], sample_other
 	var per_game := {}
 	for key in totals:
 		per_game[key] = float(totals[key]) / maxi(results.size(), 1)
+	# Every Spawn Random Monsters effect of the mission, also the ones that never spawned anything.
+	var random_spawns := {}
+	for info in BalanceFixes.random_spawns(_mission):
+		var index: int = info["index"]
+		random_spawns[index] = {"label": info["label"], "monsters": float(random_monsters.get(index, 0)) / maxi(results.size(), 1),
+			"fired": float(random_fired.get(index, 0)) / maxi(results.size(), 1)}
 	var hero_wound_rate := {}
 	for slot in hero_games:
 		hero_wound_rate[slot] = float(hero_wounds.get(slot, 0)) / int(hero_games[slot])
-	var report := {"cancelled": is_cancelled(), "runs": results.size(), "per_game": per_game, "lost_by_wounds": lost_wounds,
+	var report := {"cancelled": is_cancelled(), "runs": results.size(), "per_game": per_game, "random_spawns": random_spawns, "lost_by_wounds": lost_wounds,
 		"hero_wound_rate": hero_wound_rate, "party_size": roster.size(), "wins": counts["win"], "losses": counts["lose"], "stuck": counts["stuck"], "outcomes": outcomes,
 		"open_when_stuck": open_when_stuck, "waits": waits, "why_first": why_first, "never": _never(), "board_notes": _board_notes(), "sample_win": sample_win, "sample_other": sample_other,
 		"settings": "%d heroes, difficulty %d, %d runs, at most %d rounds, %s, %s" % [roster.size(), difficulty, results.size(), max_rounds,
@@ -691,6 +712,11 @@ static func format_report(report: Dictionary) -> String:
 	if report.has("rounds_min"):
 		lines.append("A win took %d to %d rounds (%.1f on average)." % [report["rounds_min"], report["rounds_max"], report["rounds_avg"]])
 	lines.append_array(StoryBotBalance.game_summary(report))
+	var random: Dictionary = report.get("random_spawns", {})
+	if not random.is_empty():
+		lines.append("Random spawns, per game on average:")
+		for index in random:
+			lines.append("  %.1f monsters (spawned %.1f times) - %s" % [float(random[index]["monsters"]), float(random[index]["fired"]), random[index]["label"]])
 	var advice := StoryBotBalance.single_advice(report)
 	if not advice.is_empty():
 		lines.append("")

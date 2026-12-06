@@ -1,4 +1,8 @@
-﻿## v0.0.99 - 2026-12-06
+﻿## v0.0.100 - 2026-12-06
+- Story bot: it counts the monsters each Spawn Random Monsters effect brings (per game and per party size, in the report and the balance table), and the balance fixes can make reinforcements come less often, later or with a lower cap (or the opposite when a mission is too easy).
+- Story bot: a long status text no longer pushes the window's Close button off the screen.
+
+## v0.0.99 - 2026-12-06
 - Story bot: after a balance test the mission editor suggests concrete fixes with an Apply button each (one undo step): extra monsters that only come for big parties, one monster fewer for small parties, Spawn Random Monsters counts and monster levels that follow the party size, and more or fewer rounds for a lose objective's round limit.
 
 ## v0.0.98 - 2026-12-06

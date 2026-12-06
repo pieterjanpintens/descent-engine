@@ -13,6 +13,10 @@ extends RefCounted
 ##  - "random_count": a Spawn Random Monsters count that grows / shrinks with the party.
 ##  - "levels": the mission's monster level formula gets a step for big / small parties (or +1 / -1 for everyone).
 ##  - "round_limit": a lose objective on round_number gets more rounds (lost by the round limit) or fewer (too easy for everyone).
+##  - "random_timing": a Spawn Random Monsters effect (the reinforcements stream) comes less often / later / with a lower cap when the test was
+##    too hard and its monsters counted (the bot counts them per effect, see StoryBot), or more often when it was too easy. It works on the
+##    conditions of the trigger that fires it and the effect's own: round_number a multiple of N (every Nth round), round_number >= start,
+##    monsters_on_the_map < cap; a repeating trigger without an interval gets "every 2nd round".
 
 ## At most this many suggestions of one kind (a mission with ten spawn effects does not need ten copies of the same advice).
 const MAX_PER_KIND := 3
@@ -60,6 +64,11 @@ static func suggest(mission: MissionData, result: Dictionary, difficulty: int = 
 		fixes.append_array(_random_counts(mission, big_from, small_upto, all_easy, false))
 	elif all_hard:
 		fixes.append_array(_random_counts(mission, 0, 0, false, true))
+	# The reinforcement stream: one setting for every party size, so only when the sizes do not pull in opposite directions.
+	if not hard.is_empty() and easy.is_empty():
+		fixes.append_array(_random_timing(mission, reports, hard, true))
+	elif not easy.is_empty() and hard.is_empty():
+		fixes.append_array(_random_timing(mission, reports, easy, false))
 	var level := _levels(mission, big_from, small_upto, all_easy, all_hard, difficulty)
 	if not level.is_empty():
 		fixes.append(level)
@@ -305,6 +314,134 @@ static func _levels(mission: MissionData, from: int, upto: int, all_easy: bool, 
 	var mission_ref := mission
 	var text := formula
 	return {"kind": "levels", "title": "Monster levels", "detail": detail, "apply": func() -> void: mission_ref.level_formula = text}
+
+
+# ---------------------------------------------------------------- random spawns
+
+## Every Spawn Random Monsters effect: [{index (in mission.all_effects() - what the story bot counts by), effect, label, trigger (the
+## MissionTrigger that fires it, or null), conditions (the trigger's, then the effect's own)}].
+static func random_spawns(mission: MissionData) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	var all := mission.all_effects()
+	var owners := {}  # effect -> [label, trigger or null]
+	var number := 1
+	for trigger in mission.triggers:
+		var inside: Array[Effect] = []
+		_gather(trigger.effects, inside)
+		for effect in inside:
+			owners[effect] = [MissionLogicCheck.trigger_label(number, trigger) + (", repeating" if not trigger.one_shot else ", once"), trigger]
+		number += 1
+	for entry in mission.interactables:
+		for action in entry.actions:
+			var inside: Array[Effect] = []
+			_gather(action.effects, inside)
+			for effect in inside:
+				owners[effect] = ["the action \"%s\" of %s" % [action.action_name if action.action_name != "" else action.action_id,
+					MissionLogicCheck._node_name(entry)], null]
+	for index in all.size():
+		var effect := all[index]
+		if effect.type != Effect.Type.SPAWN_RANDOM_MONSTERS:
+			continue
+		var owner: Array = owners.get(effect, ["an objective or a monster's defeat", null])
+		var conditions: Array[Condition] = []
+		if owner[1] != null:
+			conditions.append_array((owner[1] as MissionTrigger).conditions)
+		conditions.append_array(effect.conditions)
+		var parts: Array[String] = []
+		for condition in conditions:
+			parts.append(StoryBotBalance._condition_text(condition))
+		var area := mission.find_node_by_id(effect.target_object_id) as MonsterSpawn
+		var count := effect.random_spawn_count.strip_edges()
+		var label := "Spawn Random Monsters at \"%s\" (count %s; %s%s)" % [_area_name(mission, area), count if count != "" else "1", owner[0],
+			"; when " + ", ".join(parts) if not parts.is_empty() else ""]
+		found.append({"index": index, "effect": effect, "label": label, "trigger": owner[1], "conditions": conditions})
+	return found
+
+
+static func _gather(effects: Array[Effect], into: Array[Effect]) -> void:
+	for effect in effects:
+		into.append(effect)
+		_gather(effect.pass_effects, into)
+		_gather(effect.fail_effects, into)
+
+
+## The random spawns' monsters per game in the test, for the party sizes `sizes`: "1.8 with 1 hero, 2.4 with 2 heroes".
+static func _random_text(reports: Array, index: int, sizes: Array[int]) -> Dictionary:
+	var parts: Array[String] = []
+	var total := 0.0
+	for report: Dictionary in reports:
+		var size := int(report["party_size"])
+		if not sizes.has(size):
+			continue
+		var info: Dictionary = report.get("random_spawns", {}).get(index, {})
+		var monsters := float(info.get("monsters", 0.0))
+		total += monsters
+		parts.append("%.1f with %d %s" % [monsters, size, "hero" if size == 1 else "heroes"])
+	return {"text": ", ".join(parts), "average": total / maxi(parts.size(), 1)}
+
+
+## easier = the test was too hard (for `sizes`): less often, later, a lower cap. Otherwise more often / a higher cap.
+static func _random_timing(mission: MissionData, reports: Array, sizes: Array[int], easier: bool) -> Array[Dictionary]:
+	var fixes: Array[Dictionary] = []
+	for info in random_spawns(mission):
+		if fixes.size() >= 2 * MAX_PER_KIND:
+			break
+		var counted := _random_text(reports, int(info["index"]), sizes)
+		if easier and float(counted["average"]) < 0.5:
+			continue  # it hardly spawned anything in the hard games: not the problem
+		var seen := " Monsters it brought per game in the test: %s." % counted["text"]
+		var title: String = info["label"]
+		var interval: Condition = null
+		for condition: Condition in info["conditions"]:
+			if typeof(condition.value) != TYPE_INT:
+				continue
+			var value := int(condition.value)
+			var condition_ref := condition
+			match [condition.variable_name, condition.operator]:
+				["round_number", Condition.Operator.MULTIPLE_OF]:
+					interval = condition
+					var every := value + 1 if easier else value - 1
+					if every >= 2:
+						fixes.append(_change(title, condition_ref, every, "Every %s round instead of every %s round (round_number a multiple of %d instead of %d) - for every party size.%s" % [
+							_nth(every), _nth(value), every, value, seen]))
+				["round_number", Condition.Operator.GREATER_EQUAL], ["round_number", Condition.Operator.GREATER]:
+					var start := value + 2 if easier else value - 2
+					if start >= 1 and start != value:
+						fixes.append(_change(title, condition_ref, start, "Starts %s: round_number %s %d instead of %d.%s" % ["2 rounds later" if easier else "2 rounds earlier",
+							MissionLogicCheck._operator_text(condition.operator), start, value, seen]))
+				["monsters_on_the_map", Condition.Operator.LESS], ["monsters_on_the_map", Condition.Operator.LESS_EQUAL]:
+					var cap := value - 1 if easier else value + 1
+					if cap >= 1:
+						fixes.append(_change(title, condition_ref, cap, "Only while fewer monsters are on the map: monsters_on_the_map %s %d instead of %d.%s" % [
+							MissionLogicCheck._operator_text(condition.operator), cap, value, seen] if easier else \
+							"Also when more monsters are on the map: monsters_on_the_map %s %d instead of %d.%s" % [MissionLogicCheck._operator_text(condition.operator), cap, value, seen]))
+		var trigger: MissionTrigger = info["trigger"]
+		if easier and interval == null and trigger != null and not trigger.one_shot and trigger.checkpoint != RoundCheckpoint.Checkpoint.NONE:
+			var trigger_ref := trigger
+			fixes.append({"kind": "random_timing", "title": title,
+				"detail": "It can come every round: add the condition round_number a multiple of 2 to the trigger, so it comes every 2nd round.%s" % seen,
+				"apply": func() -> void:
+					var every := Condition.new()
+					every.variable_name = "round_number"
+					every.operator = Condition.Operator.MULTIPLE_OF
+					every.value = 2
+					trigger_ref.conditions.append(every)})
+	return fixes
+
+
+static func _change(title: String, condition: Condition, value: int, detail: String) -> Dictionary:
+	return {"kind": "random_timing", "title": title, "detail": detail, "apply": func() -> void: condition.value = value}
+
+
+static func _nth(value: int) -> String:
+	match value:
+		1:
+			return "round"
+		2:
+			return "2nd"
+		3:
+			return "3rd"
+	return "%dth" % value
 
 
 # ---------------------------------------------------------------- round limits

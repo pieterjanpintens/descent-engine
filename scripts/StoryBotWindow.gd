@@ -176,6 +176,8 @@ func _ready() -> void:
 	_per_size.tooltip_text = "For a mission: 10 is a quick look (a win rate can be some 30 points off); use 30 or more before changing the mission. For a campaign: every game plays the whole campaign, so a few games already take a while (it runs in the background)."
 	var balance_hint := _text("Each game gets a random party of that size from all six heroes (the hero ticks above are only for Run).")
 	balance_hint.modulate = Color(1, 1, 1, 0.7)
+	balance_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # wraps instead of widening the window on a narrow screen
+	balance_hint.custom_minimum_size.x = 300
 	balance.add_child(balance_hint)
 
 	var actions := HBoxContainer.new()
@@ -209,6 +211,10 @@ func _ready() -> void:
 	add_child(_ai)
 	_progress = Label.new()
 	_progress.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# A long status ("Applied: <long fix title>...") must never widen the row: that pushed Close off the screen.
+	_progress.clip_text = true
+	_progress.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_progress.custom_minimum_size.x = 120
 	actions.add_child(_progress)
 
 	_fixes_panel = ScrollContainer.new()
@@ -472,12 +478,14 @@ func _show_fixes(result: Dictionary) -> String:
 func _apply_fix(fix: Dictionary, button: Button) -> void:
 	var live: MissionData = mission_provider.call() if mission_provider.is_valid() else _mission
 	if live != _fixes_mission:
-		_progress.text = "The mission changed since the test (an undo or a loaded mission): run the balance test again for fresh suggestions."
+		_progress.text = "The mission changed since the test: run the balance test again."
+		_progress.tooltip_text = "The mission changed since the test (an undo or a loaded mission): run the balance test again for fresh suggestions."
 		return
 	apply_change.call("Balance fix: %s" % fix["title"], fix["apply"])  # own label: two quick clicks stay two undo steps
 	button.disabled = true
 	button.text = "Applied"
-	_progress.text = "Applied: %s. Undo with Ctrl+Z; run the balance test again to see whether it helped." % fix["title"]
+	_progress.text = "Applied (Ctrl+Z undoes it) - run the balance test again to see whether it helped."
+	_progress.tooltip_text = "Applied: %s - %s" % [fix["title"], fix["detail"]]
 
 
 func _clear_fixes() -> void:

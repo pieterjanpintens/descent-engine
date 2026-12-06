@@ -165,8 +165,9 @@ static func game_summary(report: Dictionary) -> Array[String]:
 	var per: Dictionary = report.get("per_game", {})
 	if per.is_empty():
 		return lines
-	lines.append("Per game on average: %.1f wounds, %.1f damage taken, %.1f monsters came, %.1f defeated, %.1f still on the board at the end." % [
-		per.get("wounds", 0.0), per.get("damage_taken", 0.0), per.get("spawned", 0.0), per.get("defeated", 0.0), per.get("alive_at_end", 0.0)])
+	lines.append("Per game on average: %.1f wounds, %.1f damage taken, %.1f monsters came (%.1f of them from random spawns), %.1f defeated, %.1f still on the board at the end." % [
+		per.get("wounds", 0.0), per.get("damage_taken", 0.0), per.get("spawned", 0.0), per.get("random_spawned", 0.0), per.get("defeated", 0.0),
+		per.get("alive_at_end", 0.0)])
 	if int(report["losses"]) > 0:
 		lines.append("Losses: %d by a hero wounded a third time, %d by the mission's own lose objective." % [int(report.get("lost_by_wounds", 0)),
 			int(report["losses"]) - int(report.get("lost_by_wounds", 0))])
@@ -223,13 +224,13 @@ static func format_report(result: Dictionary) -> String:
 	if reports.is_empty():
 		lines.append("No game was finished.")
 		return "\n".join(lines)
-	lines.append("Heroes  Won   Lost  Stuck  Rounds  Wounds  Monsters came / defeated / left  Verdict")
+	lines.append("Heroes  Won   Lost  Stuck  Rounds  Wounds  Monsters came (random) / defeated / left  Verdict")
 	for report: Dictionary in reports:
 		var runs := maxi(int(report["runs"]), 1)
 		var per: Dictionary = report.get("per_game", {})
-		lines.append("%-6d  %3d%%  %3d%%  %4d%%  %6s  %6.1f  %9.1f / %4.1f / %4.1f            %s" % [int(report["party_size"]),
+		lines.append("%-6d  %3d%%  %3d%%  %4d%%  %6s  %6.1f  %9.1f (%4.1f) / %4.1f / %4.1f            %s" % [int(report["party_size"]),
 			roundi(100.0 * int(report["wins"]) / runs), roundi(100.0 * int(report["losses"]) / runs), roundi(100.0 * int(report["stuck"]) / runs),
-			"%.1f" % float(report["rounds_avg"]) if report.has("rounds_avg") else "-", per.get("wounds", 0.0), per.get("spawned", 0.0),
+			"%.1f" % float(report["rounds_avg"]) if report.has("rounds_avg") else "-", per.get("wounds", 0.0), per.get("spawned", 0.0), per.get("random_spawned", 0.0),
 			per.get("defeated", 0.0), per.get("alive_at_end", 0.0), _verdict_text(verdict(report))])
 	lines.append("(Rounds = rounds a win took on average. Easy = won %d%% or more, hard = %d%% or less. With %d games a win rate can easily be %d points off - use 30 or more games before changing the mission.)" % [
 		roundi(EASY * 100), roundi(HARD * 100), games, margin(games)])
@@ -238,6 +239,7 @@ static func format_report(result: Dictionary) -> String:
 	for text in advice(result):
 		lines.append("  - " + text)
 	lines.append("")
+	lines.append_array(random_spawn_lines(reports))
 	var scaling: Array = result["scaling"]
 	if scaling.is_empty():
 		lines.append("What depends on the party size: nothing (no player_count in any condition or formula).")
@@ -288,6 +290,24 @@ static func format_report(result: Dictionary) -> String:
 	lines.append("")
 	lines.append("The bot plays without surges, skills, hero abilities and armor and picks part of its actions at random: read this as a direction, not as exact numbers.")
 	return "\n".join(lines)
+
+
+## The Spawn Random Monsters effects with the monsters they brought per game, per party size ("" when the mission has none).
+static func random_spawn_lines(reports: Array) -> Array[String]:
+	var lines: Array[String] = []
+	if reports.is_empty() or (reports[0].get("random_spawns", {}) as Dictionary).is_empty():
+		return lines
+	lines.append("RANDOM SPAWNS - monsters per game (times it spawned per game), per party size:")
+	var first: Dictionary = reports[0]["random_spawns"]
+	for index in first:
+		lines.append("  " + str(first[index]["label"]))
+		var parts: Array[String] = []
+		for report: Dictionary in reports:
+			var info: Dictionary = report.get("random_spawns", {}).get(index, {})
+			parts.append("%d: %.1f (%.1f)" % [int(report["party_size"]), float(info.get("monsters", 0.0)), float(info.get("fired", 0.0))])
+		lines.append("    " + ", ".join(parts))
+	lines.append("")
+	return lines
 
 
 static func _verdict_text(value: String) -> String:

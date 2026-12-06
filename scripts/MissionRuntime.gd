@@ -1395,6 +1395,7 @@ func apply_effect(effect: Effect, hero_name: String = "") -> void:
 		var picked := pick_random_monsters(effect)
 		if not picked.is_empty():
 			_pending_monster_spawns.append({"spawn_id": effect.target_object_id, "monsters": picked, "group_id": effect.spawn_group_id,
+				"random_effect": effect,  # which effect picked them (the story bot counts random spawns per effect)
 				"unaware": effect.spawn_unaware, "wake_conditions": effect.spawn_wake_conditions,
 				"wake_on_attack": effect.spawn_wake_on_attack, "wake_on_status": effect.spawn_wake_on_status})
 		return
