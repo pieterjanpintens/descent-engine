@@ -3,7 +3,8 @@ extends RefCounted
 
 ## The story bot's balance test: plays a mission with every chosen party size (1-6 heroes), the heroes picked at random each game so all
 ## six get played, and reports per size how often the bot won, lost or got stuck, how long a win took, how hard the fights were, plus
-## advice (too easy with many heroes = add monsters that only come for big parties, ...). Report only - nothing in the mission is changed.
+## advice (too easy with many heroes = add monsters that only come for big parties, ...). Nothing in the mission is changed here; BalanceFixes
+## turns a result into concrete changes the story bot window offers with Apply buttons.
 ## It uses StoryBot for the games; `configure` hands the window's settings (dice, XP, difficulty...) to each bot.
 
 ## A party size is "too easy" when the bot wins at least this share of the games, "too hard" at most this share.

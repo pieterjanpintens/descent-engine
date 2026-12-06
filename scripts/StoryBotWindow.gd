@@ -35,6 +35,12 @@ var _size_checks: Array[CheckBox] = []
 var _per_size: SpinBox
 ## Callable() -> MissionData: the mission as it is NOW in the editor (an undo swaps the mission object); each Run takes it again.
 var mission_provider: Callable
+## Callable(label: String, mutate: Callable): makes a change to the editor's mission as one undo step (the mission editor sets it); without it
+## the balance test only reports its suggested fixes (no Apply buttons).
+var apply_change: Callable
+var _fixes_panel: Control
+var _fixes_list: VBoxContainer
+var _fixes_mission: MissionData  ## the mission the shown fixes point at (an undo replaces the mission object: then they are stale)
 ## How many runs / balance tests have finished (not cancelled) in this session - what the tutorial's "run the bot" steps check.
 static var runs_finished := 0
 static var balance_runs_finished := 0
@@ -205,6 +211,15 @@ func _ready() -> void:
 	_progress.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions.add_child(_progress)
 
+	_fixes_panel = ScrollContainer.new()
+	_fixes_panel.custom_minimum_size.y = 150
+	_fixes_panel.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_fixes_panel.visible = false
+	page.add_child(_fixes_panel)
+	_fixes_list = VBoxContainer.new()
+	_fixes_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_fixes_panel.add_child(_fixes_list)
+
 	_report = TextEdit.new()
 	_report.editable = false
 	_report.add_theme_color_override("font_readonly_color", Color(0.92, 0.92, 0.92))  # read-only text is dimmed by default
@@ -244,6 +259,7 @@ func open_campaign(campaign: Campaign, folder: String) -> void:
 	_campaign = campaign
 	_folder = folder
 	_mission = null
+	_clear_fixes()
 	_heading.text = "Story bot - campaign: %s" % campaign.campaign_name
 	_balance_row.visible = true
 	_balance_button.visible = true
@@ -380,10 +396,13 @@ func _on_balance_pressed() -> void:
 	var report_text := StoryBotBalance.format_campaign_report(result) if bool(result.get("campaign", false)) else StoryBotBalance.format_report(result)
 	if not is_instance_valid(self):
 		return
+	if not bool(result.get("campaign", false)) and not bool(result.get("cancelled", false)):
+		report_text += _show_fixes(result)
 	_finish_running(report_text)
 
 
 func _start_running() -> void:
+	_clear_fixes()
 	if mission_provider.is_valid() and _mission != null:
 		_mission = mission_provider.call()
 	_running = true
@@ -412,6 +431,63 @@ func _finish_running(report_text: String) -> void:
 	_update_ai_button()
 	if not visible and not was_cancelled:
 		FullScreenWindow.show(self)  # finished in the background: bring the report back
+
+
+## Suggested fixes for the mission (BalanceFixes) as rows with an Apply button above the report; returns them as report text.
+func _show_fixes(result: Dictionary) -> String:
+	_clear_fixes()
+	var live: MissionData = mission_provider.call() if mission_provider.is_valid() else _mission
+	var fixes := BalanceFixes.suggest(live, result, _difficulty.get_selected_id())
+	if fixes.is_empty():
+		return ""
+	_fixes_mission = live
+	var heading := _text("Suggested fixes - each is one change to the mission (one undo step). Apply one or two, then run the balance test again:" 		if apply_change.is_valid() else "Suggested fixes (make them in the editor, then run the balance test again):")
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	heading.custom_minimum_size.x = 300
+	_fixes_list.add_child(heading)
+	for fix in fixes:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		_fixes_list.add_child(row)
+		if apply_change.is_valid():
+			var button := Button.new()
+			button.text = "Apply"
+			button.custom_minimum_size.x = 80
+			button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			button.pressed.connect(_apply_fix.bind(fix, button))
+			row.add_child(button)
+		var label := _text("%s: %s" % [fix["title"], fix["detail"]])
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size.x = 300
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(label)
+	_fixes_panel.visible = true
+	var lines: Array[String] = ["", "", "SUGGESTED FIXES (each one change; apply one or two and test again):"]
+	for line in BalanceFixes.format(fixes):
+		lines.append("  - " + line)
+	return "
+".join(lines)
+
+
+func _apply_fix(fix: Dictionary, button: Button) -> void:
+	var live: MissionData = mission_provider.call() if mission_provider.is_valid() else _mission
+	if live != _fixes_mission:
+		_progress.text = "The mission changed since the test (an undo or a loaded mission): run the balance test again for fresh suggestions."
+		return
+	apply_change.call("Balance fix: %s" % fix["title"], fix["apply"])  # own label: two quick clicks stay two undo steps
+	button.disabled = true
+	button.text = "Applied"
+	_progress.text = "Applied: %s. Undo with Ctrl+Z; run the balance test again to see whether it helped." % fix["title"]
+
+
+func _clear_fixes() -> void:
+	_fixes_mission = null
+	if _fixes_list == null:
+		return
+	for child in _fixes_list.get_children():
+		_fixes_list.remove_child(child)
+		child.queue_free()
+	_fixes_panel.visible = false
 
 
 func _exit_tree() -> void:

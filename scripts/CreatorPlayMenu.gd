@@ -70,6 +70,9 @@ func open_story_bot() -> StoryBotWindow:
 	if _story_bot == null:
 		_story_bot = StoryBotWindow.new()
 		_story_bot.mission_provider = func() -> MissionData: return layered_map.mission
+		_story_bot.apply_change = func(label: String, mutate: Callable) -> void:
+			save_load.operation_history.record(label, mutate)
+			layered_map.notify_objects_changed()
 		get_parent().get_parent().add_child(_story_bot)  # MainLayout: a Control, so the window gets the editors' look
 	var mission := layered_map.mission
 	_story_bot.open_mission(mission, mission.mission_name if mission.mission_name != "" else "(untitled)")

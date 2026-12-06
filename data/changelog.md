@@ -1,4 +1,7 @@
-﻿## v0.0.98 - 2026-12-06
+﻿## v0.0.99 - 2026-12-06
+- Story bot: after a balance test the mission editor suggests concrete fixes with an Apply button each (one undo step): extra monsters that only come for big parties, one monster fewer for small parties, Spawn Random Monsters counts and monster levels that follow the party size, and more or fewer rounds for a lose objective's round limit.
+
+## v0.0.98 - 2026-12-06
 - Story bot: the balance test also works for a campaign (campaign editor, File > Test with the story bot…): every game plays the whole campaign with one random party, and the report shows each mission's win rate per party size with advice per mission.
 - Story bot: the window explains that the hero ticks are for Run, while the balance test picks random parties from all six heroes.
 
