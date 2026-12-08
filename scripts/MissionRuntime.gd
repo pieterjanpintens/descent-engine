@@ -594,6 +594,7 @@ func register_monster(template: MonsterTemplate) -> RuntimeMonster:
 	created.folder = folder
 	created.base_template_name = template.base_archetype.template_name
 	created.custom_name = template.custom_name
+	created.bot_focus = template.bot_focus
 	# The level shift formula (the monster's own or the mission's, by default "difficulty - 2") moves the monster's level, so the level
 	# tables of its templates give it other numbers.
 	var level_shift := monster_level_shift(template)
@@ -1634,6 +1635,8 @@ func _run_question(effect: Effect, hero_name: String) -> void:
 	if text == "":
 		push_warning("ASK_QUESTION effect has no question text - skipped")
 		return
+	if dialog is StoryBotDialog:  # the author's fixed answer for the story bot (Effect.bot_answer)
+		(dialog as StoryBotDialog).forced_answer = effect.bot_answer
 	var yes: bool = await dialog.ask_yes_no(text)
 	if log_evaluations:
 		print("MissionRuntime._run_question: '%s' -> %s" % [text, "yes" if yes else "no"])

@@ -38,7 +38,8 @@ var pass_chance := 0.5
 ## Roll the dice (see the class comment); off = the % settings above.
 var use_dice := true
 ## How often (0-1) a hero picks something that helps the objective the story is at now (StoryBotFocus), when there is something; the rest
-## of the time it explores like before. The author's per-action hints (PropAction.bot_hint) always count.
+## of the time it explores like before. The author's per-action hints (PropAction.bot_hint) and monsters marked "kill first"
+## (MonsterTemplate.bot_focus) always count: such a monster is attacked before anything else whenever a hero can reach it.
 var focus := 0.7
 ## Turn advantages into successes (a fatigue token each; fatigue is not tracked).
 var use_advantage := true
@@ -977,12 +978,18 @@ func _choose_goal(slot: int) -> Dictionary:
 		options.append(move)
 	if options.is_empty():
 		return {}
-	# A monster the hero can hit from where it stands: fight it most of the time (the weakest first), as players do.
+	# A monster the hero can hit from where it stands: fight it most of the time (the weakest first), as players do - always when the
+	# author marked one "kill first" (MonsterTemplate.bot_focus), and that one before any other.
 	var in_reach: Array[Dictionary] = []
+	var focus_in_reach: Array[Dictionary] = []
 	for option in options:
 		if option.has("monster") and int(option["cost"]) == 0:
 			in_reach.append(option)
-	if not in_reach.is_empty() and _rng.randf() < 0.9:
+			if (option["monster"] as RuntimeMonster).bot_focus:
+				focus_in_reach.append(option)
+	if not focus_in_reach.is_empty():
+		in_reach = focus_in_reach
+	if not in_reach.is_empty() and (not focus_in_reach.is_empty() or _rng.randf() < 0.9):
 		in_reach.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 			return (a["monster"] as RuntimeMonster).hitpoints < (b["monster"] as RuntimeMonster).hitpoints)
 		return in_reach[0]
@@ -1007,16 +1014,22 @@ const FAR_COST := 1 << 20
 
 ## The author's hints and the current objective narrow the choice: preferred actions not done yet in this game first, avoided actions
 ## only when nothing else is left, and `focus` of the time the moves that help the objective the story is at now (StoryBotFocus).
-## {moves, focused}: focused = the bot knows what it wants (preferred / helping) and goes for the nearest.
+## Monsters marked "kill first" (MonsterTemplate.bot_focus) come before everything else.
+## {moves, focused}: focused = the bot knows what it wants (kill first / preferred / helping) and goes for the nearest.
 func _steer(options: Array[Dictionary]) -> Dictionary:
 	var preferred: Array[Dictionary] = []
 	var normal: Array[Dictionary] = []
+	var kill_first: Array[Dictionary] = []
 	for option in options:
+		if option.has("monster") and (option["monster"] as RuntimeMonster).bot_focus:
+			kill_first.append(option)
 		var hint: int = (option["action"] as PropAction).bot_hint if option.has("action") else PropAction.BotHint.NORMAL
 		if hint == PropAction.BotHint.PREFER and not _done_moves.has(option["key"]):
 			preferred.append(option)
 		elif hint != PropAction.BotHint.AVOID:
 			normal.append(option)
+	if not kill_first.is_empty():  # monsters the author marked "kill first" before anything else
+		return {"moves": kill_first, "focused": true}
 	if not preferred.is_empty():
 		return {"moves": preferred, "focused": true}
 	var pool: Array[Dictionary] = normal if not normal.is_empty() else options

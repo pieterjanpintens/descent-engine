@@ -1,4 +1,9 @@
-﻿## v0.0.100 - 2026-12-06
+﻿## v0.0.101 - 2026-12-08
+- Story bot: a monster can be marked "Story bot: kill this monster first" in its properties - the bot's heroes go for it and attack it before anything else.
+- Story bot: an Ask Question effect can tell the bot which answer to give (at random, always Yes or always No), so it no longer has to guess a riddle.
+- Tutorial 5 (story bot) has steps for both.
+
+## v0.0.100 - 2026-12-06
 - Story bot: it counts the monsters each Spawn Random Monsters effect brings (per game and per party size, in the report and the balance table), and the balance fixes can make reinforcements come less often, later or with a lower cap (or the opposite when a mission is too easy).
 - Story bot: a long status text no longer pushes the window's Close button off the screen.
 

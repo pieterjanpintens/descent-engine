@@ -41,6 +41,9 @@ var custom_name: String:
 ## are checked - how a mission objective like "defeat the captain" is tracked: set a variable (captain_dead = true) or count (kills + 1)
 ## and use that variable in the objective's conditions.
 @export var defeat_effects: Array[Effect] = []
+## A hint for the story bot only (the game ignores it): the heroes go for this monster first and attack it before anything else whenever they
+## can reach it - for a boss the mission waits on, so the bot does not wander off while it lives.
+@export var bot_focus: bool = false
 
 ## A new monster definition with the first BASE template in the library attached
 ## (every monster needs a base), or null if the library has none yet.
@@ -268,4 +271,6 @@ func summary() -> String:
 	var text := tr("%s - HP %d, Lv %d, Def %d, Atk %d") % [full_name(), r["hitpoints"], level, r["defense"], r["attack_power"]]
 	if not conditions.is_empty():
 		text += tr(" - only if %d condition(s)") % conditions.size()
+	if bot_focus:
+		text += " - story bot: kill first"
 	return text

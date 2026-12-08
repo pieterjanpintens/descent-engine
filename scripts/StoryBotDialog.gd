@@ -21,8 +21,15 @@ func ask_ok(text_source: Variant, _dim: bool = true, _large: bool = false, _log_
 	_tell("message", _text(text_source), "")
 
 
+## The answer the author fixed for the next Ask Question (Effect.BotAnswer, set by MissionRuntime._run_question()); used once.
+var forced_answer: int = Effect.BotAnswer.RANDOM
+
+
 func ask_yes_no(text: String) -> bool:
 	var yes := rng.randf() < yes_chance
+	if forced_answer != Effect.BotAnswer.RANDOM:
+		yes = forced_answer == Effect.BotAnswer.YES
+		forced_answer = Effect.BotAnswer.RANDOM
 	_tell("question", text, "yes" if yes else "no")
 	return yes
 

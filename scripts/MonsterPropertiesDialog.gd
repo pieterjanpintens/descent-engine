@@ -35,6 +35,7 @@ var _template_picker: OptionButton
 var _resolved_label: Label
 var _defeat_button: Button
 var _conditions_button: Button
+var _bot_focus_check: CheckBox
 
 
 func _ready() -> void:
@@ -135,6 +136,19 @@ func _ready() -> void:
 	)
 	vbox.add_child(_defeat_button)
 
+	# A hint for the story bot (Play > Test with the story bot…); the game ignores it.
+	_bot_focus_check = CheckBox.new()
+	_bot_focus_check.text = "Story bot: kill this monster first"
+	_bot_focus_check.tooltip_text = "Only for the story bot: the heroes go for this monster first and attack it before anything else whenever they can reach it. The game ignores it."
+	_bot_focus_check.toggled.connect(func(on: bool):
+		if _suppress or _template == null or on == _template.bot_focus:
+			return
+		var template := _template
+		commit_field.call("Edit monster bot focus", func(): template.bot_focus = on)
+		_notify_changed()
+	)
+	vbox.add_child(_bot_focus_check)
+
 	# What the monster will actually be once its templates are applied (read-only).
 	var resolved_title := Label.new()
 	resolved_title.text = "Effective (with templates)"
@@ -151,6 +165,7 @@ func open_for(template: MonsterTemplate) -> void:
 	_title_label.text = "Type: %s" % MonsterDisplay.find_monster(template.folder).get("name", template.folder)
 	_name_edit.text = template.custom_name
 	_level_spin.value = template.level
+	_bot_focus_check.button_pressed = template.bot_focus
 	_refresh_base_picker()
 	_refresh_template_picker()
 	_rebuild_template_rows()

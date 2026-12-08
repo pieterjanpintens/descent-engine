@@ -173,10 +173,41 @@
 			"assist_label": "Run 10 games"
 		},
 		{
+			"id": "answer",
+			"chapter": "Hints for the bot",
+			"title": "Tell the bot the answer",
+			"text": "The riddle is a yes/no [b]Ask Question[/b], so there is an easier way: tell the bot the right answer.\n\nOpen the door's [b]Actions…[/b], find the Ask Question effect of [b]Speak the password[/b] and press [b]Edit answers…[/b]. At the top is [b]Story bot answers[/b]:\n\n- [b]At random[/b] - yes half the time (what you saw before).\n- [b]Always Yes[/b] - the bot knows the answer.\n- [b]Always No[/b] - the bot always gets it wrong; use it to test what happens when the table fails.\n\nSet it to [b]Always Yes[/b], and set the action's Story bot picker back from Avoid to [b]Normal[/b]. The game itself ignores both settings.",
+			"highlight": [
+				"button:Actions…",
+				"button:Edit answers…"
+			],
+			"done": {
+				"check": "password_answered"
+			},
+			"assist": "answer_password",
+			"assist_label": "Let the bot answer Yes"
+		},
+		{
+			"id": "run_answer",
+			"chapter": "Hints for the bot",
+			"title": "The bot speaks the password",
+			"text": "Run the bot again. Now every [i][question][/i] line after [b]Speak the password[/b] ends in [b]yes[/b]: the bot speaks the password, the lock clicks open and it plays what lies behind the door - including the messages and effects of the riddle's Yes branch, which are tested now.\n\nTry [b]Always No[/b] for one run too: then the No branch is played every time and the bot has to take the side passage.",
+			"highlight": [
+				"menu_bar",
+				"button:Run"
+			],
+			"done": {
+				"check": "bot_runs",
+				"n": 1
+			},
+			"assist": "run_bot",
+			"assist_label": "Run 10 games"
+		},
+		{
 			"id": "ai_bot",
 			"chapter": "Hints for the bot",
 			"title": "The ai_bot variable: a key only the bot gets",
-			"text": "Every mission has a built-in yes/no variable [b]ai_bot[/b]. It is [b]no[/b] in real play - always - and [b]yes[/b] while the story bot plays. Use it to let the bot past puzzles it cannot solve, without making them easier for people.\n\nAdd a third action to the door: [b]Pick the lock (story bot only)[/b] with the conditions [i]ai_bot[/i] = yes and [i]lair_door_unlocked[/i] = no, the effect Set Variable [i]lair_door_unlocked[/i] = yes, and Story bot: [b]Prefer[/b]. Real players never see it: its condition never holds for them.\n\nAnother way: put an [b]If / Else[/b] on [i]ai_bot[/i] inside the riddle's action. Keep such shortcuts small - everything the bot skips is not tested.",
+			"text": "Telling the bot the answer works for a yes/no question. For a puzzle that is [i]not[/i] a question - a Test it keeps failing, something the players work out on the table - there is the built-in yes/no variable [b]ai_bot[/b]. It is [b]no[/b] in real play - always - and [b]yes[/b] while the story bot plays. Use it to let the bot past such puzzles without making them easier for people.\n\nAdd a third action to the door: [b]Pick the lock (story bot only)[/b] with the conditions [i]ai_bot[/i] = yes and [i]lair_door_unlocked[/i] = no, the effect Set Variable [i]lair_door_unlocked[/i] = yes, and Story bot: [b]Prefer[/b]. Real players never see it: its condition never holds for them.\n\nAnother way: put an [b]If / Else[/b] on [i]ai_bot[/i] inside an action. Keep such shortcuts small - everything the bot skips is not tested.",
 			"highlight": [
 				"button:Actions…",
 				"button:Add Action"
@@ -191,7 +222,38 @@
 			"id": "run_shortcut",
 			"chapter": "Hints for the bot",
 			"title": "The bot opens the door again",
-			"text": "Run the bot once more. In the step-by-step games the bot now uses [i]Pick the lock (story bot only)[/i], opens the door and plays what lies behind it, while the riddle stays a riddle for your players.\n\nUnder [b]Never happened[/b] you will find [i]Speak the password[/i] never used: expected, the bot takes its own way. That line is your reminder that the riddle itself is something to test with people.",
+			"text": "Run the bot once more. In the step-by-step games the bot now uses [i]Pick the lock (story bot only)[/i] - it prefers it - opens the door and plays what lies behind it, while the riddle stays a riddle for your players.\n\nUnder [b]Never happened[/b] you may now find [i]Speak the password[/i] never used: the bot takes its own way. In this mission the answer from the previous step was enough, so the shortcut is not needed; keep shortcuts for puzzles that are not a question.",
+			"highlight": [
+				"menu_bar",
+				"button:Run"
+			],
+			"done": {
+				"check": "bot_runs",
+				"n": 1
+			},
+			"assist": "run_bot",
+			"assist_label": "Run 10 games"
+		},
+		{
+			"id": "kill_first",
+			"chapter": "Hints for the bot",
+			"title": "A monster to kill first",
+			"text": "Monsters can carry a hint too. The cave's monster from part one is what the first objective waits for: when it is defeated, [i]monster_dead[/i] becomes yes. If the bot wanders off while it lives, the games take longer than they should.\n\nOpen [b]Mission > Triggers…[/b], find the trigger that spawns it, press [b]Monsters…[/b] on its Spawn Monsters effect and [b]Properties…[/b] on the monster. Tick [b]Story bot: kill this monster first[/b].\n\nNow the heroes go for it before anything else whenever they can reach it, and attack it before any other monster in reach. Use it for a boss the mission waits on. Like the other hints, the game ignores it.",
+			"highlight": [
+				"menu_bar",
+				"button:Monsters…"
+			],
+			"done": {
+				"check": "kill_first"
+			},
+			"assist": "kill_first",
+			"assist_label": "Mark it kill first"
+		},
+		{
+			"id": "run_kill_first",
+			"chapter": "Hints for the bot",
+			"title": "The bot hunts it down",
+			"text": "Run the bot. In the step-by-step games the heroes now go straight for the cave's monster as soon as it appears, and attack nothing else while it lives.\n\nThe monster's line in the Spawn Monsters list ends in [i]story bot: kill first[/i], so you can see which monsters carry the hint.",
 			"highlight": [
 				"menu_bar",
 				"button:Run"
@@ -229,7 +291,7 @@
 			"id": "done",
 			"chapter": "Done",
 			"title": "Well done",
-			"text": "You can now let the bot test your missions:\n\n- [b]Run[/b] after every bigger change: is it still winnable, did something stop happening?\n- [b]Never happened[/b] and [b]Why it got stuck[/b] find broken conditions and unreachable parts.\n- [b]Prefer[/b] and [b]Avoid[/b] steer the bot; [b]ai_bot[/b] lets it past puzzles only people can solve.\n- The [b]balance test[/b] shows how the mission plays for 1 to 6 heroes.\n- [b]Ask the AI to read it[/b] (with AI help set up in Options) reads the games as a player would: texts, story order, pace and balance.\n\nThe story bot also plays whole campaigns: open it from the campaign editor's File menu.",
+			"text": "You can now let the bot test your missions:\n\n- [b]Run[/b] after every bigger change: is it still winnable, did something stop happening?\n- [b]Never happened[/b] and [b]Why it got stuck[/b] find broken conditions and unreachable parts.\n- [b]Prefer[/b] and [b]Avoid[/b] steer the bot, [b]Story bot answers[/b] gives it the answer to a question, [b]kill this monster first[/b] points it at a boss, and [b]ai_bot[/b] lets it past puzzles only people can solve.\n- The [b]balance test[/b] shows how the mission plays for 1 to 6 heroes.\n- [b]Ask the AI to read it[/b] (with AI help set up in Options) reads the games as a player would: texts, story order, pace and balance.\n\nThe story bot also plays whole campaigns: open it from the campaign editor's File menu.",
 			"highlight": []
 		}
 	]

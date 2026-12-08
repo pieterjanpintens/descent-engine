@@ -158,6 +158,9 @@ const MAIN_TABLE := "@main"
 ## ASK_QUESTION (appended) asks the table a yes/no question - the text is `message` (with its $1/$2... `message_variables`),
 ## "Yes" runs `pass_effects`, "No" runs `fail_effects` (the same two lists a Test uses, no accumulation, no roll).
 ## Use it for things the app cannot see on the board ("is a hero on tile X?") and let the answer decide what happens next.
+## `bot_answer` is what the story bot answers (the game ignores it): RANDOM = yes or no at random (StoryBot.yes_chance), YES / NO = always that answer.
+enum BotAnswer { RANDOM, YES, NO }
+@export var bot_answer: int = BotAnswer.RANDOM
 
 ## target_object_id value meaning "the prop this action belongs to" - offered as the
 ## first entry of the object picker, in prop actions only (Remove/Move/Show/Hide Object).

@@ -1703,6 +1703,20 @@ func _open_question_editor(effect: Effect) -> void:
 	var refresh := func(): _open_question_editor(effect)
 
 	_question_editor_container.add_child(_wrapped_label("The table is asked the question in the message box of this effect and answers Yes or No.", 520))
+	var bot_row := HBoxContainer.new()
+	bot_row.add_child(_label("Story bot answers:"))
+	var bot_option := OptionButton.new()
+	bot_option.add_item("At random (Yes half the time)", Effect.BotAnswer.RANDOM)
+	bot_option.add_item("Always Yes", Effect.BotAnswer.YES)
+	bot_option.add_item("Always No", Effect.BotAnswer.NO)
+	bot_option.select(bot_option.get_item_index(effect.bot_answer))
+	bot_option.tooltip_text = "Only for the story bot (Play > Test with the story bot…): the answer it gives to this question. The game ignores it."
+	bot_option.item_selected.connect(func(index: int):
+		var answer := bot_option.get_item_id(index)
+		_commit_field("Edit question bot answer", func(): effect.bot_answer = answer)
+	)
+	bot_row.add_child(bot_option)
+	_question_editor_container.add_child(bot_row)
 	for branch in [["If the answer is Yes:", effect.pass_effects, "Add Yes effect"], ["If the answer is No:", effect.fail_effects, "Add No effect"]]:
 		var effects_list: Array[Effect] = branch[1]
 		_question_editor_container.add_child(HSeparator.new())

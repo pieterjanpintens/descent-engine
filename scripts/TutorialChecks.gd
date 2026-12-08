@@ -159,6 +159,13 @@ static func check(spec: Dictionary, r: TutorialRunner) -> bool:
 			return password != null and password.bot_hint == PropAction.BotHint.AVOID
 		"bot_shortcut":
 			return bot_shortcut(mission) != null
+		"password_answered":
+			var riddle := password_action(mission)
+			var question := password_question(mission)
+			return riddle != null and question != null and question.bot_answer == Effect.BotAnswer.YES 				and riddle.bot_hint != PropAction.BotHint.AVOID
+		"kill_first":
+			var boss := cave_monster(mission)
+			return boss != null and boss.bot_focus
 		"no_errors":
 			return MapPlanValidator.validate_mission(mission)["errors"].is_empty()
 	push_warning("TutorialChecks: unknown check '%s'" % spec.get("check", ""))
@@ -623,6 +630,26 @@ static func password_action(mission: MissionData) -> PropAction:
 		for effect in action.effects:
 			if effect.type == Effect.Type.ASK_QUESTION and sets_variable(effect.pass_effects, UNLOCK_VARIABLE):
 				return action
+	return null
+
+
+## The Ask Question of the password action (its Yes unlocks the door); null without it.
+static func password_question(mission: MissionData) -> Effect:
+	var action := password_action(mission)
+	if action == null:
+		return null
+	for effect in action.effects:
+		if effect.type == Effect.Type.ASK_QUESTION and sets_variable(effect.pass_effects, UNLOCK_VARIABLE):
+			return effect
+	return null
+
+
+## The cave's monster from tutorial 1: the one whose defeat sets monster_dead (the first objective waits for it); null without it.
+static func cave_monster(mission: MissionData) -> MonsterTemplate:
+	for effect in spawn_effects(mission):
+		for monster in effect.spawn_monsters:
+			if sets_variable(monster.defeat_effects, MONSTER_DEAD):
+				return monster
 	return null
 
 

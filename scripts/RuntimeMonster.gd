@@ -108,6 +108,8 @@ var spawn_area_id: String = ""
 var position: Vector3i = Vector3i.ZERO
 var placed: bool = false
 var size: int = 1
+## Story bot hint copied from MonsterTemplate.bot_focus: the bot attacks this monster first. The game ignores it.
+var bot_focus: bool = false
 
 
 ## The defense as it is NOW: `defense` minus this round's reduction, never below 0.
@@ -224,7 +226,7 @@ func to_dict() -> Dictionary:
 		"attack_power": attack_power, "attack_range": attack_range, "attack_reach": attack_reach,
 		"attack_abilities": _to_dicts(attack_abilities), "defense_abilities": _to_dicts(defense_abilities),
 		"target_rules": _to_dicts(target_rules), "forced_target_rule": forced_target_rule.to_dict() if forced_target_rule != null else {}, "confused_actions": _to_dicts(confused_actions), "loot": _to_dicts(loot), "defeat_text": defeat_text, "defeat_effects": defeat_effects.duplicate(), "prepared_tactic": prepared_tactic, "tactics": _to_dicts(tactics),
-			"unaware": unaware, "wake_conditions": wake_conditions.duplicate(), "wake_on_attack": wake_on_attack, "wake_on_status": wake_on_status,
+			"unaware": unaware, "wake_conditions": wake_conditions.duplicate(), "wake_on_attack": wake_on_attack, "wake_on_status": wake_on_status, "bot_focus": bot_focus,
 			"spawn_batch": spawn_batch, "spawn_group_id": spawn_group_id, "spawn_area_id": spawn_area_id,
 			"position": [position.x, position.y, position.z], "placed": placed, "size": size,
 	}
@@ -299,6 +301,7 @@ static func from_dict(d: Dictionary) -> RuntimeMonster:
 			m.wake_conditions.append(entry)
 	m.wake_on_attack = bool(d.get("wake_on_attack", true))
 	m.wake_on_status = bool(d.get("wake_on_status", true))
+	m.bot_focus = bool(d.get("bot_focus", false))
 	m.spawn_batch = int(d.get("spawn_batch", 0))
 	m.spawn_group_id = str(d.get("spawn_group_id", ""))
 	m.spawn_area_id = str(d.get("spawn_area_id", ""))

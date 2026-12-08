@@ -136,6 +136,10 @@ static func run(name: String, r: TutorialRunner) -> String:
 			return _avoid_password(r)
 		"add_bot_shortcut":
 			return _add_bot_shortcut(r)
+		"answer_password":
+			return _answer_password(r)
+		"kill_first":
+			return _kill_first(r)
 	push_warning("TutorialAssists: unknown assist '%s'" % name)
 	return ""
 
@@ -1287,6 +1291,31 @@ static func _avoid_password(r: TutorialRunner) -> String:
 	r.history.record("Edit action bot hint", func(): action.bot_hint = PropAction.BotHint.AVOID)
 	r.layered_map.notify_objects_changed()
 	return "The story bot now avoids 'Speak the password' (it only does it when nothing else is left)."
+
+
+## The riddle's question is answered Yes by the story bot, and the bot no longer avoids the riddle.
+static func _answer_password(r: TutorialRunner) -> String:
+	var mission := r.layered_map.mission
+	var action := TutorialChecks.password_action(mission)
+	var question := TutorialChecks.password_question(mission)
+	if action == null or question == null:
+		return "Add the password action first."
+	r.history.record("Edit question bot answer", func():
+		question.bot_answer = Effect.BotAnswer.YES
+		if action.bot_hint == PropAction.BotHint.AVOID:
+			action.bot_hint = PropAction.BotHint.NORMAL)
+	r.layered_map.notify_objects_changed()
+	return "The story bot now answers the riddle's question Yes, and 'Speak the password' is back to Normal."
+
+
+## The cave's monster (its defeat is the first objective) is marked "kill first" for the story bot.
+static func _kill_first(r: TutorialRunner) -> String:
+	var monster := TutorialChecks.cave_monster(r.layered_map.mission)
+	if monster == null:
+		return "This needs the cave's monster with its 'When defeated' effect (tutorial 1)."
+	r.history.record("Edit monster bot focus", func(): monster.bot_focus = true)
+	r.layered_map.notify_objects_changed()
+	return "The story bot now attacks %s before anything else." % monster.full_name()
 
 
 static func _add_bot_shortcut(r: TutorialRunner) -> String:

@@ -1,139 +1,139 @@
 [gd_resource type="Resource" script_class="MissionData" format=3]
 
-[ext_resource type="Script" path="res://scripts/NarratorCharacter.gd" id="1_mjcsc"]
-[ext_resource type="Script" path="res://scripts/MissionVariable.gd" id="2_3v3vk"]
-[ext_resource type="Script" path="res://scripts/TilePlacement.gd" id="3_m2nee"]
-[ext_resource type="Script" path="res://scripts/AppliedMacro.gd" id="4_mvaf8"]
-[ext_resource type="Script" path="res://scripts/MissionGroup.gd" id="5_y1lfq"]
-[ext_resource type="Script" path="res://scripts/HighlightArea.gd" id="6_tjvsn"]
-[ext_resource type="Script" path="res://scripts/InteractableEntry.gd" id="7_duudy"]
-[ext_resource type="Script" path="res://scripts/PropAction.gd" id="8_3d77v"]
-[ext_resource type="Script" path="res://scripts/Condition.gd" id="9_u1cov"]
-[ext_resource type="Script" path="res://scripts/Effect.gd" id="10_suyp0"]
-[ext_resource type="Script" path="res://scripts/MonsterTemplate.gd" id="11_u5jge"]
-[ext_resource type="Script" path="res://scripts/LosBlocker.gd" id="12_1evux"]
-[ext_resource type="Script" path="res://scripts/MacroTemplate.gd" id="13_nt4jv"]
-[ext_resource type="Script" path="res://scripts/MacroBinding.gd" id="14_lylq0"]
-[ext_resource type="Script" path="res://scripts/MacroParam.gd" id="15_6waxp"]
-[ext_resource type="Script" path="res://scripts/MacroTemplatePart.gd" id="16_drtbl"]
-[ext_resource type="Script" path="res://scripts/MonsterGroup.gd" id="17_e4lhk"]
-[ext_resource type="Script" path="res://scripts/MonsterArchetype.gd" id="18_0fpe0"]
-[ext_resource type="Script" path="res://scripts/MonsterAbility.gd" id="19_bop7f"]
-[ext_resource type="Script" path="res://scripts/LevelValue.gd" id="20_fdv7s"]
-[ext_resource type="Script" path="res://scripts/MonsterAction.gd" id="21_8t563"]
-[ext_resource type="Script" path="res://scripts/LootItem.gd" id="22_rckbd"]
-[ext_resource type="Script" path="res://scripts/MonsterTactic.gd" id="23_gcapc"]
-[ext_resource type="Script" path="res://scripts/TargetRule.gd" id="24_6guin"]
-[ext_resource type="Script" path="res://scripts/MonsterSpawn.gd" id="25_tfl5q"]
-[ext_resource type="Script" path="res://scripts/MissionObjective.gd" id="26_ckkae"]
-[ext_resource type="Script" path="res://scripts/PlayerStart.gd" id="27_u3bkq"]
-[ext_resource type="Script" path="res://scripts/MissionData.gd" id="28_t6npj"]
-[ext_resource type="Script" path="res://scripts/TileEntry.gd" id="29_l5hry"]
-[ext_resource type="Script" path="res://scripts/MissionTrigger.gd" id="30_nl8y2"]
+[ext_resource type="Script" path="res://scripts/NarratorCharacter.gd" id="1_qruuo"]
+[ext_resource type="Script" path="res://scripts/MissionVariable.gd" id="2_o6wi6"]
+[ext_resource type="Script" path="res://scripts/TilePlacement.gd" id="3_6y66n"]
+[ext_resource type="Script" path="res://scripts/AppliedMacro.gd" id="4_panj3"]
+[ext_resource type="Script" path="res://scripts/MissionGroup.gd" id="5_n8i3f"]
+[ext_resource type="Script" path="res://scripts/HighlightArea.gd" id="6_w3yy3"]
+[ext_resource type="Script" path="res://scripts/InteractableEntry.gd" id="7_ak3es"]
+[ext_resource type="Script" path="res://scripts/PropAction.gd" id="8_478ei"]
+[ext_resource type="Script" path="res://scripts/Condition.gd" id="9_h1p03"]
+[ext_resource type="Script" path="res://scripts/Effect.gd" id="10_13r4h"]
+[ext_resource type="Script" path="res://scripts/MonsterTemplate.gd" id="11_83krd"]
+[ext_resource type="Script" path="res://scripts/LosBlocker.gd" id="12_sckgs"]
+[ext_resource type="Script" path="res://scripts/MacroTemplate.gd" id="13_75n0r"]
+[ext_resource type="Script" path="res://scripts/MacroBinding.gd" id="14_xj5ru"]
+[ext_resource type="Script" path="res://scripts/MacroParam.gd" id="15_i0hqv"]
+[ext_resource type="Script" path="res://scripts/MacroTemplatePart.gd" id="16_cje4q"]
+[ext_resource type="Script" path="res://scripts/MonsterGroup.gd" id="17_rlwis"]
+[ext_resource type="Script" path="res://scripts/MonsterArchetype.gd" id="18_pnsw8"]
+[ext_resource type="Script" path="res://scripts/MonsterAbility.gd" id="19_x62x6"]
+[ext_resource type="Script" path="res://scripts/LevelValue.gd" id="20_o6boy"]
+[ext_resource type="Script" path="res://scripts/MonsterAction.gd" id="21_an5vs"]
+[ext_resource type="Script" path="res://scripts/LootItem.gd" id="22_cs1sw"]
+[ext_resource type="Script" path="res://scripts/MonsterTactic.gd" id="23_yqg8i"]
+[ext_resource type="Script" path="res://scripts/TargetRule.gd" id="24_bulgn"]
+[ext_resource type="Script" path="res://scripts/MonsterSpawn.gd" id="25_fxx0d"]
+[ext_resource type="Script" path="res://scripts/MissionObjective.gd" id="26_p1coa"]
+[ext_resource type="Script" path="res://scripts/PlayerStart.gd" id="27_gggsu"]
+[ext_resource type="Script" path="res://scripts/MissionData.gd" id="28_nlib0"]
+[ext_resource type="Script" path="res://scripts/TileEntry.gd" id="29_4mwlk"]
+[ext_resource type="Script" path="res://scripts/MissionTrigger.gd" id="30_f3lv0"]
 
 [sub_resource type="Resource" id="Resource_xyio2"]
-script = ExtResource("2_3v3vk")
+script = ExtResource("2_o6wi6")
 name = "monster_dead"
 
 [sub_resource type="Resource" id="Resource_3fdhc"]
-script = ExtResource("2_3v3vk")
+script = ExtResource("2_o6wi6")
 name = "chest_looted"
 
 [sub_resource type="Resource" id="Resource_umv3j"]
-script = ExtResource("2_3v3vk")
+script = ExtResource("2_o6wi6")
 name = "encounter_started"
 
 [sub_resource type="Resource" id="Resource_5lpf1"]
-script = ExtResource("2_3v3vk")
+script = ExtResource("2_o6wi6")
 name = "lair_chest_progress"
 type = 1
 default_value = 0
 
 [sub_resource type="Resource" id="Resource_ypqrr"]
-script = ExtResource("2_3v3vk")
+script = ExtResource("2_o6wi6")
 name = "old_well_uses"
 type = 1
 default_value = 0
 
 [sub_resource type="Resource" id="Resource_j28yd"]
-script = ExtResource("2_3v3vk")
+script = ExtResource("2_o6wi6")
 name = "cauldron_uses"
 type = 1
 default_value = 0
 
-[sub_resource type="Resource" id="Resource_2yf7o"]
-script = ExtResource("2_3v3vk")
+[sub_resource type="Resource" id="Resource_esf8q"]
+script = ExtResource("2_o6wi6")
 name = "lair_door_unlocked"
 
 [sub_resource type="Resource" id="Resource_5i2ee"]
-script = ExtResource("3_m2nee")
+script = ExtResource("3_6y66n")
 origin_cell = Vector3i(6, 0, 6)
 mesh_item_name = "19a"
 id = "obj_2"
 parent_id = "obj_1"
 
 [sub_resource type="Resource" id="Resource_n1m24"]
-script = ExtResource("3_m2nee")
+script = ExtResource("3_6y66n")
 origin_cell = Vector3i(6, 0, 10)
 mesh_item_name = "1a"
 id = "obj_3"
 parent_id = "obj_1"
 
 [sub_resource type="Resource" id="Resource_jhv5g"]
-script = ExtResource("3_m2nee")
+script = ExtResource("3_6y66n")
 origin_cell = Vector3i(12, 0, 10)
 mesh_item_name = "2a"
 id = "obj_4"
 parent_id = "obj_1"
 
 [sub_resource type="Resource" id="Resource_8sjnu"]
-script = ExtResource("3_m2nee")
+script = ExtResource("3_6y66n")
 origin_cell = Vector3i(36, 0, 4)
 mesh_item_name = "17a"
 id = "obj_13"
 parent_id = "obj_12"
 
 [sub_resource type="Resource" id="Resource_nm27t"]
-script = ExtResource("3_m2nee")
+script = ExtResource("3_6y66n")
 origin_cell = Vector3i(8, 0, 0)
 mesh_item_name = "3a"
 id = "obj_14"
 parent_id = "obj_1"
 
 [sub_resource type="Resource" id="Resource_0d0ku"]
-script = ExtResource("3_m2nee")
+script = ExtResource("3_6y66n")
 origin_cell = Vector3i(24, 0, 0)
 mesh_item_name = "15a"
 id = "obj_15"
 parent_id = "obj_1"
 
 [sub_resource type="Resource" id="Resource_rw6i0"]
-script = ExtResource("3_m2nee")
+script = ExtResource("3_6y66n")
 origin_cell = Vector3i(20, 0, 12)
 mesh_item_name = "6a"
 id = "obj_16"
 parent_id = "obj_1"
 
 [sub_resource type="Resource" id="Resource_y1yp2"]
-script = ExtResource("3_m2nee")
+script = ExtResource("3_6y66n")
 origin_cell = Vector3i(26, 0, 12)
 mesh_item_name = "21a"
 id = "obj_17"
 parent_id = "obj_1"
 
 [sub_resource type="Resource" id="Resource_g0qi0"]
-script = ExtResource("5_y1lfq")
+script = ExtResource("5_n8i3f")
 id = "obj_1"
 reference_name = "Cave"
 
 [sub_resource type="Resource" id="Resource_cmbd2"]
-script = ExtResource("5_y1lfq")
+script = ExtResource("5_n8i3f")
 id = "obj_12"
 reference_name = "Lair"
 visible = false
 
 [sub_resource type="Resource" id="Resource_h0l6y"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 type = 8
 value = null
 loot_materials = {
@@ -144,12 +144,12 @@ loot_title_texts = {
 }
 
 [sub_resource type="Resource" id="Resource_5jj1l"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 variable_name = "chest_looted"
 value = true
 
 [sub_resource type="Resource" id="Resource_tuqex"]
-script = ExtResource("8_3d77v")
+script = ExtResource("8_478ei")
 single_shot = true
 action_id = "search"
 action_name_texts = {
@@ -158,68 +158,68 @@ action_name_texts = {
 description_texts = {
 "en": "You search the chest."
 }
-effects = Array[ExtResource("10_suyp0")]([SubResource("Resource_h0l6y"), SubResource("Resource_5jj1l")])
+effects = Array[ExtResource("10_13r4h")]([SubResource("Resource_h0l6y"), SubResource("Resource_5jj1l")])
 
 [sub_resource type="Resource" id="Resource_hcyrk"]
-script = ExtResource("7_duudy")
+script = ExtResource("7_ak3es")
 mesh_item_name = "chest"
 origin_cell = Vector3i(12, 0, 10)
 footprint = Array[Vector3i]([Vector3i(-2, 0, -2), Vector3i(-2, 0, -1), Vector3i(-1, 0, -2), Vector3i(-1, 0, -1)])
-actions = Array[ExtResource("8_3d77v")]([SubResource("Resource_tuqex")])
+actions = Array[ExtResource("8_478ei")]([SubResource("Resource_tuqex")])
 id = "obj_5"
 parent_id = "obj_1"
 reference_name = "treasure_chest"
 
 [sub_resource type="Resource" id="Resource_i30xh"]
-script = ExtResource("7_duudy")
+script = ExtResource("7_ak3es")
 mesh_item_name = "tree"
 origin_cell = Vector3i(8, 0, 2)
 footprint = Array[Vector3i]([Vector3i(-2, 0, -2), Vector3i(-2, 0, -1), Vector3i(-1, 0, -2), Vector3i(-1, 0, -1)])
 id = "obj_6"
 parent_id = "obj_1"
 
-[sub_resource type="Resource" id="Resource_4v718"]
-script = ExtResource("9_u1cov")
+[sub_resource type="Resource" id="Resource_2ol3v"]
+script = ExtResource("9_h1p03")
 variable_name = "lair_door_unlocked"
 value = true
 
 [sub_resource type="Resource" id="Resource_bbfa5"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 type = 2
 value = null
 target_object_id = "@self"
 
 [sub_resource type="Resource" id="Resource_k44ka"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 type = 1
 value = null
 target_group_id = "obj_12"
 
 [sub_resource type="Resource" id="Resource_qi8vo"]
-script = ExtResource("9_u1cov")
+script = ExtResource("9_h1p03")
 variable_name = "encounter_started"
 value = false
 
 [sub_resource type="Resource" id="Resource_dg563"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 type = 7
-conditions = Array[ExtResource("9_u1cov")]([SubResource("Resource_qi8vo")])
+conditions = Array[ExtResource("9_h1p03")]([SubResource("Resource_qi8vo")])
 value = null
 target_object_id = "obj_19"
 spawn_group_id = "obj_20"
 
 [sub_resource type="Resource" id="Resource_nbm80"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 variable_name = "encounter_started"
 value = true
 
 [sub_resource type="Resource" id="Resource_l5mfw"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 type = 11
 value = null
 
 [sub_resource type="Resource" id="Resource_wv5r2"]
-script = ExtResource("8_3d77v")
+script = ExtResource("8_478ei")
 single_shot = true
 action_id = "open"
 action_name_texts = {
@@ -228,48 +228,48 @@ action_name_texts = {
 description_texts = {
 "en": "You heave the heavy door open."
 }
-conditions = Array[ExtResource("9_u1cov")]([SubResource("Resource_4v718")])
-effects = Array[ExtResource("10_suyp0")]([SubResource("Resource_bbfa5"), SubResource("Resource_k44ka"), SubResource("Resource_dg563"), SubResource("Resource_nbm80"), SubResource("Resource_l5mfw")])
+conditions = Array[ExtResource("9_h1p03")]([SubResource("Resource_2ol3v")])
+effects = Array[ExtResource("10_13r4h")]([SubResource("Resource_bbfa5"), SubResource("Resource_k44ka"), SubResource("Resource_dg563"), SubResource("Resource_nbm80"), SubResource("Resource_l5mfw")])
 
-[sub_resource type="Resource" id="Resource_p8vf6"]
-script = ExtResource("9_u1cov")
+[sub_resource type="Resource" id="Resource_oxv2r"]
+script = ExtResource("9_h1p03")
 variable_name = "lair_door_unlocked"
 value = false
 
-[sub_resource type="Resource" id="Resource_r07wn"]
-script = ExtResource("10_suyp0")
+[sub_resource type="Resource" id="Resource_hlbnl"]
+script = ExtResource("10_13r4h")
 type = 4
 value = null
 message_texts = {
 "en": "The door stays silent. Perhaps think about the riddle a little longer."
 }
 
-[sub_resource type="Resource" id="Resource_c0qmk"]
-script = ExtResource("10_suyp0")
+[sub_resource type="Resource" id="Resource_nogun"]
+script = ExtResource("10_13r4h")
 variable_name = "lair_door_unlocked"
 value = true
 
-[sub_resource type="Resource" id="Resource_b2uyv"]
-script = ExtResource("10_suyp0")
+[sub_resource type="Resource" id="Resource_t4q5y"]
+script = ExtResource("10_13r4h")
 type = 4
 value = null
 message_texts = {
 "en": "The word echoes through the door and the lock clicks open."
 }
 
-[sub_resource type="Resource" id="Resource_78lu4"]
-script = ExtResource("10_suyp0")
+[sub_resource type="Resource" id="Resource_ogre7"]
+script = ExtResource("10_13r4h")
+bot_answer = 1
 type = 12
 value = null
-pass_effects = Array[ExtResource("10_suyp0")]([SubResource("Resource_c0qmk"), SubResource("Resource_b2uyv")])
-fail_effects = Array[ExtResource("10_suyp0")]([SubResource("Resource_r07wn")])
+pass_effects = Array[ExtResource("10_13r4h")]([SubResource("Resource_nogun"), SubResource("Resource_t4q5y")])
+fail_effects = Array[ExtResource("10_13r4h")]([SubResource("Resource_hlbnl")])
 message_texts = {
 "en": "Speak your answer aloud. Did you name what warms the hearth but burns the hand? (Answer honestly.)"
 }
 
-[sub_resource type="Resource" id="Resource_55nhr"]
-script = ExtResource("8_3d77v")
-bot_hint = 2
+[sub_resource type="Resource" id="Resource_05pi5"]
+script = ExtResource("8_478ei")
 action_id = "speak_password"
 action_name_texts = {
 "en": "Speak the password"
@@ -277,26 +277,26 @@ action_name_texts = {
 description_texts = {
 "en": "Words are carved around the lock: \"Speak what warms the hearth but burns the hand, and I shall open.\""
 }
-conditions = Array[ExtResource("9_u1cov")]([SubResource("Resource_p8vf6")])
-effects = Array[ExtResource("10_suyp0")]([SubResource("Resource_78lu4")])
+conditions = Array[ExtResource("9_h1p03")]([SubResource("Resource_oxv2r")])
+effects = Array[ExtResource("10_13r4h")]([SubResource("Resource_ogre7")])
 
-[sub_resource type="Resource" id="Resource_iaihq"]
-script = ExtResource("9_u1cov")
+[sub_resource type="Resource" id="Resource_wjrg1"]
+script = ExtResource("9_h1p03")
 variable_name = "ai_bot"
 value = true
 
-[sub_resource type="Resource" id="Resource_y4mpf"]
-script = ExtResource("9_u1cov")
+[sub_resource type="Resource" id="Resource_y332h"]
+script = ExtResource("9_h1p03")
 variable_name = "lair_door_unlocked"
 value = false
 
-[sub_resource type="Resource" id="Resource_i0rqm"]
-script = ExtResource("10_suyp0")
+[sub_resource type="Resource" id="Resource_e3xej"]
+script = ExtResource("10_13r4h")
 variable_name = "lair_door_unlocked"
 value = true
 
-[sub_resource type="Resource" id="Resource_0kxfe"]
-script = ExtResource("8_3d77v")
+[sub_resource type="Resource" id="Resource_jwclj"]
+script = ExtResource("8_478ei")
 bot_hint = 1
 action_id = "bot_pick_lock"
 action_name_texts = {
@@ -305,32 +305,32 @@ action_name_texts = {
 description_texts = {
 "en": "Only the story bot is offered this: ai_bot is always no in real play."
 }
-conditions = Array[ExtResource("9_u1cov")]([SubResource("Resource_iaihq"), SubResource("Resource_y4mpf")])
-effects = Array[ExtResource("10_suyp0")]([SubResource("Resource_i0rqm")])
+conditions = Array[ExtResource("9_h1p03")]([SubResource("Resource_wjrg1"), SubResource("Resource_y332h")])
+effects = Array[ExtResource("10_13r4h")]([SubResource("Resource_e3xej")])
 
 [sub_resource type="Resource" id="Resource_8ykhl"]
-script = ExtResource("7_duudy")
+script = ExtResource("7_ak3es")
 mesh_item_name = "gate"
 origin_cell = Vector3i(18, 0, 0)
 footprint = Array[Vector3i]([Vector3i(-2, 0, -4), Vector3i(-2, 0, -3), Vector3i(-1, 0, -4), Vector3i(-1, 0, -3), Vector3i(-2, 0, -2), Vector3i(-2, 0, -1), Vector3i(-1, 0, -2), Vector3i(-1, 0, -1)])
-actions = Array[ExtResource("8_3d77v")]([SubResource("Resource_wv5r2"), SubResource("Resource_55nhr"), SubResource("Resource_0kxfe")])
+actions = Array[ExtResource("8_478ei")]([SubResource("Resource_wv5r2"), SubResource("Resource_05pi5"), SubResource("Resource_jwclj")])
 id = "obj_18"
 parent_id = "obj_1"
 reference_name = "lair_door"
 
 [sub_resource type="Resource" id="Resource_ci4fo"]
-script = ExtResource("9_u1cov")
+script = ExtResource("9_h1p03")
 variable_name = "encounter_started"
 value = false
 
 [sub_resource type="Resource" id="Resource_m42n1"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 type = 1
 value = null
 target_group_id = "obj_12"
 
 [sub_resource type="Resource" id="Resource_fr1ma"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 type = 7
 value = null
 target_object_id = "obj_19"
@@ -338,12 +338,12 @@ spawn_group_id = "obj_20"
 spawn_unaware = true
 
 [sub_resource type="Resource" id="Resource_uodvv"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 variable_name = "encounter_started"
 value = true
 
 [sub_resource type="Resource" id="Resource_fd4v2"]
-script = ExtResource("8_3d77v")
+script = ExtResource("8_478ei")
 single_shot = true
 auto_apply = true
 action_id = "sneak"
@@ -353,21 +353,21 @@ action_name_texts = {
 description_texts = {
 "en": "You slip through the side passage, quiet as a mouse."
 }
-conditions = Array[ExtResource("9_u1cov")]([SubResource("Resource_ci4fo")])
-effects = Array[ExtResource("10_suyp0")]([SubResource("Resource_m42n1"), SubResource("Resource_fr1ma"), SubResource("Resource_uodvv")])
+conditions = Array[ExtResource("9_h1p03")]([SubResource("Resource_ci4fo")])
+effects = Array[ExtResource("10_13r4h")]([SubResource("Resource_m42n1"), SubResource("Resource_fr1ma"), SubResource("Resource_uodvv")])
 
 [sub_resource type="Resource" id="Resource_puyt3"]
-script = ExtResource("7_duudy")
+script = ExtResource("7_ak3es")
 mesh_item_name = "exploration"
 origin_cell = Vector3i(24, 0, 8)
 footprint = Array[Vector3i]([Vector3i(-2, 0, -2), Vector3i(-2, 0, -1), Vector3i(-1, 0, -2), Vector3i(-1, 0, -1)])
-actions = Array[ExtResource("8_3d77v")]([SubResource("Resource_fd4v2")])
+actions = Array[ExtResource("8_478ei")]([SubResource("Resource_fd4v2")])
 id = "obj_21"
 parent_id = "obj_1"
 reference_name = "side_passage"
 
 [sub_resource type="Resource" id="Resource_okfiq"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 type = 4
 value = null
 message_texts = {
@@ -375,7 +375,7 @@ message_texts = {
 }
 
 [sub_resource type="Resource" id="Resource_ptput"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 type = 8
 value = null
 loot_materials = {
@@ -389,24 +389,24 @@ loot_text_texts = {
 }
 
 [sub_resource type="Resource" id="Resource_jpo2r"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 type = 2
 value = null
 target_object_id = "@self"
 
 [sub_resource type="Resource" id="Resource_evamb"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 type = 3
 value = null
 test_attribute = 3
 required_successes = 4
-pass_effects = Array[ExtResource("10_suyp0")]([SubResource("Resource_ptput"), SubResource("Resource_jpo2r")])
-fail_effects = Array[ExtResource("10_suyp0")]([SubResource("Resource_okfiq")])
+pass_effects = Array[ExtResource("10_13r4h")]([SubResource("Resource_ptput"), SubResource("Resource_jpo2r")])
+fail_effects = Array[ExtResource("10_13r4h")]([SubResource("Resource_okfiq")])
 accumulate_variable_name = "lair_chest_progress"
 compare_accumulated = true
 
 [sub_resource type="Resource" id="Resource_f0jg4"]
-script = ExtResource("8_3d77v")
+script = ExtResource("8_478ei")
 action_id = "open_chest"
 action_name_texts = {
 "en": "Open the chest"
@@ -414,10 +414,10 @@ action_name_texts = {
 description_texts = {
 "en": "You put your shoulder to the heavy lid. (Strength test)"
 }
-effects = Array[ExtResource("10_suyp0")]([SubResource("Resource_evamb")])
+effects = Array[ExtResource("10_13r4h")]([SubResource("Resource_evamb")])
 
 [sub_resource type="Resource" id="Resource_8pooa"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 type = 8
 value = null
 loot_materials = {
@@ -425,7 +425,7 @@ loot_materials = {
 }
 
 [sub_resource type="Resource" id="Resource_ric2s"]
-script = ExtResource("4_mvaf8")
+script = ExtResource("4_panj3")
 macro_id = "treasure_chest"
 values = {
 "attribute": 3,
@@ -438,24 +438,24 @@ fingerprint = "variable lair_chest_progress: {name=\"lair_chest_progress\",type=
 action open_chest: {single_shot=false,auto_apply=false,already_used=false,action_id=\"open_chest\",action_name_texts={\"en\":\"Open the chest\"},description_texts={\"en\":\"You put your shoulder to the heavy lid. (Strength test)\"},conditions=[],effects=[{random_spawn_count=\"1\",type=3,conditions=[],variable_name=\"\",value=null,target_group_id=\"\",target_object_id=\"\",target_cell=Vector3i(0, 0, 0),test_attribute=3,required_successes=4,pass_effects=[{random_spawn_count=\"1\",type=8,conditions=[],variable_name=\"\",value=null,target_group_id=\"\",target_object_id=\"\",target_cell=Vector3i(0, 0, 0),test_attribute=1,required_successes=0,pass_effects=[],fail_effects=[],accumulate_variable_name=\"\",compare_accumulated=false,message_texts={},message_variables=[],math_operator=0,math_operand_a_is_variable=false,math_operand_a_literal=0,math_operand_a_variable=\"\",math_operand_b_is_variable=false,math_operand_b_literal=0,math_operand_b_variable=\"\",spawn_monsters=[],spawn_group_id=\"\",spawn_unaware=false,spawn_wake_conditions=[],spawn_wake_on_attack=true,spawn_wake_on_status=true,loot_materials={\"gold\":40},loot_cards=[],loot_recipes=[],loot_usable=[],loot_title_texts={\"en\":\"Chest\"},loot_text_texts={\"en\":\"With a groan of splintering wood, the lid gives way.\"},loot_show_popup=true},{random_spawn_count=\"1\",type=2,conditions=[],variable_name=\"\",value=null,target_group_id=\"\",target_object_id=\"@self\",target_cell=Vector3i(0, 0, 0),test_attribute=1,required_successes=0,pass_effects=[],fail_effects=[],accumulate_variable_name=\"\",compare_accumulated=false,message_texts={},message_variables=[],math_operator=0,math_operand_a_is_variable=false,math_operand_a_literal=0,math_operand_a_variable=\"\",math_operand_b_is_variable=false,math_operand_b_literal=0,math_operand_b_variable=\"\",spawn_monsters=[],spawn_group_id=\"\",spawn_unaware=false,spawn_wake_conditions=[],spawn_wake_on_attack=true,spawn_wake_on_status=true,loot_materials={},loot_cards=[],loot_recipes=[],loot_usable=[],loot_title_texts={},loot_text_texts={},loot_show_popup=true}],fail_effects=[{random_spawn_count=\"1\",type=4,conditions=[],variable_name=\"\",value=null,target_group_id=\"\",target_object_id=\"\",target_cell=Vector3i(0, 0, 0),test_attribute=1,required_successes=0,pass_effects=[],fail_effects=[],accumulate_variable_name=\"\",compare_accumulated=false,message_texts={\"en\":\"The lid will not budge. It needs more force.\"},message_variables=[],math_operator=0,math_operand_a_is_variable=false,math_operand_a_literal=0,math_operand_a_variable=\"\",math_operand_b_is_variable=false,math_operand_b_literal=0,math_operand_b_variable=\"\",spawn_monsters=[],spawn_group_id=\"\",spawn_unaware=false,spawn_wake_conditions=[],spawn_wake_on_attack=true,spawn_wake_on_status=true,loot_materials={},loot_cards=[],loot_recipes=[],loot_usable=[],loot_title_texts={},loot_text_texts={},loot_show_popup=true}],accumulate_variable_name=\"lair_chest_progress\",compare_accumulated=true,message_texts={},message_variables=[],math_operator=0,math_operand_a_is_variable=false,math_operand_a_literal=0,math_operand_a_variable=\"\",math_operand_b_is_variable=false,math_operand_b_literal=0,math_operand_b_variable=\"\",spawn_monsters=[],spawn_group_id=\"\",spawn_unaware=false,spawn_wake_conditions=[],spawn_wake_on_attack=true,spawn_wake_on_status=true,loot_materials={},loot_cards=[],loot_recipes=[],loot_usable=[],loot_title_texts={},loot_text_texts={},loot_show_popup=true}]}"
 
 [sub_resource type="Resource" id="Resource_cvd65"]
-script = ExtResource("7_duudy")
+script = ExtResource("7_ak3es")
 mesh_item_name = "chest"
 origin_cell = Vector3i(36, 0, -4)
 footprint = Array[Vector3i]([Vector3i(-2, 0, -2), Vector3i(-2, 0, -1), Vector3i(-1, 0, -2), Vector3i(-1, 0, -1)])
-actions = Array[ExtResource("8_3d77v")]([SubResource("Resource_f0jg4")])
+actions = Array[ExtResource("8_478ei")]([SubResource("Resource_f0jg4")])
 id = "obj_25"
 parent_id = "obj_12"
 reference_name = "lair_chest"
-macros = Array[ExtResource("4_mvaf8")]([SubResource("Resource_ric2s")])
+macros = Array[ExtResource("4_panj3")]([SubResource("Resource_ric2s")])
 
 [sub_resource type="Resource" id="Resource_tkymi"]
-script = ExtResource("9_u1cov")
+script = ExtResource("9_h1p03")
 variable_name = "old_well_uses"
 operator = 4
 value = 3
 
 [sub_resource type="Resource" id="Resource_y1qxo"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 type = 4
 value = null
 message_texts = {
@@ -463,7 +463,7 @@ message_texts = {
 }
 
 [sub_resource type="Resource" id="Resource_ifpj1"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 type = 6
 variable_name = "old_well_uses"
 value = null
@@ -472,7 +472,7 @@ math_operand_a_variable = "old_well_uses"
 math_operand_b_literal = 1
 
 [sub_resource type="Resource" id="Resource_xj78c"]
-script = ExtResource("8_3d77v")
+script = ExtResource("8_478ei")
 action_id = "drink"
 action_name_texts = {
 "en": "Drink from the well"
@@ -480,27 +480,27 @@ action_name_texts = {
 description_texts = {
 "en": "Cool water bubbles up from deep below."
 }
-conditions = Array[ExtResource("9_u1cov")]([SubResource("Resource_tkymi")])
-effects = Array[ExtResource("10_suyp0")]([SubResource("Resource_y1qxo"), SubResource("Resource_ifpj1")])
+conditions = Array[ExtResource("9_h1p03")]([SubResource("Resource_tkymi")])
+effects = Array[ExtResource("10_13r4h")]([SubResource("Resource_y1qxo"), SubResource("Resource_ifpj1")])
 
 [sub_resource type="Resource" id="Resource_t8ayl"]
-script = ExtResource("7_duudy")
+script = ExtResource("7_ak3es")
 mesh_item_name = "well"
 origin_cell = Vector3i(2, 0, -4)
 footprint = Array[Vector3i]([Vector3i(-2, 0, -2), Vector3i(-2, 0, -1), Vector3i(-1, 0, -2), Vector3i(-1, 0, -1)])
-actions = Array[ExtResource("8_3d77v")]([SubResource("Resource_xj78c")])
+actions = Array[ExtResource("8_478ei")]([SubResource("Resource_xj78c")])
 id = "obj_27"
 parent_id = "obj_1"
 reference_name = "old_well"
 
 [sub_resource type="Resource" id="Resource_kl144"]
-script = ExtResource("9_u1cov")
+script = ExtResource("9_h1p03")
 variable_name = "cauldron_uses"
 operator = 4
 value = 2
 
 [sub_resource type="Resource" id="Resource_5himh"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 type = 4
 value = null
 message_texts = {
@@ -508,7 +508,7 @@ message_texts = {
 }
 
 [sub_resource type="Resource" id="Resource_0qoop"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 type = 6
 variable_name = "cauldron_uses"
 value = null
@@ -517,7 +517,7 @@ math_operand_a_variable = "cauldron_uses"
 math_operand_b_literal = 1
 
 [sub_resource type="Resource" id="Resource_xn3wm"]
-script = ExtResource("8_3d77v")
+script = ExtResource("8_478ei")
 action_id = "drink_2"
 action_name_texts = {
 "en": "Drink from the well"
@@ -525,11 +525,11 @@ action_name_texts = {
 description_texts = {
 "en": "Cool water bubbles up from deep below."
 }
-conditions = Array[ExtResource("9_u1cov")]([SubResource("Resource_kl144")])
-effects = Array[ExtResource("10_suyp0")]([SubResource("Resource_5himh"), SubResource("Resource_0qoop")])
+conditions = Array[ExtResource("9_h1p03")]([SubResource("Resource_kl144")])
+effects = Array[ExtResource("10_13r4h")]([SubResource("Resource_5himh"), SubResource("Resource_0qoop")])
 
 [sub_resource type="Resource" id="Resource_68c57"]
-script = ExtResource("4_mvaf8")
+script = ExtResource("4_panj3")
 macro_id = "user.limited_well"
 macro_version = 2
 template_key = "2317611758"
@@ -543,66 +543,66 @@ fingerprint = "variable cauldron_uses: {name=\"cauldron_uses\",type=1,default_va
 action drink_2: {single_shot=false,auto_apply=false,already_used=false,action_id=\"drink_2\",action_name_texts={\"en\":\"Drink from the well\"},description_texts={\"en\":\"Cool water bubbles up from deep below.\"},conditions=[{variable_name=\"cauldron_uses\",operator=4,value=2}],effects=[{random_spawn_count=\"1\",type=4,conditions=[],variable_name=\"\",value=null,target_group_id=\"\",target_object_id=\"\",target_cell=Vector3i(0, 0, 0),test_attribute=1,required_successes=0,pass_effects=[],fail_effects=[],accumulate_variable_name=\"\",compare_accumulated=false,message_texts={\"en\":\"The brew tastes of iron and smoke.\"},message_variables=[],math_operator=0,math_operand_a_is_variable=false,math_operand_a_literal=0,math_operand_a_variable=\"\",math_operand_b_is_variable=false,math_operand_b_literal=0,math_operand_b_variable=\"\",spawn_monsters=[],spawn_group_id=\"\",spawn_unaware=false,spawn_wake_conditions=[],spawn_wake_on_attack=true,spawn_wake_on_status=true,loot_materials={},loot_cards=[],loot_recipes=[],loot_usable=[],loot_title_texts={},loot_text_texts={},loot_show_popup=true},{random_spawn_count=\"1\",type=6,conditions=[],variable_name=\"cauldron_uses\",value=null,target_group_id=\"\",target_object_id=\"\",target_cell=Vector3i(0, 0, 0),test_attribute=1,required_successes=0,pass_effects=[],fail_effects=[],accumulate_variable_name=\"\",compare_accumulated=false,message_texts={},message_variables=[],math_operator=0,math_operand_a_is_variable=true,math_operand_a_literal=0,math_operand_a_variable=\"cauldron_uses\",math_operand_b_is_variable=false,math_operand_b_literal=1,math_operand_b_variable=\"\",spawn_monsters=[],spawn_group_id=\"\",spawn_unaware=false,spawn_wake_conditions=[],spawn_wake_on_attack=true,spawn_wake_on_status=true,loot_materials={},loot_cards=[],loot_recipes=[],loot_usable=[],loot_title_texts={},loot_text_texts={},loot_show_popup=true}]}"
 
 [sub_resource type="Resource" id="Resource_mis46"]
-script = ExtResource("7_duudy")
+script = ExtResource("7_ak3es")
 mesh_item_name = "pot"
 origin_cell = Vector3i(2, 0, -2)
 footprint = Array[Vector3i]([Vector3i(-2, 0, -2), Vector3i(-2, 0, -1), Vector3i(-1, 0, -2), Vector3i(-1, 0, -1)])
-actions = Array[ExtResource("8_3d77v")]([SubResource("Resource_xn3wm")])
+actions = Array[ExtResource("8_478ei")]([SubResource("Resource_xn3wm")])
 id = "obj_28"
 parent_id = "obj_1"
 reference_name = "cauldron"
-macros = Array[ExtResource("4_mvaf8")]([SubResource("Resource_68c57")])
+macros = Array[ExtResource("4_panj3")]([SubResource("Resource_68c57")])
 
 [sub_resource type="Resource" id="Resource_rqufo"]
-script = ExtResource("12_1evux")
+script = ExtResource("12_sckgs")
 cells = Array[Vector3i]([Vector3i(3, 0, 3), Vector3i(3, 0, 4)])
 id = "obj_8"
 parent_id = "obj_1"
 
 [sub_resource type="Resource" id="Resource_ldgtv"]
-script = ExtResource("14_lylq0")
+script = ExtResource("14_xj5ru")
 path = "drink/conditions/0/value"
 param_id = "uses_allowed"
 
 [sub_resource type="Resource" id="Resource_4jdnv"]
-script = ExtResource("14_lylq0")
+script = ExtResource("14_xj5ru")
 path = "drink/effects/0/message"
 param_id = "message"
 
 [sub_resource type="Resource" id="Resource_8qkt1"]
-script = ExtResource("15_6waxp")
+script = ExtResource("15_i0hqv")
 id = "uses_allowed"
 label = "Uses allowed"
 hint = "How many times the prop can be used before it runs dry."
 default_value = 3
 
 [sub_resource type="Resource" id="Resource_1l3su"]
-script = ExtResource("15_6waxp")
+script = ExtResource("15_i0hqv")
 id = "message"
 label = "Message"
 kind = 2
 default_value = "The water is cold and clear. You feel refreshed."
 
 [sub_resource type="Resource" id="Resource_pqxqq"]
-script = ExtResource("2_3v3vk")
+script = ExtResource("2_o6wi6")
 type = 1
 default_value = 0
 
 [sub_resource type="Resource" id="Resource_ewatj"]
-script = ExtResource("16_drtbl")
+script = ExtResource("16_cje4q")
 kind = 0
 key = "old_well_uses"
 wanted = "{base}_uses"
 data = SubResource("Resource_pqxqq")
 
 [sub_resource type="Resource" id="Resource_521x7"]
-script = ExtResource("9_u1cov")
+script = ExtResource("9_h1p03")
 variable_name = "{var:old_well_uses}"
 operator = 4
 value = 3
 
 [sub_resource type="Resource" id="Resource_povdx"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 type = 4
 value = null
 message_texts = {
@@ -610,7 +610,7 @@ message_texts = {
 }
 
 [sub_resource type="Resource" id="Resource_jglmw"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 type = 6
 variable_name = "{var:old_well_uses}"
 value = null
@@ -619,7 +619,7 @@ math_operand_a_variable = "{var:old_well_uses}"
 math_operand_b_literal = 1
 
 [sub_resource type="Resource" id="Resource_30kjk"]
-script = ExtResource("8_3d77v")
+script = ExtResource("8_478ei")
 action_id = "{action:drink}"
 action_name_texts = {
 "en": "Drink from the well"
@@ -627,108 +627,108 @@ action_name_texts = {
 description_texts = {
 "en": "Cool water bubbles up from deep below."
 }
-conditions = Array[ExtResource("9_u1cov")]([SubResource("Resource_521x7")])
-effects = Array[ExtResource("10_suyp0")]([SubResource("Resource_povdx"), SubResource("Resource_jglmw")])
+conditions = Array[ExtResource("9_h1p03")]([SubResource("Resource_521x7")])
+effects = Array[ExtResource("10_13r4h")]([SubResource("Resource_povdx"), SubResource("Resource_jglmw")])
 
 [sub_resource type="Resource" id="Resource_etf7x"]
-script = ExtResource("16_drtbl")
+script = ExtResource("16_cje4q")
 key = "drink"
 wanted = "drink"
 data = SubResource("Resource_30kjk")
 
 [sub_resource type="Resource" id="Resource_okd5q"]
-script = ExtResource("13_nt4jv")
+script = ExtResource("13_75n0r")
 macro_id = "user.limited_well"
 title = "Limited well"
 description = "A prop that can be used a limited number of times, then runs dry."
 version = 2
-params = Array[ExtResource("15_6waxp")]([SubResource("Resource_8qkt1"), SubResource("Resource_1l3su")])
-parts = Array[ExtResource("16_drtbl")]([SubResource("Resource_ewatj"), SubResource("Resource_etf7x")])
-bindings = Array[ExtResource("14_lylq0")]([SubResource("Resource_ldgtv"), SubResource("Resource_4jdnv")])
+params = Array[ExtResource("15_i0hqv")]([SubResource("Resource_8qkt1"), SubResource("Resource_1l3su")])
+parts = Array[ExtResource("16_cje4q")]([SubResource("Resource_ewatj"), SubResource("Resource_etf7x")])
+bindings = Array[ExtResource("14_xj5ru")]([SubResource("Resource_ldgtv"), SubResource("Resource_4jdnv")])
 
 [sub_resource type="Resource" id="Resource_787g7"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 value = 3
 
 [sub_resource type="Resource" id="Resource_gxh63"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 value = 1
 
 [sub_resource type="Resource" id="Resource_1u6vt"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 value = 10
 
 [sub_resource type="Resource" id="Resource_wtwag"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 value = 4
 
 [sub_resource type="Resource" id="Resource_uxcu4"]
-script = ExtResource("18_0fpe0")
+script = ExtResource("18_pnsw8")
 template_name = "Tutorial monster"
-attack_scaling = Array[ExtResource("20_fdv7s")]([SubResource("Resource_787g7")])
-defense_scaling = Array[ExtResource("20_fdv7s")]([SubResource("Resource_gxh63")])
-hitpoints_scaling = Array[ExtResource("20_fdv7s")]([SubResource("Resource_1u6vt")])
-speed_scaling = Array[ExtResource("20_fdv7s")]([SubResource("Resource_wtwag")])
+attack_scaling = Array[ExtResource("20_o6boy")]([SubResource("Resource_787g7")])
+defense_scaling = Array[ExtResource("20_o6boy")]([SubResource("Resource_gxh63")])
+hitpoints_scaling = Array[ExtResource("20_o6boy")]([SubResource("Resource_1u6vt")])
+speed_scaling = Array[ExtResource("20_o6boy")]([SubResource("Resource_wtwag")])
 
 [sub_resource type="Resource" id="Resource_j5foq"]
-script = ExtResource("11_u5jge")
+script = ExtResource("11_83krd")
 custom_name_texts = {
 "en": "Lair guard"
 }
 base_archetype = SubResource("Resource_uxcu4")
 
 [sub_resource type="Resource" id="Resource_ufswp"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 value = 3
 
 [sub_resource type="Resource" id="Resource_htw36"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 value = 1
 
 [sub_resource type="Resource" id="Resource_vjdmc"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 value = 10
 
 [sub_resource type="Resource" id="Resource_m8lku"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 value = 4
 
 [sub_resource type="Resource" id="Resource_8w3y4"]
-script = ExtResource("18_0fpe0")
+script = ExtResource("18_pnsw8")
 template_name = "Tutorial monster"
-attack_scaling = Array[ExtResource("20_fdv7s")]([SubResource("Resource_ufswp")])
-defense_scaling = Array[ExtResource("20_fdv7s")]([SubResource("Resource_htw36")])
-hitpoints_scaling = Array[ExtResource("20_fdv7s")]([SubResource("Resource_vjdmc")])
-speed_scaling = Array[ExtResource("20_fdv7s")]([SubResource("Resource_m8lku")])
+attack_scaling = Array[ExtResource("20_o6boy")]([SubResource("Resource_ufswp")])
+defense_scaling = Array[ExtResource("20_o6boy")]([SubResource("Resource_htw36")])
+hitpoints_scaling = Array[ExtResource("20_o6boy")]([SubResource("Resource_vjdmc")])
+speed_scaling = Array[ExtResource("20_o6boy")]([SubResource("Resource_m8lku")])
 
 [sub_resource type="Resource" id="Resource_lsyuw"]
-script = ExtResource("9_u1cov")
+script = ExtResource("9_h1p03")
 variable_name = "player_count"
 operator = 3
 value = 3
 
 [sub_resource type="Resource" id="Resource_jobgd"]
-script = ExtResource("11_u5jge")
+script = ExtResource("11_83krd")
 custom_name_texts = {
 "en": "Extra guard"
 }
 base_archetype = SubResource("Resource_8w3y4")
-conditions = Array[ExtResource("9_u1cov")]([SubResource("Resource_lsyuw")])
+conditions = Array[ExtResource("9_h1p03")]([SubResource("Resource_lsyuw")])
 
 [sub_resource type="Resource" id="Resource_bvhrx"]
-script = ExtResource("17_e4lhk")
+script = ExtResource("17_rlwis")
 id = "obj_20"
 group_name = "Lair guards"
-monsters = Array[ExtResource("11_u5jge")]([SubResource("Resource_j5foq"), SubResource("Resource_jobgd")])
+monsters = Array[ExtResource("11_83krd")]([SubResource("Resource_j5foq"), SubResource("Resource_jobgd")])
 
 [sub_resource type="Resource" id="Resource_ukouk"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 type = 14
 value = null
 spawn_group_id = "obj_20"
 
 [sub_resource type="Resource" id="Resource_2xndb"]
-script = ExtResource("4_mvaf8")
+script = ExtResource("4_panj3")
 macro_id = "reinforcements"
 values = {
 "count": 1,
@@ -742,1935 +742,1935 @@ trigger_ids = Array[String](["obj_26"])
 fingerprint = "trigger obj_26: {id=\"obj_26\",checkpoint=4,event_id=\"\",extra_event_ids=[],conditions=[{variable_name=\"round_number\",operator=6,value=3},{variable_name=\"monsters_on_the_map\",operator=4,value=3}],effects=[{random_spawn_count=\"1\",type=14,conditions=[],variable_name=\"\",value=null,target_group_id=\"\",target_object_id=\"obj_7\",target_cell=Vector3i(0, 0, 0),test_attribute=1,required_successes=0,pass_effects=[],fail_effects=[],accumulate_variable_name=\"\",compare_accumulated=false,message_texts={},message_variables=[],math_operator=0,math_operand_a_is_variable=false,math_operand_a_literal=0,math_operand_a_variable=\"\",math_operand_b_is_variable=false,math_operand_b_literal=0,math_operand_b_variable=\"\",spawn_monsters=[],spawn_group_id=\"obj_20\",spawn_unaware=false,spawn_wake_conditions=[],spawn_wake_on_attack=true,spawn_wake_on_status=true,loot_materials={},loot_cards=[],loot_recipes=[],loot_usable=[],loot_title_texts={},loot_text_texts={},loot_show_popup=true}],priority=0,one_shot=false,already_fired=false}"
 
 [sub_resource type="Resource" id="Resource_bmafm"]
-script = ExtResource("25_tfl5q")
+script = ExtResource("25_fxx0d")
 cells = Array[Vector3i]([Vector3i(6, 0, 4), Vector3i(5, 0, 5)])
 id = "obj_7"
 parent_id = "obj_1"
-macros = Array[ExtResource("4_mvaf8")]([SubResource("Resource_2xndb")])
+macros = Array[ExtResource("4_panj3")]([SubResource("Resource_2xndb")])
 
 [sub_resource type="Resource" id="Resource_tspt7"]
-script = ExtResource("25_tfl5q")
+script = ExtResource("25_fxx0d")
 cells = Array[Vector3i]([Vector3i(17, 0, 0), Vector3i(18, 0, 0), Vector3i(17, 0, 1)])
 id = "obj_19"
 parent_id = "obj_12"
 
 [sub_resource type="Resource" id="Resource_15o3m"]
-script = ExtResource("9_u1cov")
+script = ExtResource("9_h1p03")
 variable_name = "chest_looted"
 value = true
 
-[sub_resource type="Resource" id="Resource_yw1lk"]
-script = ExtResource("9_u1cov")
+[sub_resource type="Resource" id="Resource_ufhoj"]
+script = ExtResource("9_h1p03")
 variable_name = "lair_chest_progress"
 operator = 3
 value = 4
 
 [sub_resource type="Resource" id="Resource_r8k4t"]
-script = ExtResource("26_ckkae")
+script = ExtResource("26_p1coa")
 id = "obj_11"
 description_texts = {
 "en": "Loot the monster's lair"
 }
-conditions = Array[ExtResource("9_u1cov")]([SubResource("Resource_15o3m"), SubResource("Resource_yw1lk")])
+conditions = Array[ExtResource("9_h1p03")]([SubResource("Resource_15o3m"), SubResource("Resource_ufhoj")])
 editor_position = Vector2(360, 80)
 
 [sub_resource type="Resource" id="Resource_wxcmg"]
-script = ExtResource("9_u1cov")
+script = ExtResource("9_h1p03")
 variable_name = "monster_dead"
 value = true
 
 [sub_resource type="Resource" id="Resource_peig4"]
-script = ExtResource("26_ckkae")
+script = ExtResource("26_p1coa")
 id = "obj_10"
 description_texts = {
 "en": "Defeat the monster"
 }
-conditions = Array[ExtResource("9_u1cov")]([SubResource("Resource_wxcmg")])
-children = Array[ExtResource("26_ckkae")]([SubResource("Resource_r8k4t")])
+conditions = Array[ExtResource("9_h1p03")]([SubResource("Resource_wxcmg")])
+children = Array[ExtResource("26_p1coa")]([SubResource("Resource_r8k4t")])
 editor_position = Vector2(60, 80)
 
 [sub_resource type="Resource" id="Resource_cg4v5"]
-script = ExtResource("27_u3bkq")
+script = ExtResource("27_gggsu")
 cells = Array[Vector3i]([Vector3i(1, 0, 1), Vector3i(1, 0, 2), Vector3i(1, 0, 4), Vector3i(1, 0, 5)])
 id = "obj_23"
 
 [sub_resource type="Resource" id="Resource_7jobk"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_74bbj"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_p1b6p"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_1l0rr"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_duxw1"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_c0kv4"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_l5rjs"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_vqwul"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_yd28u"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_exgvy"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_kuwxy"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "1a"
 
 [sub_resource type="Resource" id="Resource_keh1c"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "1a"
 
 [sub_resource type="Resource" id="Resource_u760x"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "1a"
 
 [sub_resource type="Resource" id="Resource_isnf4"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "1a"
 
 [sub_resource type="Resource" id="Resource_pxxp3"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_lfgn5"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_gle8y"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_pcu37"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_cxlg2"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_uihfd"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_xfocu"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_oka52"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_ht4t8"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_svn75"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_ces5g"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "1a"
 
 [sub_resource type="Resource" id="Resource_b3sxv"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "1a"
 
 [sub_resource type="Resource" id="Resource_tly4t"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "1a"
 
 [sub_resource type="Resource" id="Resource_71lrq"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "1a"
 
 [sub_resource type="Resource" id="Resource_7ayav"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_uv4na"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_tbnap"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_x2fos"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_jrmr1"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_rglnl"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_crf80"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_0j311"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_7xvtp"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_ktfyd"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_u30kj"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_fknag"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_h5tkx"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "1a"
 
 [sub_resource type="Resource" id="Resource_ykjy2"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "1a"
 
 [sub_resource type="Resource" id="Resource_2n14q"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "1a"
 
 [sub_resource type="Resource" id="Resource_0uuce"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "1a"
 
 [sub_resource type="Resource" id="Resource_6fkgo"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_2g4uk"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_dqq4t"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_ywcw3"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_11cco"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_78m36"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_pa1r2"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_hg1vy"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_rbhfu"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_rd13f"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_an6r6"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_vv6uk"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_mwwt7"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "1a"
 
 [sub_resource type="Resource" id="Resource_k4b28"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "1a"
 
 [sub_resource type="Resource" id="Resource_aq75j"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "1a"
 
 [sub_resource type="Resource" id="Resource_sm4ig"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "1a"
 
 [sub_resource type="Resource" id="Resource_0sm7b"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_68v1g"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_4hugg"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_lxft3"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_pe76s"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_xlicv"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_q78l3"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_ii417"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_odxvn"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_v8y61"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_siunl"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "1a"
 
 [sub_resource type="Resource" id="Resource_wb2re"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "1a"
 
 [sub_resource type="Resource" id="Resource_vq7tf"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "1a"
 
 [sub_resource type="Resource" id="Resource_7r55a"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "1a"
 
 [sub_resource type="Resource" id="Resource_ddjpd"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_eh4pv"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_nbbv0"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_kj78d"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_fa2vc"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_ydbpv"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_lfnse"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_w58jj"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_rkni7"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_gurht"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_qy02i"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "1a"
 
 [sub_resource type="Resource" id="Resource_ko3yi"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "1a"
 
 [sub_resource type="Resource" id="Resource_b6uqn"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "1a"
 
 [sub_resource type="Resource" id="Resource_41tlu"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "1a"
 
 [sub_resource type="Resource" id="Resource_vtgla"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_6bsvj"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_yfssi"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_24x1n"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_4g0yg"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_qkr5q"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_s50w2"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_7201i"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_5330a"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "2a"
 
 [sub_resource type="Resource" id="Resource_eas4i"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "2a"
 
 [sub_resource type="Resource" id="Resource_d0xeq"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "2a"
 
 [sub_resource type="Resource" id="Resource_ybnt8"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "2a"
 
 [sub_resource type="Resource" id="Resource_cqi0w"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_pvese"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_vujdp"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_0omkf"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "3a"
 
 [sub_resource type="Resource" id="Resource_m7twd"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_e3o26"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_rp4vj"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_8vq8b"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "19a"
 
 [sub_resource type="Resource" id="Resource_b3shn"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "2a"
 
 [sub_resource type="Resource" id="Resource_jvkvg"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "2a"
 
 [sub_resource type="Resource" id="Resource_rmkop"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "2a"
 
 [sub_resource type="Resource" id="Resource_r4imq"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "2a"
 
 [sub_resource type="Resource" id="Resource_33du6"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_xdlnq"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_b2btk"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_ij5xc"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_88v5v"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_nb5gq"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_v5lll"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "2a"
 
 [sub_resource type="Resource" id="Resource_5k50u"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "2a"
 
 [sub_resource type="Resource" id="Resource_aki48"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "2a"
 
 [sub_resource type="Resource" id="Resource_xbrpa"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "2a"
 
 [sub_resource type="Resource" id="Resource_eciw7"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_f80fs"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_wvt8m"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_tm10b"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_c2asb"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_ilabe"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_gchov"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "2a"
 
 [sub_resource type="Resource" id="Resource_mu8cj"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "2a"
 
 [sub_resource type="Resource" id="Resource_i8210"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "2a"
 
 [sub_resource type="Resource" id="Resource_vfu5p"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "2a"
 
 [sub_resource type="Resource" id="Resource_nvi84"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_hyki7"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_jq6ur"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_jna62"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_6numb"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_4fs6t"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_vh6dg"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "2a"
 
 [sub_resource type="Resource" id="Resource_xetl3"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "2a"
 
 [sub_resource type="Resource" id="Resource_3v6w3"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "2a"
 
 [sub_resource type="Resource" id="Resource_jhepp"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "2a"
 
 [sub_resource type="Resource" id="Resource_unsgr"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_f5gdg"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_db3en"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_n2mk4"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_wi0sw"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_bmt87"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_dffrt"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "2a"
 
 [sub_resource type="Resource" id="Resource_bsjbg"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "2a"
 
 [sub_resource type="Resource" id="Resource_q8krv"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "2a"
 
 [sub_resource type="Resource" id="Resource_scfsb"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "2a"
 
 [sub_resource type="Resource" id="Resource_0waht"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_ll8lq"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_0do3k"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_ugybv"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_jn1tn"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_u6j5u"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_scnnn"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_x10v7"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_202lq"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_dtvdu"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_kkqet"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_kqqbx"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_k25hi"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_pruuc"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_vc6b6"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_lvygd"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_lfrkm"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_l6lxc"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_nxcmj"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_rs5xk"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_monit"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_5cl8w"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_s46fa"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_3leuw"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_koumv"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_atahm"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_51e7y"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_8ljga"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_pwafr"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_jorp2"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_owj1o"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_yke0g"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_ymbxi"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_xq388"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_5il3y"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_qfpto"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_a4yl4"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_28kr2"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_rv574"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_lsqr5"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_kk5vp"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_vn2hm"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_f0pi2"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_b4glk"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_xqn17"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_18am5"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_iw5nv"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_5emcd"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_8iwjl"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_xt6iv"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_nqpw0"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_wqgjs"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_1x6d7"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_rygpq"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_bbd4l"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_vsujo"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_7iphv"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_1fcou"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_osrl0"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_6yymj"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_1n1p8"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_6nqum"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_5lajl"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_kvx2i"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_pwtvx"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_h6xj3"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_ghmx8"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_872gu"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_mx8l0"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_fhp1o"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_fevfe"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_d5vew"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_kbca4"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_0nuol"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_wawhm"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_y2ffu"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_8x51s"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_hy800"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_afk52"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_bs2p1"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_2attf"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_rn4sk"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_dncym"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_1xtrh"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_u1xod"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_wjlyi"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_upa41"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_fll7w"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "6a"
 
 [sub_resource type="Resource" id="Resource_4imu4"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_2c25q"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_mxkl3"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_4dp3y"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_h5sh0"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_0hlvp"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_iennb"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_2ieyd"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_2j4y5"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_4slan"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_yobal"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_daqxq"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_p1ts7"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_fisjp"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_wh5t7"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_afssf"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_x4vao"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_jk7xa"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_gt0wh"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_umwbx"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_n4373"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_brioa"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_t3wu7"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_5ul3r"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_7gnq7"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_jvo72"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_pbeci"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_w0rwc"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_2ngoy"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_0si0p"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_w5dis"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_1xgkt"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_sdltu"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_1r0ht"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_ms4dx"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_gu1ne"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_11l0l"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_ok3os"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_q5lhw"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_dujkd"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "15a"
 
 [sub_resource type="Resource" id="Resource_hx06x"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_x0qji"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_l4vxr"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_3qnhv"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_mfirt"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_j2y0e"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_k8llw"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_21mtc"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_17x6k"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_123d1"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_fxv1b"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_olt02"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_wm0iu"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_2g16v"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_a03bj"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_vmbar"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_h04xf"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_bspac"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_stc4h"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_6iyik"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_bb7v2"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_qaclv"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_f780q"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_2yned"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_syytt"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_isvpq"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_c1fx7"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_iyws7"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_1132x"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_4rml2"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_qkkky"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_sfqri"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_3r5gm"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_ttj88"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_fu7xu"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_or87d"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_wlonv"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_igqm6"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_7c453"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_517md"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_2jkqe"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_xfr00"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_12pda"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_6hmja"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_313h6"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_30d7e"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_ussql"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_y8pxf"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_f1v6f"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_8nyf7"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_u2pel"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_oliqr"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_1xvk5"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_y7vkj"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_br03x"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_fxoo4"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_6r1om"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_tieff"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_ejxe6"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_qliyc"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_je0rc"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_72qmn"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_dtx0f"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_hggfx"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_145ak"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_gr1h6"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_vaaap"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_vq6ve"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_gvafo"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_fphgh"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_f562u"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_pl6fl"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "21a"
 
 [sub_resource type="Resource" id="Resource_sipyu"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_stx3t"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_b4gko"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_vkpcn"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_8b4n2"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_mnl8p"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_2d2jw"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_ne7gj"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_hc062"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_jix8s"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_vnrsl"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_lcakx"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_mnaa1"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_pk6kk"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_05j2w"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_nlauq"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_w3e5g"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_bx6pi"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_qcrgv"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_ee6t8"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_2p3cg"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_0mfvt"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_mdcw3"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_je5ja"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_hqymq"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_xm0dw"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_f10s8"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_2q8oq"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_0ltnv"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_kge1q"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_8vi1v"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_6te7i"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_7aoj6"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_cb8n0"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_x1lwr"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_3jf71"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_igeeh"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_4ht5r"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_wj8di"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_tplw1"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_hkwff"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_4rg8q"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_4h65h"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_xp875"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_xq6ig"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_wmpjj"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_qwdqu"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_xpqis"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_3jq72"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_fntio"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_t0tqc"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_iee17"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_ad4xn"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_gjebx"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_7nkum"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_1me60"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_py13n"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_fmov3"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_454py"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_iek1f"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_b2duw"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_x81as"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_cmmjf"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_rajnb"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_6qtu8"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_v3mql"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_7d64l"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_u81q7"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_dnsqy"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_iqoe3"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_wlb87"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_13w8l"]
-script = ExtResource("29_l5hry")
+script = ExtResource("29_4mwlk")
 mesh_item_name = "17a"
 
 [sub_resource type="Resource" id="Resource_y6e6h"]
-script = ExtResource("19_bop7f")
+script = ExtResource("19_x62x6")
 ability_name = "Sentinel"
 game_key = "ENEMY_ACTIVATION_GOLEM_BASIC_1"
 
 [sub_resource type="Resource" id="Resource_sk3lb"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 max_level = 1
 value = 3
 
 [sub_resource type="Resource" id="Resource_mq2bk"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 min_level = 2
 max_level = 2
 value = 4
 
 [sub_resource type="Resource" id="Resource_h0pph"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 min_level = 3
 max_level = 3
 value = 5
 
 [sub_resource type="Resource" id="Resource_kmeov"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 min_level = 4
 max_level = 4
 value = 6
 
 [sub_resource type="Resource" id="Resource_jpp6r"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 min_level = 5
 max_level = 5
 value = 6
 
 [sub_resource type="Resource" id="Resource_na6yk"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 min_level = 6
 max_level = 6
 value = 7
 
 [sub_resource type="Resource" id="Resource_8715b"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 min_level = 7
 max_level = 7
 value = 7
 
 [sub_resource type="Resource" id="Resource_g4csg"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 min_level = 8
 max_level = 8
 value = 8
 
 [sub_resource type="Resource" id="Resource_4bwqv"]
-script = ExtResource("19_bop7f")
+script = ExtResource("19_x62x6")
 ability_name = "Resilience"
 game_key = "ENEMY_DEFEND_GOLEM"
 
 [sub_resource type="Resource" id="Resource_c3l24"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 max_level = 1
 value = 1
 
 [sub_resource type="Resource" id="Resource_romos"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 min_level = 2
 max_level = 2
 value = 2
 
 [sub_resource type="Resource" id="Resource_nsfna"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 min_level = 3
 max_level = 3
 value = 3
 
 [sub_resource type="Resource" id="Resource_od7ix"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 min_level = 4
 max_level = 4
 value = 4
 
 [sub_resource type="Resource" id="Resource_f5g0v"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 min_level = 5
 max_level = 5
 value = 5
 
 [sub_resource type="Resource" id="Resource_e1uti"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 min_level = 6
 max_level = 6
 value = 6
 
 [sub_resource type="Resource" id="Resource_nrbus"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 min_level = 7
 max_level = 7
 value = 7
 
 [sub_resource type="Resource" id="Resource_jk3k6"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 min_level = 8
 max_level = 8
 value = 8
 
 [sub_resource type="Resource" id="Resource_teclm"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 max_level = 1
 value = 25
 
 [sub_resource type="Resource" id="Resource_8xpem"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 min_level = 2
 max_level = 2
 value = 36
 
 [sub_resource type="Resource" id="Resource_5ainn"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 min_level = 3
 max_level = 3
 value = 45
 
 [sub_resource type="Resource" id="Resource_4rg2m"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 min_level = 4
 max_level = 4
 value = 63
 
 [sub_resource type="Resource" id="Resource_w57ik"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 min_level = 5
 max_level = 5
 value = 85
 
 [sub_resource type="Resource" id="Resource_did2l"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 min_level = 6
 max_level = 6
 value = 111
 
 [sub_resource type="Resource" id="Resource_ncjas"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 min_level = 7
 max_level = 7
 value = 139
 
 [sub_resource type="Resource" id="Resource_cf0yb"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 min_level = 8
 max_level = 8
 value = 167
 
 [sub_resource type="Resource" id="Resource_ykgwu"]
-script = ExtResource("22_rckbd")
+script = ExtResource("22_cs1sw")
 item_name = "Glowing Core"
 common_materials = Array[String](["metal", "minerals"])
 essences = Array[String](["vigos", "lumos"])
 
 [sub_resource type="Resource" id="Resource_4kymg"]
-script = ExtResource("22_rckbd")
+script = ExtResource("22_cs1sw")
 item_name = "Metallic Mask"
 common_materials = Array[String](["metal"])
 essences = Array[String](["terros", "ignos"])
 
 [sub_resource type="Resource" id="Resource_3rvf1"]
-script = ExtResource("22_rckbd")
+script = ExtResource("22_cs1sw")
 item_name = "Magmaformed Plating"
 common_materials = Array[String](["metal"])
 essences = Array[String](["terros", "ignos"])
 
 [sub_resource type="Resource" id="Resource_4d55o"]
-script = ExtResource("22_rckbd")
+script = ExtResource("22_cs1sw")
 item_name = "Shadowside Moss"
 common_materials = Array[String](["herbs"])
 essences = Array[String](["toxos", "umbros"])
 
 [sub_resource type="Resource" id="Resource_5bgow"]
-script = ExtResource("20_fdv7s")
+script = ExtResource("20_o6boy")
 value = 3
 
 [sub_resource type="Resource" id="Resource_oiou6"]
-script = ExtResource("23_gcapc")
+script = ExtResource("23_yqg8i")
 tactic_name_texts = {
 "en": "Throw Pt"
 }
@@ -2679,7 +2679,7 @@ damage_offset = 2
 activation_key = "GOLEM_TACTIC_THROW_PT_ACTIVATION"
 
 [sub_resource type="Resource" id="Resource_j16p8"]
-script = ExtResource("23_gcapc")
+script = ExtResource("23_yqg8i")
 tactic_name_texts = {
 "en": "Tantrum"
 }
@@ -2689,7 +2689,7 @@ hint_key = "GOLEM_TACTIC_TANTRUM_HINT"
 activation_key = "GOLEM_TACTIC_TANTRUM_ACTIVATION"
 
 [sub_resource type="Resource" id="Resource_13hq1"]
-script = ExtResource("23_gcapc")
+script = ExtResource("23_yqg8i")
 tactic_name_texts = {
 "en": "Selfrepair"
 }
@@ -2699,117 +2699,118 @@ hint_key = "GOLEM_TACTIC_SELFREPAIR_HINT"
 activation_key = "GOLEM_TACTIC_SELFREPAIR_ACTIVATION"
 
 [sub_resource type="Resource" id="Resource_6okmh"]
-script = ExtResource("18_0fpe0")
+script = ExtResource("18_pnsw8")
 template_name = "Animus"
 weaknesses = Array[int]([2, 4])
 resistances = Array[int]([1])
-attack_abilities = Array[ExtResource("19_bop7f")]([SubResource("Resource_y6e6h")])
-defense_abilities = Array[ExtResource("19_bop7f")]([SubResource("Resource_4bwqv")])
-attack_scaling = Array[ExtResource("20_fdv7s")]([SubResource("Resource_sk3lb"), SubResource("Resource_mq2bk"), SubResource("Resource_h0pph"), SubResource("Resource_kmeov"), SubResource("Resource_jpp6r"), SubResource("Resource_na6yk"), SubResource("Resource_8715b"), SubResource("Resource_g4csg")])
-defense_scaling = Array[ExtResource("20_fdv7s")]([SubResource("Resource_c3l24"), SubResource("Resource_romos"), SubResource("Resource_nsfna"), SubResource("Resource_od7ix"), SubResource("Resource_f5g0v"), SubResource("Resource_e1uti"), SubResource("Resource_nrbus"), SubResource("Resource_jk3k6")])
-hitpoints_scaling = Array[ExtResource("20_fdv7s")]([SubResource("Resource_teclm"), SubResource("Resource_8xpem"), SubResource("Resource_5ainn"), SubResource("Resource_4rg2m"), SubResource("Resource_w57ik"), SubResource("Resource_did2l"), SubResource("Resource_ncjas"), SubResource("Resource_cf0yb")])
-speed_scaling = Array[ExtResource("20_fdv7s")]([SubResource("Resource_5bgow")])
-tactics = Array[ExtResource("23_gcapc")]([SubResource("Resource_oiou6"), SubResource("Resource_j16p8"), SubResource("Resource_13hq1")])
-loot = Array[ExtResource("22_rckbd")]([SubResource("Resource_ykgwu"), SubResource("Resource_4kymg"), SubResource("Resource_3rvf1"), SubResource("Resource_4d55o")])
+attack_abilities = Array[ExtResource("19_x62x6")]([SubResource("Resource_y6e6h")])
+defense_abilities = Array[ExtResource("19_x62x6")]([SubResource("Resource_4bwqv")])
+attack_scaling = Array[ExtResource("20_o6boy")]([SubResource("Resource_sk3lb"), SubResource("Resource_mq2bk"), SubResource("Resource_h0pph"), SubResource("Resource_kmeov"), SubResource("Resource_jpp6r"), SubResource("Resource_na6yk"), SubResource("Resource_8715b"), SubResource("Resource_g4csg")])
+defense_scaling = Array[ExtResource("20_o6boy")]([SubResource("Resource_c3l24"), SubResource("Resource_romos"), SubResource("Resource_nsfna"), SubResource("Resource_od7ix"), SubResource("Resource_f5g0v"), SubResource("Resource_e1uti"), SubResource("Resource_nrbus"), SubResource("Resource_jk3k6")])
+hitpoints_scaling = Array[ExtResource("20_o6boy")]([SubResource("Resource_teclm"), SubResource("Resource_8xpem"), SubResource("Resource_5ainn"), SubResource("Resource_4rg2m"), SubResource("Resource_w57ik"), SubResource("Resource_did2l"), SubResource("Resource_ncjas"), SubResource("Resource_cf0yb")])
+speed_scaling = Array[ExtResource("20_o6boy")]([SubResource("Resource_5bgow")])
+tactics = Array[ExtResource("23_yqg8i")]([SubResource("Resource_oiou6"), SubResource("Resource_j16p8"), SubResource("Resource_13hq1")])
+loot = Array[ExtResource("22_cs1sw")]([SubResource("Resource_ykgwu"), SubResource("Resource_4kymg"), SubResource("Resource_3rvf1"), SubResource("Resource_4d55o")])
 
 [sub_resource type="Resource" id="Resource_bmy7x"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 variable_name = "monster_dead"
 value = true
 
 [sub_resource type="Resource" id="Resource_udiem"]
-script = ExtResource("11_u5jge")
+script = ExtResource("11_83krd")
 folder = "wolf"
 base_archetype = SubResource("Resource_6okmh")
-defeat_effects = Array[ExtResource("10_suyp0")]([SubResource("Resource_bmy7x")])
+defeat_effects = Array[ExtResource("10_13r4h")]([SubResource("Resource_bmy7x")])
+bot_focus = true
 
 [sub_resource type="Resource" id="Resource_37vno"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 type = 7
 value = null
 target_object_id = "obj_7"
-spawn_monsters = Array[ExtResource("11_u5jge")]([SubResource("Resource_udiem")])
+spawn_monsters = Array[ExtResource("11_83krd")]([SubResource("Resource_udiem")])
 
 [sub_resource type="Resource" id="Resource_dnhu1"]
-script = ExtResource("30_nl8y2")
+script = ExtResource("30_f3lv0")
 id = "obj_9"
 checkpoint = 1
-effects = Array[ExtResource("10_suyp0")]([SubResource("Resource_37vno")])
+effects = Array[ExtResource("10_13r4h")]([SubResource("Resource_37vno")])
 
 [sub_resource type="Resource" id="Resource_f77yf"]
-script = ExtResource("9_u1cov")
+script = ExtResource("9_h1p03")
 variable_name = "round_number"
 operator = 3
 value = 5
 
 [sub_resource type="Resource" id="Resource_8u7tf"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 type = 11
 value = null
 
 [sub_resource type="Resource" id="Resource_sgwc6"]
-script = ExtResource("30_nl8y2")
+script = ExtResource("30_f3lv0")
 id = "obj_22"
 checkpoint = 1
-conditions = Array[ExtResource("9_u1cov")]([SubResource("Resource_f77yf")])
-effects = Array[ExtResource("10_suyp0")]([SubResource("Resource_8u7tf")])
+conditions = Array[ExtResource("9_h1p03")]([SubResource("Resource_f77yf")])
+effects = Array[ExtResource("10_13r4h")]([SubResource("Resource_8u7tf")])
 
 [sub_resource type="Resource" id="Resource_4aifr"]
-script = ExtResource("9_u1cov")
+script = ExtResource("9_h1p03")
 variable_name = "round_number"
 operator = 6
 value = 3
 
 [sub_resource type="Resource" id="Resource_f2g6p"]
-script = ExtResource("9_u1cov")
+script = ExtResource("9_h1p03")
 variable_name = "monsters_on_the_map"
 operator = 4
 value = 3
 
 [sub_resource type="Resource" id="Resource_5a8b5"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 type = 14
 value = null
 target_object_id = "obj_19"
 spawn_group_id = "obj_20"
 
 [sub_resource type="Resource" id="Resource_wxwo2"]
-script = ExtResource("30_nl8y2")
+script = ExtResource("30_f3lv0")
 id = "obj_24"
 checkpoint = 4
-conditions = Array[ExtResource("9_u1cov")]([SubResource("Resource_4aifr"), SubResource("Resource_f2g6p")])
-effects = Array[ExtResource("10_suyp0")]([SubResource("Resource_5a8b5")])
+conditions = Array[ExtResource("9_h1p03")]([SubResource("Resource_4aifr"), SubResource("Resource_f2g6p")])
+effects = Array[ExtResource("10_13r4h")]([SubResource("Resource_5a8b5")])
 one_shot = false
 
 [sub_resource type="Resource" id="Resource_og830"]
-script = ExtResource("9_u1cov")
+script = ExtResource("9_h1p03")
 variable_name = "round_number"
 operator = 6
 value = 3
 
 [sub_resource type="Resource" id="Resource_aajky"]
-script = ExtResource("9_u1cov")
+script = ExtResource("9_h1p03")
 variable_name = "monsters_on_the_map"
 operator = 4
 value = 3
 
 [sub_resource type="Resource" id="Resource_p0kwu"]
-script = ExtResource("10_suyp0")
+script = ExtResource("10_13r4h")
 type = 14
 value = null
 target_object_id = "obj_7"
 spawn_group_id = "obj_20"
 
 [sub_resource type="Resource" id="Resource_plhe5"]
-script = ExtResource("30_nl8y2")
+script = ExtResource("30_f3lv0")
 id = "obj_26"
 checkpoint = 4
-conditions = Array[ExtResource("9_u1cov")]([SubResource("Resource_og830"), SubResource("Resource_aajky")])
-effects = Array[ExtResource("10_suyp0")]([SubResource("Resource_p0kwu")])
+conditions = Array[ExtResource("9_h1p03")]([SubResource("Resource_og830"), SubResource("Resource_aajky")])
+effects = Array[ExtResource("10_13r4h")]([SubResource("Resource_p0kwu")])
 one_shot = false
 
 [resource]
-script = ExtResource("28_t6npj")
+script = ExtResource("28_nlib0")
 mission_name_texts = {
 "en": "Tutorial: the fork"
 }
@@ -3240,7 +3241,7 @@ Vector3i(35, 0, 1): SubResource("Resource_iqoe3"),
 Vector3i(35, 0, 2): SubResource("Resource_wlb87"),
 Vector3i(35, 0, 3): SubResource("Resource_13w8l")
 }
-floor_placements = Array[ExtResource("3_m2nee")]([SubResource("Resource_5i2ee"), SubResource("Resource_n1m24"), SubResource("Resource_jhv5g"), SubResource("Resource_8sjnu"), SubResource("Resource_nm27t"), SubResource("Resource_0d0ku"), SubResource("Resource_rw6i0"), SubResource("Resource_y1yp2")])
+floor_placements = Array[ExtResource("3_6y66n")]([SubResource("Resource_5i2ee"), SubResource("Resource_n1m24"), SubResource("Resource_jhv5g"), SubResource("Resource_8sjnu"), SubResource("Resource_nm27t"), SubResource("Resource_0d0ku"), SubResource("Resource_rw6i0"), SubResource("Resource_y1yp2")])
 floor_occupied_cells = {
 Vector3i(0, 0, -6): Vector3i(8, 0, 0),
 Vector3i(0, 0, -5): Vector3i(8, 0, 0),
@@ -3701,15 +3702,15 @@ Vector3i(34, 0, -5): [Vector3i(36, 0, -4)],
 Vector3i(35, 0, -6): [Vector3i(36, 0, -4)],
 Vector3i(35, 0, -5): [Vector3i(36, 0, -4)]
 }
-interactables = Array[ExtResource("7_duudy")]([SubResource("Resource_hcyrk"), SubResource("Resource_i30xh"), SubResource("Resource_8ykhl"), SubResource("Resource_puyt3"), SubResource("Resource_cvd65"), SubResource("Resource_t8ayl"), SubResource("Resource_mis46")])
-monster_spawns = Array[ExtResource("25_tfl5q")]([SubResource("Resource_bmafm"), SubResource("Resource_tspt7")])
-triggers = Array[ExtResource("30_nl8y2")]([SubResource("Resource_dnhu1"), SubResource("Resource_sgwc6"), SubResource("Resource_wxwo2"), SubResource("Resource_plhe5")])
-groups = Array[ExtResource("5_y1lfq")]([SubResource("Resource_g0qi0"), SubResource("Resource_cmbd2")])
+interactables = Array[ExtResource("7_ak3es")]([SubResource("Resource_hcyrk"), SubResource("Resource_i30xh"), SubResource("Resource_8ykhl"), SubResource("Resource_puyt3"), SubResource("Resource_cvd65"), SubResource("Resource_t8ayl"), SubResource("Resource_mis46")])
+monster_spawns = Array[ExtResource("25_fxx0d")]([SubResource("Resource_bmafm"), SubResource("Resource_tspt7")])
+triggers = Array[ExtResource("30_f3lv0")]([SubResource("Resource_dnhu1"), SubResource("Resource_sgwc6"), SubResource("Resource_wxwo2"), SubResource("Resource_plhe5")])
+groups = Array[ExtResource("5_n8i3f")]([SubResource("Resource_g0qi0"), SubResource("Resource_cmbd2")])
 _next_object_id = 29
-player_starts = Array[ExtResource("27_u3bkq")]([SubResource("Resource_cg4v5")])
-los_blockers = Array[ExtResource("12_1evux")]([SubResource("Resource_rqufo")])
-objectives = Array[ExtResource("26_ckkae")]([SubResource("Resource_peig4")])
-custom_variables = Array[ExtResource("2_3v3vk")]([SubResource("Resource_xyio2"), SubResource("Resource_3fdhc"), SubResource("Resource_umv3j"), SubResource("Resource_5lpf1"), SubResource("Resource_ypqrr"), SubResource("Resource_j28yd"), SubResource("Resource_2yf7o")])
-monster_groups = Array[ExtResource("17_e4lhk")]([SubResource("Resource_bvhrx")])
-macro_templates = Array[ExtResource("13_nt4jv")]([SubResource("Resource_okd5q")])
+player_starts = Array[ExtResource("27_gggsu")]([SubResource("Resource_cg4v5")])
+los_blockers = Array[ExtResource("12_sckgs")]([SubResource("Resource_rqufo")])
+objectives = Array[ExtResource("26_p1coa")]([SubResource("Resource_peig4")])
+custom_variables = Array[ExtResource("2_o6wi6")]([SubResource("Resource_xyio2"), SubResource("Resource_3fdhc"), SubResource("Resource_umv3j"), SubResource("Resource_5lpf1"), SubResource("Resource_ypqrr"), SubResource("Resource_j28yd"), SubResource("Resource_esf8q")])
+monster_groups = Array[ExtResource("17_rlwis")]([SubResource("Resource_bvhrx")])
+macro_templates = Array[ExtResource("13_75n0r")]([SubResource("Resource_okd5q")])
 metadata/_custom_type_script = "uid://dld1c2y0qdnt8"
