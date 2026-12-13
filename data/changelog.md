@@ -1,4 +1,12 @@
-﻿## v0.0.101 - 2026-12-08
+﻿## v0.0.102 - 2026-12-13
+- Weapons, armor, potions and trinkets were checked against the printed cards: where a card differs from the game's own text, the card wins.
+- Galaden's second weapon is now Dual Blades (it was a sword). An existing campaign has no blades for Galaden until you tick one under Starting equipment.
+- Grasp of Fear is a melee weapon, and Ice Storm has a range of 3.
+- Stormbound Pendant+ now helps every hero's attack, not only the attack of the hero wearing it.
+- The Alchemist can't brew more of a potion than there are cards in the box.
+- Armor names follow the language of the game.
+
+## v0.0.101 - 2026-12-08
 - Story bot: a monster can be marked "Story bot: kill this monster first" in its properties - the bot's heroes go for it and attack it before anything else.
 - Story bot: an Ask Question effect can tell the bot which answer to give (at random, always Yes or always No), so it no longer has to guess a riddle.
 - Tutorial 5 (story bot) has steps for both.
