@@ -1,4 +1,9 @@
-﻿## v0.0.103 - 2026-12-13
+﻿## v0.0.104 - 2026-12-13
+- Mission editor: a new effect, "Move Monsters". It moves monsters by a number of squares from where they stand, or to a position.
+- The monster effects can pick monsters by name.
+- "Ask Question" can offer your own list of options instead of Yes or No, each with its own effects. You can choose which option the story bot takes.
+
+## v0.0.103 - 2026-12-13
 - Mission editor: a trigger can react to "A monster is attacked".
 - "A monster is attacked" and "A monster is defeated" triggers can be limited to a monster group, a spawn location or a monster's name. The default is any monster, so existing missions play as before.
 - Unaware monsters can be closed to hero attacks until they are awake (Spawn Monsters effect > Unaware...).
