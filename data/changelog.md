@@ -1,4 +1,10 @@
-﻿## v0.0.102 - 2026-12-13
+﻿## v0.0.103 - 2026-12-13
+- Mission editor: a trigger can react to "A monster is attacked".
+- "A monster is attacked" and "A monster is defeated" triggers can be limited to a monster group, a spawn location or a monster's name. The default is any monster, so existing missions play as before.
+- Unaware monsters can be closed to hero attacks until they are awake (Spawn Monsters effect > Unaware...).
+- The Problems list warns about a picked group or spawn area that no longer exists, and about monsters that nothing can ever wake. The story bot follows the new rules.
+
+## v0.0.102 - 2026-12-13
 - Weapons, armor, potions and trinkets were checked against the printed cards: where a card differs from the game's own text, the card wins.
 - Galaden's second weapon is now Dual Blades (it was a sword). An existing campaign has no blades for Galaden until you tick one under Starting equipment.
 - Grasp of Fear is a melee weapon, and Ice Storm has a range of 3.
