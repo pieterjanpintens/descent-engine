@@ -35,6 +35,13 @@ extends Resource
 @export var extra_event_ids: Array[String] = []
 
 
+## Only for the events about a monster, "monster_attacked" and "monster_defeated" (MissionRuntime.MONSTER_EVENTS): which monsters count - those spawned from one monster group,
+## those that appeared at one spawn area, or those with one name. The editor sets at most one; all "" = any monster.
+@export var monster_group_id: String = ""
+@export var monster_spawn_id: String = ""
+@export var monster_name: String = ""
+
+
 ## Does this trigger listen for `event`?
 func watches(event: String) -> bool:
 	return event != "" and (event == event_id or extra_event_ids.has(event))

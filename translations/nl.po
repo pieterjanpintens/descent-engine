@@ -2964,6 +2964,12 @@ msgstr "Geen kaart meer voor dit drankje."
 msgid "No card left: brewing turns a basic one over."
 msgstr "Geen kaart meer: brouwen draait een basiskaart om."
 
+msgid "A monster is attacked"
+msgstr "Een monster wordt aangevallen"
+
+msgid "%s is unaware and cannot be attacked."
+msgstr "%s is onoplettend en kan niet worden aangevallen."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d voor %d speler)"

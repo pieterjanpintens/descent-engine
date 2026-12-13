@@ -1,2 +1,4 @@
 1055|Nie ma już karty dla tej mikstury.
 1056|Nie ma już kart: warzenie odwraca jedną z podstawowych.
+1057|Potwór zostaje zaatakowany
+1058|%s jest nieświadomy i nie można go zaatakować.

@@ -506,10 +506,17 @@ func _gather_effects(effects: Array[Effect], into: Array[Effect]) -> void:
 		_gather_effects(effect.fail_effects, into)
 
 
-## How many Spawn Monsters and Wake Monsters effects (anywhere, incl. Test branches and monsters' "when defeated" effects) point at the
-## monster spawn area - what is left dangling when the area is deleted.
+## How many triggers on "a monster is attacked / defeated" are narrowed down to this monster group or spawn area (one of the two ids).
+func monster_trigger_count(group_id: String, spawn_id: String = "") -> int:
+	return triggers.filter(func(trigger: MissionTrigger) -> bool:
+		return MissionRuntime.picks_monsters(trigger) \
+			and ((group_id != "" and trigger.monster_group_id == group_id) or (spawn_id != "" and trigger.monster_spawn_id == spawn_id))).size()
+
+
+## How many Spawn Monsters and Wake Monsters effects (anywhere, incl. Test branches and monsters' "when defeated" effects) and monster
+## triggers point at the monster spawn area - what is left dangling when the area is deleted.
 func spawn_use_count(spawn_id: String) -> int:
-	var count := 0
+	var count := monster_trigger_count("", spawn_id)
 	for effects in _effect_lists():
 		count += _count_spawn_uses(effects, spawn_id)
 	for group in monster_groups:

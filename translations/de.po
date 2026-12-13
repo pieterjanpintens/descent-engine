@@ -2964,6 +2964,12 @@ msgstr "Für diesen Trank ist keine Karte mehr übrig."
 msgid "No card left: brewing turns a basic one over."
 msgstr "Keine Karte mehr übrig: Beim Brauen wird eine einfache umgedreht."
 
+msgid "A monster is attacked"
+msgstr "Ein Monster wird angegriffen"
+
+msgid "%s is unaware and cannot be attacked."
+msgstr "%s ist ahnungslos und kann nicht angegriffen werden."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d für %d Spieler)"

@@ -49,11 +49,11 @@ msgstr ""
 msgid " - not imported yet"
 msgstr ""
 
-#: MonsterTemplate.gd:273
+#: MonsterTemplate.gd:293
 msgid " - only if %d condition(s)"
 msgstr ""
 
-#: PlayerInteractionController.gd:686
+#: PlayerInteractionController.gd:692
 msgid " = %d damage\nDefense roll: -%d\n\n%d damage dealt"
 msgstr ""
 
@@ -73,15 +73,15 @@ msgstr ""
 msgid "%d completed feats"
 msgstr ""
 
-#: PartEffectRunner.gd:431 PartEffectRunner.gd:481 PartEffectRunner.gd:544
+#: PartEffectRunner.gd:445 PartEffectRunner.gd:495 PartEffectRunner.gd:558
 msgid "%d damage to %s"
 msgstr ""
 
-#: PartEffectRunner.gd:485
+#: PartEffectRunner.gd:499
 msgid "%d damage to the enemy"
 msgstr ""
 
-#: PartEffectRunner.gd:549
+#: PartEffectRunner.gd:563
 msgid "%d extra damage (%d%% of its health)"
 msgstr ""
 
@@ -89,11 +89,11 @@ msgstr ""
 msgid "%d from the community to install."
 msgstr ""
 
-#: CampaignPlayer.gd:710 CampaignState.gd:166 MissionRuntime.gd:1256
+#: CampaignPlayer.gd:710 CampaignState.gd:166 MissionRuntime.gd:1273
 msgid "%d gold"
 msgstr ""
 
-#: MissionRuntime.gd:1182
+#: MissionRuntime.gd:1199
 msgid "%d gold (Dead Man's Compass)"
 msgstr ""
 
@@ -125,7 +125,7 @@ msgstr ""
 msgid "%d x %d tiles"
 msgstr ""
 
-#: MissionPlayer.gd:1313 MissionRuntime.gd:1256 MissionRuntime.gd:1303
+#: MissionPlayer.gd:1313 MissionRuntime.gd:1273 MissionRuntime.gd:1320
 msgid "%dx %s"
 msgstr ""
 
@@ -133,11 +133,11 @@ msgstr ""
 msgid "%s  -  XP %d,  gold %d"
 msgstr ""
 
-#: MonsterTemplate.gd:203
+#: MonsterTemplate.gd:223
 msgid "%s %d (no table rows)"
 msgstr ""
 
-#: MissionPlayer.gd:1955 MissionPlayer.gd:2599 MissionRuntime.gd:874
+#: MissionPlayer.gd:1955 MissionPlayer.gd:2599 MissionRuntime.gd:890
 msgid "%s (%s chip)"
 msgstr ""
 
@@ -145,7 +145,7 @@ msgstr ""
 msgid "%s (%s, part %s)"
 msgstr ""
 
-#: PartEffectRunner.gd:283
+#: PartEffectRunner.gd:297
 msgid "%s (copied by %s): %s"
 msgstr ""
 
@@ -161,35 +161,35 @@ msgstr ""
 msgid "%s - %s chip"
 msgstr ""
 
-#: PartEffectRunner.gd:165 PartEffectRunner.gd:176
+#: PartEffectRunner.gd:179 PartEffectRunner.gd:190
 msgid "%s - %s triggered!\n\n%s"
 msgstr ""
 
-#: PartEffectRunner.gd:173
+#: PartEffectRunner.gd:187
 msgid "%s - %s triggered!\n\n%s gains a random consumable: %s\n\nEquip it."
 msgstr ""
 
-#: PartEffectRunner.gd:173
+#: PartEffectRunner.gd:187
 msgid "%s - %s triggered!\n\n%s gains a random upgraded consumable: %s\n\nEquip it."
 msgstr ""
 
-#: PartEffectRunner.gd:167
+#: PartEffectRunner.gd:181
 msgid "%s - %s triggered!\n\n%s\n\nCheck whether it applies and carry it out on the board (a condition can be applied from the monster screen)."
 msgstr ""
 
-#: PartEffectRunner.gd:437
+#: PartEffectRunner.gd:451
 msgid "%s - %s\n\n%s gains an extra benefit: %s."
 msgstr ""
 
-#: PartEffectRunner.gd:316 PartEffectRunner.gd:347
+#: PartEffectRunner.gd:330 PartEffectRunner.gd:361
 msgid "%s - %s\nDoes %s have an injury?"
 msgstr ""
 
-#: PartEffectRunner.gd:287
+#: PartEffectRunner.gd:301
 msgid "%s - %s\nHow much fatigue is on all of %s's cards?"
 msgstr ""
 
-#: PartEffectRunner.gd:396
+#: PartEffectRunner.gd:410
 msgid "%s - %s\nWhich other enemy suffers the same damage? (Cancel: none)"
 msgstr ""
 
@@ -197,11 +197,11 @@ msgstr ""
 msgid "%s - buy for %d gold, sell for %d"
 msgstr ""
 
-#: MonsterTemplate.gd:271
+#: MonsterTemplate.gd:291
 msgid "%s - HP %d, Lv %d, Def %d, Atk %d"
 msgstr ""
 
-#: MonsterTemplate.gd:180
+#: MonsterTemplate.gd:200
 msgid "%s - level %d"
 msgstr ""
 
@@ -221,15 +221,15 @@ msgstr ""
 msgid "%s attacks %s (damage %d, %s)."
 msgstr ""
 
-#: PlayerInteractionController.gd:545
+#: PlayerInteractionController.gd:551
 msgid "%s attacks %s - choose a weapon"
 msgstr ""
 
-#: PlayerInteractionController.gd:560
+#: PlayerInteractionController.gd:566
 msgid "%s attacks %s.\nWhich weapon?"
 msgstr ""
 
-#: PlayerInteractionController.gd:675
+#: PlayerInteractionController.gd:681
 msgid "%s attacks %s\nwith the %s (damage %d)\n"
 msgstr ""
 
@@ -245,7 +245,7 @@ msgstr ""
 msgid "%s completed the feat \"%s\"!"
 msgstr ""
 
-#: MissionRuntime.gd:876
+#: MissionRuntime.gd:892
 msgid "%s deals %d extra damage until the end of the round."
 msgstr ""
 
@@ -261,11 +261,11 @@ msgstr ""
 msgid "%s escapes! Remove it from the board - it takes its loot with it."
 msgstr ""
 
-#: PartEffectRunner.gd:514
+#: PartEffectRunner.gd:528
 msgid "%s gains %s"
 msgstr ""
 
-#: MissionRuntime.gd:878
+#: MissionRuntime.gd:894
 msgid "%s has %d extra speed until the end of the round."
 msgstr ""
 
@@ -293,11 +293,11 @@ msgstr ""
 msgid "%s is defeated! Remove it from the board."
 msgstr ""
 
-#: PartEffectRunner.gd:514
+#: PartEffectRunner.gd:528
 msgid "%s is immune"
 msgstr ""
 
-#: PartEffectRunner.gd:215
+#: PartEffectRunner.gd:229
 msgid "%s is less likely to be its target this round"
 msgstr ""
 
@@ -313,7 +313,7 @@ msgstr ""
 msgid "%s is not next to %s"
 msgstr ""
 
-#: MissionRuntime.gd:882
+#: MissionRuntime.gd:898
 msgid "%s is now %s."
 msgstr ""
 
@@ -323,6 +323,10 @@ msgstr ""
 
 #: MissionPlayer.gd:2366
 msgid "%s is pushed back %d space(s) - move the figure to its token."
+msgstr ""
+
+#: PlayerInteractionController.gd:510
+msgid "%s is unaware and cannot be attacked."
 msgstr ""
 
 #: MissionPlayer.gd:1890
@@ -353,7 +357,7 @@ msgstr ""
 msgid "%s receives a benefit: %s."
 msgstr ""
 
-#: MissionRuntime.gd:880
+#: MissionRuntime.gd:896
 msgid "%s recovers %d hitpoints (now %d)."
 msgstr ""
 
@@ -365,11 +369,11 @@ msgstr ""
 msgid "%s stays where it is."
 msgstr ""
 
-#: MissionRuntime.gd:2270
+#: MissionRuntime.gd:2304
 msgid "%s steps on spikes: %d damage."
 msgstr ""
 
-#: PartEffectRunner.gd:519
+#: PartEffectRunner.gd:533
 msgid "%s suffers %d damage"
 msgstr ""
 
@@ -385,11 +389,11 @@ msgstr ""
 msgid "%s takes %d affliction damage and is defeated! Remove it from the board."
 msgstr ""
 
-#: MissionRuntime.gd:886
+#: MissionRuntime.gd:902
 msgid "%s takes %d damage (%d hitpoints left)."
 msgstr ""
 
-#: MissionRuntime.gd:884
+#: MissionRuntime.gd:900
 msgid "%s takes %d damage and is defeated."
 msgstr ""
 
@@ -413,11 +417,11 @@ msgstr ""
 msgid "%s triggered"
 msgstr ""
 
-#: MissionRuntime.gd:2279
+#: MissionRuntime.gd:2313
 msgid "%s walks through embers: %s."
 msgstr ""
 
-#: MissionRuntime.gd:2273
+#: MissionRuntime.gd:2307
 msgid "%s walks through poison: Enfeebled."
 msgstr ""
 
@@ -445,11 +449,11 @@ msgstr ""
 msgid "%s: defense +%d until the end of the round"
 msgstr ""
 
-#: PlayerInteractionController.gd:813
+#: PlayerInteractionController.gd:826
 msgid "%s: interact with '%s'"
 msgstr ""
 
-#: PartEffectRunner.gd:574
+#: PartEffectRunner.gd:588
 msgid "%s: loot x%d (+%s)"
 msgstr ""
 
@@ -457,19 +461,19 @@ msgstr ""
 msgid "%s: needs %d, you have %d"
 msgstr ""
 
-#: MissionRuntime.gd:1603
+#: MissionRuntime.gd:1622
 msgid "%s: perform a %s test - how many successes?"
 msgstr ""
 
-#: PartEffectRunner.gd:569
+#: PartEffectRunner.gd:583
 msgid "%s: the enemy escaped, no loot"
 msgstr ""
 
-#: PartEffectRunner.gd:574
+#: PartEffectRunner.gd:588
 msgid "%s: the enemy has no loot"
 msgstr ""
 
-#: PartEffectRunner.gd:571
+#: PartEffectRunner.gd:585
 msgid "%s: the enemy is not defeated, no extra loot"
 msgstr ""
 
@@ -513,15 +517,15 @@ msgstr ""
 msgid "(your release)"
 msgstr ""
 
-#: PartEffectRunner.gd:189
+#: PartEffectRunner.gd:203
 msgid "+%d damage"
 msgstr ""
 
-#: PartEffectRunner.gd:193
+#: PartEffectRunner.gd:207
 msgid "+%d damage (rolled %d-%d)"
 msgstr ""
 
-#: PartEffectRunner.gd:211
+#: PartEffectRunner.gd:225
 msgid "+%d damage (round %d)"
 msgstr ""
 
@@ -549,7 +553,7 @@ msgstr ""
 msgid "\n%d save game(s) of it are moved aside (user://campaign_saves/_removed), not deleted."
 msgstr ""
 
-#: PlayerInteractionController.gd:683
+#: PlayerInteractionController.gd:689
 msgid "\n%d successes x %d weapon damage"
 msgstr ""
 
@@ -557,11 +561,11 @@ msgstr ""
 msgid "\n\n%s gains the \"%s\" injury: put its card in your play area."
 msgstr ""
 
-#: PlayerInteractionController.gd:692
+#: PlayerInteractionController.gd:698
 msgid "\n\n%s has %d hitpoints left."
 msgstr ""
 
-#: PlayerInteractionController.gd:688
+#: PlayerInteractionController.gd:694
 msgid "\n\n%s is defeated! Remove it from the board."
 msgstr ""
 
@@ -597,23 +601,23 @@ msgstr ""
 msgid "\nAlso some crafting materials for the party: %s."
 msgstr ""
 
-#: PlayerInteractionController.gd:698
+#: PlayerInteractionController.gd:704
 msgid "\nAt the table: "
 msgstr ""
 
-#: PlayerInteractionController.gd:704
+#: PlayerInteractionController.gd:710
 msgid "\nConditions applied: %s"
 msgstr ""
 
-#: PlayerInteractionController.gd:685
+#: PlayerInteractionController.gd:691
 msgid "\nExposed: +%d damage"
 msgstr ""
 
-#: PlayerInteractionController.gd:710
+#: PlayerInteractionController.gd:716
 msgid "\nImmune to: %s"
 msgstr ""
 
-#: PlayerInteractionController.gd:681
+#: PlayerInteractionController.gd:687
 msgid "\nImmune! The attack does no damage.\n\n0 damage dealt"
 msgstr ""
 
@@ -621,7 +625,7 @@ msgstr ""
 msgid "\nIn development (a draft)"
 msgstr ""
 
-#: MissionPlayer.gd:2822 PlayerInteractionController.gd:690
+#: MissionPlayer.gd:2822 PlayerInteractionController.gd:696
 msgid "\nLoot for the party: %s."
 msgstr ""
 
@@ -633,7 +637,7 @@ msgstr ""
 msgid "\nNot installed yet - open it to install."
 msgstr ""
 
-#: PlayerInteractionController.gd:679
+#: PlayerInteractionController.gd:685
 msgid "\nResistance: -%d damage"
 msgstr ""
 
@@ -641,11 +645,11 @@ msgstr ""
 msgid "\nThe package was checked: it only contains game data."
 msgstr ""
 
-#: PlayerInteractionController.gd:677
+#: PlayerInteractionController.gd:683
 msgid "\nWeakness: +%d damage"
 msgstr ""
 
-#: PlayerInteractionController.gd:695
+#: PlayerInteractionController.gd:701
 msgid "\nWeapon parts and trinket: "
 msgstr ""
 
@@ -681,15 +685,19 @@ msgstr ""
 msgid "a hero"
 msgstr ""
 
-#: MissionRuntime.gd:32
+#: MissionRuntime.gd:35
 msgid "A hero is wounded"
 msgstr ""
 
-#: MissionRuntime.gd:34
+#: MissionRuntime.gd:38
 msgid "A monster escapes"
 msgstr ""
 
-#: MissionRuntime.gd:33
+#: MissionRuntime.gd:36
+msgid "A monster is attacked"
+msgstr ""
+
+#: MissionRuntime.gd:37
 msgid "A monster is defeated"
 msgstr ""
 
@@ -789,7 +797,7 @@ msgstr ""
 msgid "Affliction"
 msgstr ""
 
-#: PartEffectRunner.gd:270
+#: PartEffectRunner.gd:284
 msgid "affliction damage +%d this round"
 msgstr ""
 
@@ -885,7 +893,7 @@ msgstr ""
 msgid "At the table:"
 msgstr ""
 
-#: PlayerInteractionController.gd:714
+#: PlayerInteractionController.gd:720
 msgid "Attack"
 msgstr ""
 
@@ -893,11 +901,11 @@ msgstr ""
 msgid "attack %s"
 msgstr ""
 
-#: MonsterTemplate.gd:192
+#: MonsterTemplate.gd:212
 msgid "Attack abilities: %s"
 msgstr ""
 
-#: PartEffectRunner.gd:203 PartEffectRunner.gd:240
+#: PartEffectRunner.gd:217 PartEffectRunner.gd:254
 msgid "attack gains %s"
 msgstr ""
 
@@ -1197,7 +1205,7 @@ msgstr ""
 msgid "Converting models... %s (%s)"
 msgstr ""
 
-#: PartEffectRunner.gd:281
+#: PartEffectRunner.gd:295
 msgid "copies %s"
 msgstr ""
 
@@ -1313,7 +1321,7 @@ msgstr ""
 msgid "Damage %+d"
 msgstr ""
 
-#: PlayerInteractionController.gd:734 Weapon.gd:41
+#: PlayerInteractionController.gd:747 Weapon.gd:41
 msgid "damage %d"
 msgstr ""
 
@@ -1321,7 +1329,7 @@ msgstr ""
 msgid "damage +%d for good (now %d)"
 msgstr ""
 
-#: PartEffectRunner.gd:457
+#: PartEffectRunner.gd:471
 msgid "damage -%d"
 msgstr ""
 
@@ -1345,7 +1353,7 @@ msgstr ""
 msgid "Defeat."
 msgstr ""
 
-#: MissionPlayer.gd:2828 MissionRuntime.gd:1130
+#: MissionPlayer.gd:2828 MissionRuntime.gd:1147
 msgid "Defeated"
 msgstr ""
 
@@ -1353,7 +1361,7 @@ msgstr ""
 msgid "defense %+d until the end of the round (now %d)"
 msgstr ""
 
-#: MissionRuntime.gd:740
+#: MissionRuntime.gd:745
 msgid "defense +%d during this attack"
 msgstr ""
 
@@ -1361,31 +1369,31 @@ msgstr ""
 msgid "defense +%d for good (now %d)"
 msgstr ""
 
-#: PartEffectRunner.gd:459
+#: PartEffectRunner.gd:473
 msgid "defense -%d"
 msgstr ""
 
-#: PartEffectRunner.gd:262
+#: PartEffectRunner.gd:276
 msgid "defense -%d this round"
 msgstr ""
 
-#: MonsterTemplate.gd:193
+#: MonsterTemplate.gd:213
 msgid "Defense abilities: %s"
 msgstr ""
 
-#: PartEffectRunner.gd:183
+#: PartEffectRunner.gd:197
 msgid "defense ability deactivated for the next attack"
 msgstr ""
 
-#: PartEffectRunner.gd:183
+#: PartEffectRunner.gd:197
 msgid "defense ability deactivated until the end of the round"
 msgstr ""
 
-#: PlayerInteractionController.gd:578
+#: PlayerInteractionController.gd:584
 msgid "Defense ability deactivated."
 msgstr ""
 
-#: PartEffectRunner.gd:580
+#: PartEffectRunner.gd:594
 msgid "Defense ability: %s"
 msgstr ""
 
@@ -1485,7 +1493,7 @@ msgstr ""
 msgid "dual blades"
 msgstr ""
 
-#: PartEffectRunner.gd:532
+#: PartEffectRunner.gd:546
 msgid "each enemy suffers %d damage (trigger %d)"
 msgstr ""
 
@@ -1653,7 +1661,7 @@ msgstr ""
 msgid "Full screen (F11)"
 msgstr ""
 
-#: PartEffectRunner.gd:174
+#: PartEffectRunner.gd:188
 msgid "gains %s"
 msgstr ""
 
@@ -1753,7 +1761,7 @@ msgstr ""
 msgid "health"
 msgstr ""
 
-#: MissionRuntime.gd:1125
+#: MissionRuntime.gd:1142
 msgid "Healthy"
 msgstr ""
 
@@ -1769,7 +1777,7 @@ msgstr ""
 msgid "Heard: %s"
 msgstr ""
 
-#: MissionRuntime.gd:1129
+#: MissionRuntime.gd:1146
 msgid "Heavily wounded"
 msgstr ""
 
@@ -1841,11 +1849,11 @@ msgstr ""
 msgid "Ignos (fire)"
 msgstr ""
 
-#: PartEffectRunner.gd:361
+#: PartEffectRunner.gd:375
 msgid "immune to %s"
 msgstr ""
 
-#: MonsterTemplate.gd:191
+#: MonsterTemplate.gd:211
 msgid "Immune to conditions: %s"
 msgstr ""
 
@@ -1853,7 +1861,7 @@ msgstr ""
 msgid "Immune to: "
 msgstr ""
 
-#: MonsterTemplate.gd:190
+#: MonsterTemplate.gd:210
 msgid "Immune: %s"
 msgstr ""
 
@@ -2053,15 +2061,15 @@ msgstr ""
 msgid "Looking for shared campaigns…"
 msgstr ""
 
-#: MissionPlayer.gd:2661 MissionPlayer.gd:2666 MissionRuntime.gd:1478
+#: MissionPlayer.gd:2661 MissionPlayer.gd:2666 MissionRuntime.gd:1497
 msgid "Loot"
 msgstr ""
 
-#: MissionRuntime.gd:1474
+#: MissionRuntime.gd:1493
 msgid "Loot for the party: "
 msgstr ""
 
-#: MissionRuntime.gd:1611
+#: MissionRuntime.gd:1630
 msgid "Lucky Charm"
 msgstr ""
 
@@ -2077,11 +2085,11 @@ msgstr ""
 msgid "Lunge, no bite"
 msgstr ""
 
-#: MissionRuntime.gd:424
+#: MissionRuntime.gd:428
 msgid "Mage-Sight Goggles"
 msgstr ""
 
-#: MissionRuntime.gd:424
+#: MissionRuntime.gd:428
 msgid "Mage-Sight Goggles - %s gains an additional action!"
 msgstr ""
 
@@ -2101,7 +2109,7 @@ msgstr ""
 msgid "Materials"
 msgstr ""
 
-#: PartEffectRunner.gd:556
+#: PartEffectRunner.gd:570
 msgid "maximum health -%d (now %d)"
 msgstr ""
 
@@ -2113,7 +2121,7 @@ msgstr ""
 msgid "melee"
 msgstr ""
 
-#: MissionRuntime.gd:1434
+#: MissionRuntime.gd:1453
 msgid "Message"
 msgstr ""
 
@@ -2177,7 +2185,7 @@ msgstr ""
 msgid "Monster tactic"
 msgstr ""
 
-#: MissionRuntime.gd:891
+#: MissionRuntime.gd:907
 msgid "Monsters"
 msgstr ""
 
@@ -2341,7 +2349,7 @@ msgstr ""
 msgid "No description."
 msgstr ""
 
-#: PartEffectRunner.gd:481
+#: PartEffectRunner.gd:495
 msgid "no enemy to damage"
 msgstr ""
 
@@ -2533,7 +2541,7 @@ msgstr ""
 msgid "perform %s"
 msgstr ""
 
-#: MissionRuntime.gd:1603
+#: MissionRuntime.gd:1622
 msgid "Perform a %s test - how many successes?"
 msgstr ""
 
@@ -2557,7 +2565,7 @@ msgstr ""
 msgid "Place the monsters on the map as shown."
 msgstr ""
 
-#: MissionRuntime.gd:1900
+#: MissionRuntime.gd:1919
 msgid "Place your figure on one of the highlighted squares."
 msgstr ""
 
@@ -2605,7 +2613,7 @@ msgstr ""
 msgid "poison (Enfeebled)"
 msgstr ""
 
-#: MonsterTemplate.gd:197
+#: MonsterTemplate.gd:217
 msgid "Preferred targets: %s"
 msgstr ""
 
@@ -2661,11 +2669,11 @@ msgstr ""
 msgid "Random (from the name)"
 msgstr ""
 
-#: MissionPlayer.gd:2510 PlayerInteractionController.gd:736 Weapon.gd:45
+#: MissionPlayer.gd:2510 PlayerInteractionController.gd:749 Weapon.gd:45
 msgid "range %d"
 msgstr ""
 
-#: MonsterTemplate.gd:187
+#: MonsterTemplate.gd:207
 msgid "Range %d"
 msgstr ""
 
@@ -2673,7 +2681,7 @@ msgstr ""
 msgid "range %d, reach"
 msgstr ""
 
-#: MonsterTemplate.gd:187
+#: MonsterTemplate.gd:207
 msgid "Range %d, reach"
 msgstr ""
 
@@ -2753,7 +2761,7 @@ msgstr ""
 msgid "Resistance: %s"
 msgstr ""
 
-#: MonsterTemplate.gd:189
+#: MonsterTemplate.gd:209
 msgid "Resistant: %s"
 msgstr ""
 
@@ -2777,7 +2785,7 @@ msgstr ""
 msgid "Retreat"
 msgstr ""
 
-#: PartEffectRunner.gd:472
+#: PartEffectRunner.gd:486
 msgid "reveals weakness to %s"
 msgstr ""
 
@@ -2801,7 +2809,7 @@ msgstr ""
 msgid "Rules Reference"
 msgstr ""
 
-#: PlayerInteractionController.gd:739
+#: PlayerInteractionController.gd:752
 msgid "Rune"
 msgstr ""
 
@@ -3261,7 +3269,7 @@ msgstr ""
 msgid "The end"
 msgstr ""
 
-#: PartEffectRunner.gd:489
+#: PartEffectRunner.gd:503
 msgid "the enemy had less than %d health: defeated"
 msgstr ""
 
@@ -3273,7 +3281,7 @@ msgstr ""
 msgid "The files could not be written (error %d)."
 msgstr ""
 
-#: PartEffectRunner.gd:218
+#: PartEffectRunner.gd:232
 msgid "the first hero wounded this round has health %d instead"
 msgstr ""
 
@@ -3413,7 +3421,7 @@ msgstr ""
 msgid "The table camera could not take a photo: %s"
 msgstr ""
 
-#: PartEffectRunner.gd:168
+#: PartEffectRunner.gd:182
 msgid "the table carries it out"
 msgstr ""
 
@@ -3469,7 +3477,7 @@ msgstr ""
 msgid "This app ships without the game's art. If you own \"Descent: Legends of the Dark\", the real pictures, figures and game data can be copied from your own install. Nothing of the game is downloaded and nothing leaves this computer."
 msgstr ""
 
-#: MissionRuntime.gd:719
+#: MissionRuntime.gd:724
 msgid "this attack cannot damage it"
 msgstr ""
 
@@ -3565,11 +3573,11 @@ msgstr ""
 msgid "Toxos (decay)"
 msgstr ""
 
-#: PartEffectRunner.gd:564
+#: PartEffectRunner.gd:578
 msgid "trigger %d (every %dth: %d damage to every enemy)"
 msgstr ""
 
-#: PartEffectRunner.gd:562
+#: PartEffectRunner.gd:576
 msgid "trigger %d: %d damage to every enemy"
 msgstr ""
 
@@ -3577,7 +3585,7 @@ msgstr ""
 msgid "Trinket"
 msgstr ""
 
-#: PartEffectRunner.gd:129
+#: PartEffectRunner.gd:139
 msgid "Trinket %s: %s"
 msgstr ""
 
@@ -3669,11 +3677,11 @@ msgstr ""
 msgid "Use this calibration"
 msgstr ""
 
-#: MissionRuntime.gd:193
+#: MissionRuntime.gd:197
 msgid "Variable '%s' changed type - it has its default again."
 msgstr ""
 
-#: MissionRuntime.gd:189
+#: MissionRuntime.gd:193
 msgid "Variable '%s' no longer exists (it was %s)."
 msgstr ""
 
@@ -3777,11 +3785,11 @@ msgstr ""
 msgid "warhammer"
 msgstr ""
 
-#: PartEffectRunner.gd:381
+#: PartEffectRunner.gd:395
 msgid "weak to %s"
 msgstr ""
 
-#: MonsterTemplate.gd:188
+#: MonsterTemplate.gd:208
 msgid "Weak: %s"
 msgstr ""
 
@@ -3789,7 +3797,7 @@ msgstr ""
 msgid "Weakness"
 msgstr ""
 
-#: PartEffectRunner.gd:256
+#: PartEffectRunner.gd:270
 msgid "weakness damage +%d"
 msgstr ""
 
@@ -3805,11 +3813,11 @@ msgstr ""
 msgid "Weapon %d (%s)"
 msgstr ""
 
-#: PartEffectRunner.gd:320
+#: PartEffectRunner.gd:334
 msgid "weapon damage +%d"
 msgstr ""
 
-#: PartEffectRunner.gd:206
+#: PartEffectRunner.gd:220
 msgid "weapon part chances +%d%%"
 msgstr ""
 
@@ -3873,7 +3881,7 @@ msgstr ""
 msgid "Wound"
 msgstr ""
 
-#: MissionRuntime.gd:1127
+#: MissionRuntime.gd:1144
 msgid "Wounded"
 msgstr ""
 
@@ -3937,7 +3945,7 @@ msgstr ""
 msgid "Your table"
 msgstr ""
 
-#: MissionRuntime.gd:1900
+#: MissionRuntime.gd:1919
 msgid "{hero}: place your figure on one of the highlighted squares."
 msgstr ""
 
@@ -3955,31 +3963,31 @@ msgid_plural " (%d for %d players)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: PartEffectRunner.gd:253
+#: PartEffectRunner.gd:267
 msgid "+%d success"
 msgid_plural "+%d successes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: PlayerInteractionController.gd:656
+#: PlayerInteractionController.gd:662
 msgid "Fire / barricade: +%d success"
 msgid_plural "Fire / barricade: +%d successes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: PlayerInteractionController.gd:588
+#: PlayerInteractionController.gd:594
 msgid "Fire / barricade: the app adds %d success - do not add it yourself."
 msgid_plural "Fire / barricade: the app adds %d successes - do not add them yourself."
 msgstr[0] ""
 msgstr[1] ""
 
-#: PartEffectRunner.gd:496
+#: PartEffectRunner.gd:510
 msgid "lost %d status, %d damage"
 msgid_plural "lost %d statuses, %d damage"
 msgstr[0] ""
 msgstr[1] ""
 
-#: MissionRuntime.gd:1611
+#: MissionRuntime.gd:1630
 msgid "Lucky Charm: %d extra success is added to %s's result."
 msgid_plural "Lucky Charm: %d extra successes are added to %s's result."
 msgstr[0] ""

@@ -94,6 +94,14 @@ static func useful(mission: MissionData, runtime: MissionRuntime) -> Dictionary:
 		effect_writes(monster.defeat_effects, vars, {})
 		if _hits(vars, needed):
 			monsters[monster.id] = true
+		for trigger in mission.triggers:  # or a trigger on attacking / defeating it is what helps
+			if not MissionRuntime.picks_monsters(trigger) or (trigger.one_shot and trigger.already_fired) \
+					or not MissionRuntime.selects_monster(trigger, monster):
+				continue
+			var attack_vars := {}
+			effect_writes(trigger.effects, attack_vars, {})
+			if _hits(attack_vars, needed):
+				monsters[monster.id] = true
 	return {"needed": needed, "actions": actions, "monsters": monsters}
 
 
@@ -189,7 +197,8 @@ static func _writers(mission: MissionData, runtime: MissionRuntime, name: String
 		var vars := {}
 		effect_writes(monster.defeat_effects, vars, {})
 		if vars.has(name):
-			lines.append("set by defeating %s - it is still alive (%d hitpoints)" % [monster.display_name(), monster.hitpoints])
+			lines.append("set by defeating %s - it is still alive (%d hitpoints%s)" % [monster.display_name(), monster.hitpoints,
+				"" if monster.can_be_attacked() else ", unaware and cannot be attacked"])
 	if lines.is_empty():
 		lines.append("nothing on the board now can change it (a monster's defeat effect not spawned yet, or nothing sets it at all)")
 	return lines

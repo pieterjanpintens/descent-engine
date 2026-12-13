@@ -2964,6 +2964,12 @@ msgstr "Pro tento lektvar už nezbývá žádná karta."
 msgid "No card left: brewing turns a basic one over."
 msgstr "Nezbývá žádná karta: vařením se otočí jedna základní."
 
+msgid "A monster is attacked"
+msgstr "Nestvůra je napadena"
+
+msgid "%s is unaware and cannot be attacked."
+msgstr "%s nic netuší a nelze na něj zaútočit."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d pro %d hráče)"

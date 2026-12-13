@@ -150,6 +150,7 @@ func _build_trigger_block(trigger: MissionTrigger) -> Control:
 	event_option.select(event_ids.find(trigger.event_id))
 	event_option.item_selected.connect(func(index: int):
 		_commit_field("Edit trigger event", func(): trigger.event_id = event_ids[index])
+		_rebuild_rows()
 	)
 	when_row.add_child(event_option)
 
@@ -169,6 +170,7 @@ func _build_trigger_block(trigger: MissionTrigger) -> Control:
 		or_option.select(or_ids.find(current))
 		or_option.item_selected.connect(func(index: int):
 			_commit_field("Edit trigger event", func(): trigger.extra_event_ids[extra_index] = or_ids[index])
+			_rebuild_rows()
 		)
 		or_row.add_child(or_option)
 		var or_remove := Button.new()
@@ -197,11 +199,16 @@ func _build_trigger_block(trigger: MissionTrigger) -> Control:
 	)
 	or_box.add_child(add_or)
 
+	# "A monster is attacked / defeated" can be narrowed down to some monsters.
+	var monster_row := _build_monster_row(trigger)
+	box.add_child(monster_row)
+
 	var update_when := func():
 		var event_mode: bool = kind_option.selected == 1
 		checkpoint_option.visible = not event_mode
 		event_option.visible = event_mode
 		or_box.visible = event_mode
+		monster_row.visible = event_mode and MissionRuntime.picks_monsters(trigger)
 	update_when.call()
 	kind_option.item_selected.connect(func(index: int):
 		_commit_field("Edit trigger kind", func():
@@ -217,7 +224,7 @@ func _build_trigger_block(trigger: MissionTrigger) -> Control:
 			event_option.select(0 if not event_ids.is_empty() else -1)
 		else:
 			checkpoint_option.select(checkpoint_ids.find(RoundCheckpoint.Checkpoint.BEFORE_PLAYER_PHASE))
-		update_when.call()
+		_rebuild_rows()  # the monster picker follows the new event
 	)
 
 	var spacer := Control.new()
@@ -280,6 +287,73 @@ func _build_trigger_block(trigger: MissionTrigger) -> Control:
 	box.add_child(add_effect_button)
 
 	return panel
+
+
+## The "Which monster:" picker of a trigger on a monster event (attacked / defeated): any, a monster group, a spawn area or a name - one at a time.
+func _build_monster_row(trigger: MissionTrigger) -> Control:
+	var row := HBoxContainer.new()
+	row.add_child(_label("Which monster:"))
+	var option := OptionButton.new()
+	option.tooltip_text = "The trigger only reacts to these monsters"
+	row.add_child(option)
+	var targets: Array = []  # [kind, value] per entry
+	_fill_monster_targets(option, targets, trigger)
+	# a group / spawn area / monster made in an effect's window since this block was built is listed when the picker opens
+	option.get_popup().about_to_popup.connect(func(): _fill_monster_targets(option, targets, trigger))
+	option.item_selected.connect(func(index: int):
+		var picked: Array = targets[index]
+		_commit_field("Edit which monster", func():
+			trigger.monster_group_id = picked[1] if picked[0] == "group" else ""
+			trigger.monster_spawn_id = picked[1] if picked[0] == "area" else ""
+			trigger.monster_name = picked[1] if picked[0] == "name" else ""
+		)
+	)
+	return row
+
+
+func _fill_monster_targets(option: OptionButton, targets: Array, trigger: MissionTrigger) -> void:
+	option.clear()
+	targets.clear()
+	option.add_item("Any monster")
+	targets.append(["", ""])
+	for group in _mission.monster_groups:
+		option.add_item("Group: %s" % group.display_name())
+		targets.append(["group", group.id])
+	for index in _mission.monster_spawns.size():
+		var area: MonsterSpawn = _mission.monster_spawns[index]
+		option.add_item("Spawned at: %s" % (area.reference_name if area.reference_name != "" else "Monster Spawn %d" % (index + 1)))
+		targets.append(["area", area.id])
+	var names: Array[String] = []
+	for template in _mission.collect_monster_templates():
+		var monster_name: String = template.custom_name if template.custom_name != "" else template.full_name()
+		if not names.has(monster_name):
+			names.append(monster_name)
+	names.sort()
+	for monster_name in names:
+		option.add_item("Named: %s" % monster_name)
+		targets.append(["name", monster_name])
+
+	var kind := ""
+	var value := ""
+	if trigger.monster_group_id != "":
+		kind = "group"
+		value = trigger.monster_group_id
+	elif trigger.monster_spawn_id != "":
+		kind = "area"
+		value = trigger.monster_spawn_id
+	elif trigger.monster_name != "":
+		kind = "name"
+		value = trigger.monster_name
+	var selected := -1
+	for index in targets.size():
+		if targets[index][0] == kind and targets[index][1] == value:
+			selected = index
+	if selected < 0:  # deleted or renamed since: keep it visible, so nothing is silently changed
+		var missing := {"group": "(a group that no longer exists)", "area": "(a spawn area that no longer exists)", "name": "Named: %s (no such monster)" % value}
+		option.add_item(missing[kind])
+		targets.append([kind, value])
+		selected = targets.size() - 1
+	option.select(selected)
 
 
 func _on_add_trigger_pressed() -> void:

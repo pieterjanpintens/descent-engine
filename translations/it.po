@@ -2964,6 +2964,12 @@ msgstr "Non ci sono più carte per questa pozione."
 msgid "No card left: brewing turns a basic one over."
 msgstr "Non ci sono più carte: preparandola si gira una carta base."
 
+msgid "A monster is attacked"
+msgstr "Un mostro viene attaccato"
+
+msgid "%s is unaware and cannot be attacked."
+msgstr "%s è ignaro e non può essere attaccato."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d per %d giocatore)"

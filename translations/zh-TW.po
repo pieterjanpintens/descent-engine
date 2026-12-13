@@ -2964,6 +2964,12 @@ msgstr "這種藥水已經沒有多餘的卡牌了。"
 msgid "No card left: brewing turns a basic one over."
 msgstr "沒有多餘的卡牌：煉製會將一張基礎卡翻面。"
 
+msgid "A monster is attacked"
+msgstr "一個怪物受到攻擊"
+
+msgid "%s is unaware and cannot be attacked."
+msgstr "%s毫無察覺，無法被攻擊。"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] "（%d，%d 名玩家時）"

@@ -12,6 +12,8 @@ var folder: String = ""  ## MonsterDisplay.REAL_MONSTERS `folder`, e.g. "wolf"
 var base_template_name: String = ""
 var chip: int = MonsterChip.Chip.YELLOW  ## which colour chip is on its base
 var custom_name: String = ""  ## empty = generic type name
+## Every name it goes by, in every language its template has one (MonsterTemplate.all_names()) - what a name filter is compared with.
+var known_names: Array[String] = []
 ## Added around the name (already combined from the monster's own and its
 ## templates', see MonsterTemplate.resolve()): "Shady " + name + " of the Shadowguild".
 var name_prefix: String = ""
@@ -98,6 +100,8 @@ var unaware: bool = false
 var wake_conditions: Array[Condition] = []
 var wake_on_attack: bool = true
 var wake_on_status: bool = true
+## No hero attacks on it while it is unaware (Effect.spawn_blocks_attacks); means nothing once it is awake.
+var blocks_attacks: bool = false
 ## All monsters one Spawn Monsters effect created share a batch number (0 = none); `spawn_group_id` is the MonsterGroup they came from and
 ## `spawn_area_id` the MonsterSpawn they appeared at - what a Wake Monsters effect can aim at.
 var spawn_batch: int = 0
@@ -110,6 +114,11 @@ var placed: bool = false
 var size: int = 1
 ## Story bot hint copied from MonsterTemplate.bot_focus: the bot attacks this monster first. The game ignores it.
 var bot_focus: bool = false
+
+
+## False for an unaware monster the heroes are not allowed to attack yet. Only hero attacks: effects and the monster manage dialog still reach it.
+func can_be_attacked() -> bool:
+	return not (unaware and blocks_attacks)
 
 
 ## The defense as it is NOW: `defense` minus this round's reduction, never below 0.
@@ -186,6 +195,16 @@ func display_name() -> String:
 	return name_prefix + base + name_postfix
 
 
+## Is `wanted` its name (in any language, ignoring case): the custom name, or the full name with prefix and postfix?
+func is_named(wanted: String) -> bool:
+	var key := wanted.strip_edges().to_lower()
+	if key == "":
+		return false
+	if key == display_name().to_lower() or key == custom_name.to_lower():
+		return true
+	return known_names.any(func(known: String) -> bool: return known.to_lower() == key)
+
+
 ## The prepared tactic, or null.
 func current_tactic() -> MonsterTactic:
 	return tactics[prepared_tactic] if prepared_tactic >= 0 and prepared_tactic < tactics.size() else null
@@ -214,7 +233,7 @@ func defense_ability_text(after: bool) -> String:
 ## field; a save just carries a Dictionary of these fields instead.
 func to_dict() -> Dictionary:
 	return {
-		"id": id, "folder": folder, "base_template_name": base_template_name, "chip": chip, "custom_name": custom_name, "name_prefix": name_prefix, "name_postfix": name_postfix,
+		"id": id, "folder": folder, "base_template_name": base_template_name, "chip": chip, "custom_name": custom_name, "known_names": known_names.duplicate(), "name_prefix": name_prefix, "name_postfix": name_postfix,
 		"hitpoints": hitpoints, "max_hitpoints": max_hitpoints, "level": level, "defense": defense, "speed": speed,
 		"weaknesses": weaknesses.duplicate(), "resistances": resistances.duplicate(), "immunities": immunities.duplicate(),
 		"known_weaknesses": known_weaknesses.duplicate(), "known_resistances": known_resistances.duplicate(), "known_immunities": known_immunities.duplicate(),
@@ -226,7 +245,7 @@ func to_dict() -> Dictionary:
 		"attack_power": attack_power, "attack_range": attack_range, "attack_reach": attack_reach,
 		"attack_abilities": _to_dicts(attack_abilities), "defense_abilities": _to_dicts(defense_abilities),
 		"target_rules": _to_dicts(target_rules), "forced_target_rule": forced_target_rule.to_dict() if forced_target_rule != null else {}, "confused_actions": _to_dicts(confused_actions), "loot": _to_dicts(loot), "defeat_text": defeat_text, "defeat_effects": defeat_effects.duplicate(), "prepared_tactic": prepared_tactic, "tactics": _to_dicts(tactics),
-			"unaware": unaware, "wake_conditions": wake_conditions.duplicate(), "wake_on_attack": wake_on_attack, "wake_on_status": wake_on_status, "bot_focus": bot_focus,
+			"unaware": unaware, "wake_conditions": wake_conditions.duplicate(), "wake_on_attack": wake_on_attack, "wake_on_status": wake_on_status, "blocks_attacks": blocks_attacks, "bot_focus": bot_focus,
 			"spawn_batch": spawn_batch, "spawn_group_id": spawn_group_id, "spawn_area_id": spawn_area_id,
 			"position": [position.x, position.y, position.z], "placed": placed, "size": size,
 	}
@@ -239,6 +258,8 @@ static func from_dict(d: Dictionary) -> RuntimeMonster:
 	m.base_template_name = d.get("base_template_name", "")
 	m.chip = d.get("chip", MonsterChip.Chip.YELLOW)
 	m.custom_name = d.get("custom_name", "")
+	for known in d.get("known_names", []):
+		m.known_names.append(str(known))
 	m.name_prefix = d.get("name_prefix", "")
 	m.name_postfix = d.get("name_postfix", "")
 	m.hitpoints = d.get("hitpoints", 20)
@@ -301,6 +322,7 @@ static func from_dict(d: Dictionary) -> RuntimeMonster:
 			m.wake_conditions.append(entry)
 	m.wake_on_attack = bool(d.get("wake_on_attack", true))
 	m.wake_on_status = bool(d.get("wake_on_status", true))
+	m.blocks_attacks = bool(d.get("blocks_attacks", false))
 	m.bot_focus = bool(d.get("bot_focus", false))
 	m.spawn_batch = int(d.get("spawn_batch", 0))
 	m.spawn_group_id = str(d.get("spawn_group_id", ""))

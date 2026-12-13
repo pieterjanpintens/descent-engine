@@ -1,2 +1,4 @@
 1055|Ehhez a bájitalhoz nincs több kártya.
 1056|Nincs több kártya: a főzés átfordít egy alapkártyát.
+1057|Egy szörnyet megtámadnak
+1058|%s nem sejt semmit, és nem támadható meg.

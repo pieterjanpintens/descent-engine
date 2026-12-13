@@ -503,6 +503,12 @@ func interact(hero_slot: int, entry: InteractableEntry) -> void:
 func attack(hero_slot: int, monster: RuntimeMonster, weapon_text: String = "", preset_successes: int = -1) -> void:
 	if mission_runtime == null:
 		return
+	if not monster.can_be_attacked():  # an unaware monster whose spawn effect blocks attacks
+		var shown_name := monster.display_name()
+		var chip: int = monster.chip
+		await dialog.ask_ok(func() -> String:
+			return tr("%s is unaware and cannot be attacked.") % (tr("%s (%s chip)") % [shown_name, MonsterChip.display_name(chip)]))
+		return
 	visible = false  # hero bar out of the way of the full-screen combat views
 	await _attack(hero_slot, monster, weapon_text, preset_successes)
 	visible = true
@@ -712,6 +718,13 @@ func _attack(hero_slot: int, monster: RuntimeMonster, weapon_text: String, prese
 	# The result is shown on the combat screen itself (calculation, health bar,
 	# revealed weaknesses); the text below is what the quest log keeps.
 	await dialog.ask_attack_outcome(cfg, post_cfg, r, make_text, "Attack")
+	# "When a monster is attacked" triggers, once the table has seen the outcome.
+	if mission_runtime.listens_for_attack(monster):
+		visible = true  # the hero bar is back while their effects run
+		var objective := await mission_runtime.fire_monster_attacked(monster, hero_name)
+		objectives_progressed.emit()
+		if objective != null:
+			game_over_requested.emit(objective)
 
 
 ## The hero's art for weapon slot `weapon_index` in CombatView's key naming

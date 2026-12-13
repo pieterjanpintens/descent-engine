@@ -1,2 +1,4 @@
 1055|Für diesen Trank ist keine Karte mehr übrig.
 1056|Keine Karte mehr übrig: Beim Brauen wird eine einfache umgedreht.
+1057|Ein Monster wird angegriffen
+1058|%s ist ahnungslos und kann nicht angegriffen werden.

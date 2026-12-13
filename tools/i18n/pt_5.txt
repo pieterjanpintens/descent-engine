@@ -1,2 +1,4 @@
 1055|Não há mais cartas para esta poção.
 1056|Não há mais cartas: ao preparar, uma carta básica é virada.
+1057|Um monstro é atacado
+1058|%s está desatento e não pode ser atacado.

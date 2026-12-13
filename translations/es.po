@@ -2964,6 +2964,12 @@ msgstr "No queda ninguna carta para esta poción."
 msgid "No card left: brewing turns a basic one over."
 msgstr "No queda ninguna carta: al preparar se da la vuelta a una básica."
 
+msgid "A monster is attacked"
+msgstr "Un monstruo es atacado"
+
+msgid "%s is unaware and cannot be attacked."
+msgstr "%s está desprevenido y no se puede atacar."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d para %d jugador)"

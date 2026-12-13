@@ -2964,6 +2964,12 @@ msgstr "Plus de carte pour cette potion."
 msgid "No card left: brewing turns a basic one over."
 msgstr "Plus de carte : la préparation retourne une carte de base."
 
+msgid "A monster is attacked"
+msgstr "Un monstre est attaqué"
+
+msgid "%s is unaware and cannot be attacked."
+msgstr "%s est inconscient et ne peut pas être attaqué."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d pour %d joueur)"

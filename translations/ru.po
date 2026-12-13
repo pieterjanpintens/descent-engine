@@ -2964,6 +2964,12 @@ msgstr "Карт этого зелья больше не осталось."
 msgid "No card left: brewing turns a basic one over."
 msgstr "Свободных карт нет: при варке переворачивается одна обычная."
 
+msgid "A monster is attacked"
+msgstr "Монстр атакован"
+
+msgid "%s is unaware and cannot be attacked."
+msgstr "%s не замечает героев, и его нельзя атаковать."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d для %d игрока)"
