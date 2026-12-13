@@ -7747,7 +7747,7 @@ A one-page site in `docs/index.html` (+ `docs/site/`: screenshots, logo, Cinzel 
 (https://pieterjanpintens.github.io/descent-engine/). `docs/site/.gdignore` keeps Godot from importing the pictures. Screenshots show art imported from the author's
 own copy of the game (the author's decision) and the page says so; no card texts in `data/`. Download buttons point at `releases/latest/download/Descent-Engine-<platform>.zip`,
 so the release file names must not change. Screenshots and the tour video were made with throwaway scenes run against a COPY of the user data folder (`APPDATA` pointed elsewhere);
-the video used Godot's `--write-movie` with Piper voices whose model cards say public domain (John, Kristin - not Lessac). No video link on the page yet.
+the video used Godot's `--write-movie` with Piper voices whose model cards say public domain (John, Kristin - not Lessac). The tour (https://youtu.be/zA2rsoj5l8U) is embedded at the top through youtube-nocookie.
 
 ## Hard-won Godot 4 / GDScript lessons
 

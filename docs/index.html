@@ -37,6 +37,7 @@
 	.note { font-size: 14px; color: var(--soft); margin-top: 14px; }
 
 	figure { margin: 0; }
+	.video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 10px; }
 	figure img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); }
 	figcaption { color: var(--soft); font-size: 14px; text-align: center; margin-top: 10px; }
 
@@ -81,18 +82,23 @@
 		<p>A free companion app for <em>Descent: Legends of the Dark</em>. Make missions and whole campaigns, test them before your friends arrive, and let the app run the evening.</p>
 		<div class="buttons">
 			<a class="button" href="#start">Download</a>
-			<a class="button ghost" href="#table">See it at the table</a>
+			<a class="button ghost" href="#tour">Watch the tour</a>
 		</div>
 		<p class="note">Windows, macOS and Linux. Free and open source. You need the board game.</p>
 	</header>
 
-	<figure>
-		<img src="site/play.jpg" alt="A mission being played: the 3D table with stone floors and pillars, hero portraits and monster cards">
-		<figcaption>Screenshots show art imported from your own copy of the official app. Without the import you see simple placeholders.</figcaption>
+	<figure id="tour">
+		<iframe class="video" src="https://www.youtube-nocookie.com/embed/zA2rsoj5l8U" title="A tour of Ascent" loading="lazy"
+			referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+		<figcaption>A tour in under two minutes. It shows art imported from your own copy of the official app; without the import you see simple placeholders.</figcaption>
 	</figure>
 
 	<section id="table">
 		<h2>At the table</h2>
+		<figure style="margin-bottom: 46px;">
+			<img src="site/play.jpg" alt="A mission being played: the 3D table with stone floors and pillars, hero portraits and monster cards">
+			<figcaption>The table as you play it: the map, your heroes and the monsters on the board.</figcaption>
+		</figure>
 		<div class="split">
 			<div>
 				<h3>Drag a hero onto a monster</h3>
