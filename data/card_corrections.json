@@ -1,0 +1,19 @@
+{
+	"format": 1,
+	"notes": "Where the printed cards and the game export differ, the card is right. Each entry replaces part of one English text of the export (ItemData.load_texts).",
+	"corrections": [
+		{"key": "CSM_ANTIDOTE_POTION_UPGRADED_DESC", "find": "up to 3 ", "replace": "up to 4 "},
+		{"key": "CSM_WARRIOR_BREATH", "find": "Warrior Breath", "replace": "Warrior's Breath"},
+		{"key": "CSM_WARRIOR_BREATH_UPGRADED", "find": "Warrior Breath", "replace": "Warrior's Breath"},
+		{"key": "WEAPON_ABILITY_A_CROSSBOW_4+", "find": "you may <style=Term><link=TERM_SHIFT>", "replace": "<style=Term><link=TERM_SHIFT>"},
+		{"key": "LEGEND_VAERIX_1A", "find": "Truth Speaker", "replace": "Truth Teller"},
+		{"key": "ARMOR_2_DESC", "find": "you may <style=Term><link=TERM_SCARRED>", "replace": "<style=Term><link=TERM_SCARRED>"},
+		{"key": "ARMOR_2_UPGRADED_DESC", "find": "you may <style=Term><link=TERM_SCARRED>", "replace": "<style=Term><link=TERM_SCARRED>"},
+		{"key": "ARMOR_25_DESC", "find": "After the defense", "replace": "After your defense"},
+		{"key": "ARMOR_25_UPGRADED_DESC", "find": "After the defense", "replace": "After your defense"},
+		{"key": "ARMOR_6", "find": "Wayfarers Leather", "replace": "Wayfarer's Leather"},
+		{"key": "ARMOR_6_UPGRADED", "find": "Wayfarers Leather", "replace": "Wayfarer's Leather"},
+		{"key": "ARMOR_14", "find": "Seven Button Vest", "replace": "Seven-Button Vest"},
+		{"key": "ARMOR_14_UPGRADED", "find": "Seven Button Vest", "replace": "Seven-Button Vest"}
+	]
+}

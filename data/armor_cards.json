@@ -1,0 +1,33 @@
+{
+	"format": 1,
+	"notes": "What the physical armor cards print and the game files do not: the keywords and the badge (health = the heart, defense_success / defense_surge = the shield). Keyed by the game's armor id; 'upgraded_' = the + side. Name, weight class, price and rule text come from the user's own export (ArmorData).",
+	"armors": {
+		"ARMOR_1": {"name": "Duskplate", "traits": ["Moonforged", "Plate"], "badge": {"defense_success": 1}, "upgraded_badge": {"defense_success": 1}},
+		"ARMOR_20": {"name": "Spire", "traits": ["Defiant", "Pauldrons"], "badge": null, "upgraded_badge": {"defense_success": 1}},
+		"ARMOR_2": {"name": "Plate of the Bloodstone", "traits": ["Menacing", "Plate", "Tainted"], "badge": {"defense_success": 1}, "upgraded_badge": {"defense_success": 1}},
+		"ARMOR_19": {"name": "Monument Plate", "traits": ["Archaut", "Plate"], "badge": {"defense_success": 1}, "upgraded_badge": {"defense_surge": 1}},
+		"ARMOR_27": {"name": "Scout's Leathers", "traits": ["Gloaming", "Leather"], "badge": null, "upgraded_badge": {"health": 2}},
+		"ARMOR_23": {"name": "Scholar's Robe", "traits": ["Greyhaven", "Robe"], "badge": null, "upgraded_badge": {"health": 1}},
+		"ARMOR_4": {"name": "Memorium", "traits": ["Defiant", "Pauldrons"], "badge": null, "upgraded_badge": {"defense_success": 1}},
+		"ARMOR_24": {"name": "Glimmer Hood", "traits": ["Restless", "Robe"], "badge": null, "upgraded_badge": null},
+		"ARMOR_21": {"name": "Lightkeeper's Cuirass", "traits": ["Plate", "Sunforged"], "badge": {"defense_success": 1}, "upgraded_badge": {"defense_surge": 1}},
+		"ARMOR_15": {"name": "Imperceptible Cape", "traits": ["Moonforged", "Robe"], "badge": null, "upgraded_badge": {"health": 1}},
+		"ARMOR_25": {"name": "Crossroads", "traits": ["Archaut", "Leather", "Restless"], "badge": {"health": 1}, "upgraded_badge": {"health": 2}},
+		"ARMOR_26": {"name": "Delver's Chain", "traits": ["Delver", "Mail"], "badge": {"health": 1}, "upgraded_badge": {"health": 1}},
+		"ARMOR_5": {"name": "Dawnwalker Plate", "traits": ["Majestic", "Plate", "Sunforged"], "badge": {"defense_success": 1}, "upgraded_badge": {"defense_success": 1}},
+		"ARMOR_8": {"name": "Undertaker's Coat", "traits": ["Leather", "Menacing", "Tainted"], "badge": {"health": 1}, "upgraded_badge": {"health": 1}},
+		"ARMOR_16": {"name": "Robe of Camaraderie", "traits": ["Majestic", "Robe", "Skyborn"], "badge": {"health": 1}, "upgraded_badge": {"health": 1}},
+		"ARMOR_9": {"name": "Slayer Leather", "traits": ["Leather", "Menacing"], "badge": {"health": 2}, "upgraded_badge": {"health": 2}},
+		"ARMOR_6": {"name": "Wayfarer's Leather", "traits": ["Leather", "Restless"], "badge": {"health": 1}, "upgraded_badge": {"health": 1}},
+		"ARMOR_10": {"name": "Stalwart Mail", "traits": ["Mail", "Sunforged"], "badge": {"health": 1}, "upgraded_badge": {"health": 2}},
+		"ARMOR_22": {"name": "Deep Elf Cowl", "traits": ["Delver", "Robe"], "badge": null, "upgraded_badge": {"health": 1}},
+		"ARMOR_7": {"name": "Stormring Mail", "traits": ["Mail", "Restless"], "badge": {"health": 1}, "upgraded_badge": {"health": 2}},
+		"ARMOR_11": {"name": "Sieging Doublet", "traits": ["Gloaming", "Tunic"], "badge": {"health": 1}, "upgraded_badge": {"health": 2}},
+		"ARMOR_3": {"name": "Skykeepers", "traits": ["Highmont", "Pauldrons"], "badge": null, "upgraded_badge": {"defense_success": 1}},
+		"ARMOR_18": {"name": "Cloak of Sorrow", "traits": ["Gloaming", "Robe"], "badge": {"health": 1}, "upgraded_badge": {"health": 1}},
+		"ARMOR_14": {"name": "Seven-Button Vest", "traits": ["Fortune", "Tunic"], "badge": null, "upgraded_badge": {"defense_success": 1}},
+		"ARMOR_12": {"name": "Noble Attire", "traits": ["Elegant", "Highmont", "Tunic"], "badge": {"health": 1}, "upgraded_badge": {"health": 2}},
+		"ARMOR_13": {"name": "Sinister Robe", "traits": ["Robe", "Tainted"], "badge": null, "upgraded_badge": null},
+		"ARMOR_17": {"name": "Tarianor Tunic", "traits": ["Restless", "Tunic"], "badge": {"health": 1}, "upgraded_badge": {"health": 2}}
+	}
+}

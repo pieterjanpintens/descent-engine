@@ -147,6 +147,35 @@ const COLOR_INDICATOR_COUNTS: Dictionary = {
 }
 
 
+## Physical potion cards per consumable (author's counts, 2026-12-13), keyed by the base id - the "+" side is the back of the same card,
+## so both sides share the count. Not listed = 1. The Alchemist can't brew past it (CampaignState.has_free_card()).
+const CONSUMABLE_COUNTS: Dictionary = {
+	# Common
+	"CSM_ANTIDOTE_POTION": 4,
+	"CSM_FIRE_GRENADE": 4,
+	"CSM_FOCUS_POTION": 4,
+	"CSM_GLITTERDUST": 4,
+	"CSM_MIASMA_GRENADE": 4,
+	"CSM_RABBITFOOT_POTION": 4,
+	"CSM_VIGOR_POTION": 4,
+	# Limited
+	"CSM_CRIMSON_POTION": 2,
+	"CSM_EFFICACIOUS": 2,
+	"CSM_GUARDIAN_POTION": 2,
+	"CSM_MAGE_DUST": 2,
+	"CSM_ROGUE_SWEAT": 2,
+	"CSM_SMOKE_BOMB": 2,
+	"CSM_STALWART": 2,
+	"CSM_WARRIOR_BREATH": 2,
+	"CSM_WHIRLWIND": 2,
+}
+
+
+## Physical copies of a consumable card; takes a base or a "_PLUS" id.
+func get_consumable_count(id: String) -> int:
+	return CONSUMABLE_COUNTS.get(id.trim_suffix("_PLUS"), 1)
+
+
 func get_color_indicator_count(color: String) -> int:
 	return COLOR_INDICATOR_COUNTS.get(color, -1)
 

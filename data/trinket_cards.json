@@ -1,0 +1,26 @@
+{
+	"format": 1,
+	"notes": "What the physical trinket cards print and the game files do not: the keywords. Keyed by the game's trinket id; 'upgraded_traits' only where the + side differs. Name, price and rule text come from the user's own export (TrinketData).",
+	"trinkets": {
+		"TRINKET1_ID": {"name": "Bloodthirsty Bracers", "traits": ["Menacing", "Restless", "Tainted"]},
+		"TRINKET2_ID": {"name": "Brew Basket", "traits": ["Living", "Restless"]},
+		"TRINKET3_ID": {"name": "Dead Man's Compass", "traits": ["Fortune", "Restless"]},
+		"TRINKET4_ID": {"name": "Horn of Courage", "traits": ["Defiant", "Gloaming"]},
+		"TRINKET5_ID": {"name": "Ironbound Rune", "traits": ["Defiant", "Rune"]},
+		"TRINKET6_ID": {"name": "Lucky Charm", "traits": ["Fortune"]},
+		"TRINKET7_ID": {"name": "Mana Weave", "traits": ["Rune"]},
+		"TRINKET8_ID": {"name": "Shadow Bracers", "traits": ["Moonforged"]},
+		"TRINKET9_ID": {"name": "Stormbound Pendant", "traits": ["Elegant", "Skyborn"]},
+		"TRINKET10_ID": {"name": "Undying Skull", "traits": ["Deathborn", "Restless", "Tainted"]},
+		"TRINKET11_ID": {"name": "Wanderer's Stone", "traits": ["Restless", "Rune"]},
+		"TRINKET12_ID": {"name": "War Rune", "traits": ["Majestic", "Rune"]},
+		"TRINKET13_ID": {"name": "Bolt of Blood", "traits": ["Menacing", "Rune"]},
+		"TRINKET15_ID": {"name": "Cracked Mirror", "traits": ["Elegant", "Gloaming"]},
+		"TRINKET16_ID": {"name": "Fae Crystal", "traits": ["Elegant", "Greywood"]},
+		"TRINKET17_ID": {"name": "Heart Thorn Root", "traits": ["Deathborn", "Living", "Tainted"]},
+		"TRINKET18_ID": {"name": "Mage-Sight Goggles", "traits": ["Greyhaven"]},
+		"TRINKET19_ID": {"name": "Prescient Charm", "traits": ["Elegant", "Fortune"]},
+		"TRINKET20_ID": {"name": "Rusted Nail", "traits": ["Tainted"]},
+		"TRINKET21_ID": {"name": "Tarnished Brooch", "traits": ["Inert"], "upgraded_traits": ["Awakened"]}
+	}
+}

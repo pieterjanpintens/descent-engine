@@ -1,0 +1,2 @@
+1055|Plus de carte pour cette potion.
+1056|Plus de carte : la préparation retourne une carte de base.

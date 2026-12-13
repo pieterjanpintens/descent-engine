@@ -32,11 +32,10 @@ static func make(weapon_name: String, damage: int, types: Array[int], weapon_ran
 ## SPECIFIC named weapon fills it is a free pick from every item of that
 ## type (see WEAPONS_BY_TYPE below) - "all swords fall under the sword
 ## dropdown" was the exact request, so a type is shared globally across
-## every hero who has a slot of it (Galaden and Brynn both have a "Sword"
-## slot, and both pick from the SAME pool, not separate per-hero lists).
+## every hero who has a slot of it, not as separate per-hero lists).
 const HERO_WEAPON_TYPES: Array = [
 	["Gloves", "Throwing Knives"],       # Chance
-	["Bow", "Sword"],                    # Galaden - swapped 2026-09-28, acti/actii mismatch confirmed visually
+	["Bow", "Dual Blades"],              # Galaden - swapped 2026-09-28 (acti/actii); Dual Blades (not Sword), per their cards and the game data
 	["Sword", "Warhammer"],              # Brynn - swapped 2026-09-28, acti/actii mismatch confirmed visually
 	["Spear", "War Bell"],               # Vaerix - swapped 2026-09-28, acti/actii mismatch confirmed visually; Spear (not Staff) 2026-10-13
 	["Hammer", "Crossbow"],              # Kehli
@@ -51,6 +50,7 @@ const WEAPONS_BY_TYPE: Dictionary = {
 	"Gloves": ["Iron Knuckles", "Spiked Gauntlets", "Shadow Fists"],
 	"Throwing Knives": ["Rusty Knives", "Silver Darts", "Assassin's Edge"],
 	"Sword": ["Iron Longsword", "Silverblade", "Kingsbane"],
+	"Dual Blades": ["Twin Daggers", "Moonlit Blades", "Viper Fangs"],
 	"Bow": ["Hunter's Bow", "Longshot Bow", "Windwhisper Bow"],
 	"Warhammer": ["Stonebreaker", "Skullcrusher", "Dawnhammer"],
 	"War Bell": ["Bronze War Bell", "Chiming Doom", "Resonant Toll"],
@@ -89,7 +89,7 @@ static func _placeholder_types(type_name: String) -> Array[int]:
 	var name := type_name.to_lower()
 	if name.contains("wand"):
 		return [LUMOS]
-	if name.contains("sword"):
+	if name.contains("sword") or name.contains("blades"):
 		return [SLASH]
 	if name.contains("bow") or name.contains("crossbow") or name.contains("knives") or name.contains("knife"):
 		return [PIERCE]

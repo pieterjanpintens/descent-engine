@@ -2958,6 +2958,12 @@ msgstr "显示"
 msgid "Full screen (F11)"
 msgstr "全屏 (F11)"
 
+msgid "No card left for this potion."
+msgstr "这种药水已经没有多余的卡牌了。"
+
+msgid "No card left: brewing turns a basic one over."
+msgstr "没有多余的卡牌：炼制会将一张基础卡翻面。"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] "（%d，%d 名玩家时）"

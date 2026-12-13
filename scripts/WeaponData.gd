@@ -65,6 +65,9 @@ const RANGE_BY_PART := {
 	"WEAPON_PART_A_SUNBURST": 3,  # Sunburst (the upgraded one has the normal 4)
 	"WEAPON_PART_A_RUNE_OF_BLADES": 3,
 	"WEAPON_PART_A_RUNE_OF_BLADES_UPGRADED": 3,
+	"WEAPON_PART_A_ICE_STORM": 3,  # Ice Storm (the upgraded one has the normal 4)
+	"WEAPON_PART_A_FEAR": 0,  # Grasp of Fear, both versions: the card has no range - melee, though the data says ranged
+	"WEAPON_PART_A_FEAR_UPGRADED": 0,
 }
 
 static var _loaded := false

@@ -43,6 +43,7 @@
  },
  "TRINKET9_ID": {
   "name": "Stormbound Pendant",
+  "upgraded_all_heroes": true,
   "effects": [
    {
     "type": "bonus_roll",

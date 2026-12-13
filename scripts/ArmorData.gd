@@ -98,7 +98,8 @@ static func _load() -> void:
 		var plus_found := RegEx.create_from_string("^Armor Card\\W+(\\w+)\\.?\\s*").search(plus_full)
 		var armor := {
 			"id": id,
-			"name": str(raw.get("m_Name", id)),
+			# The localized name (follows the language and the card corrections); m_Name is the game's internal English one.
+			"name": _name(raw, id),
 			"armor_class": armor_class,
 			"text": body,
 			"plus_text": plus_full.substr(plus_found.get_end()).strip_edges() if plus_found != null else plus_full,
@@ -109,3 +110,8 @@ static func _load() -> void:
 		}
 		_base.append(armor)
 		_by_id[id] = armor
+
+
+static func _name(raw: Dictionary, id: String) -> String:
+	var localized := ItemData.text(str(raw.get("KeyName", "")))
+	return localized if localized != "" else str(raw.get("m_Name", id))

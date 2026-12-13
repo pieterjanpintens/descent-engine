@@ -1,0 +1,2 @@
+1055|No queda ninguna carta para esta poción.
+1056|No queda ninguna carta: al preparar se da la vuelta a una básica.

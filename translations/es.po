@@ -2958,6 +2958,12 @@ msgstr "Pantalla"
 msgid "Full screen (F11)"
 msgstr "Pantalla completa (F11)"
 
+msgid "No card left for this potion."
+msgstr "No queda ninguna carta para esta poción."
+
+msgid "No card left: brewing turns a basic one over."
+msgstr "No queda ninguna carta: al preparar se da la vuelta a una básica."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d para %d jugador)"

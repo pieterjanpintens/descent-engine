@@ -43,12 +43,25 @@ static func load_texts(directory: String) -> Dictionary:
 	var english = _read("%slocalization_en.json" % directory)
 	if english is Dictionary:
 		texts = english.duplicate()
+		_apply_card_corrections(texts)
 	var code := text_language(directory)
 	if code != "en":
 		var own = _read("%slocalization_%s.json" % [directory, code])
 		if own is Dictionary:
 			texts.merge(own, true)
 	return texts
+
+
+## The printed cards are the truth where they differ from the export (data/card_corrections.json, English only - other
+## languages keep their own export text).
+static func _apply_card_corrections(texts: Dictionary) -> void:
+	var file = _read("res://data/card_corrections.json")
+	if not file is Dictionary:
+		return
+	for entry in file.get("corrections", []):
+		var key := str(entry["key"])
+		if texts.has(key):
+			texts[key] = str(texts[key]).replace(str(entry["find"]), str(entry["replace"]))
 
 
 ## A picture of an armor, material, consumable or trinket from the user's own export (import_item_data.py writes them to

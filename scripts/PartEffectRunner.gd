@@ -107,12 +107,22 @@ func plan(weapon: Weapon, monster: RuntimeMonster, a_conditions: Array) -> Plan:
 	return p
 
 
-## The trinket the attacking hero wears (MissionRuntime.hero_trinkets): its effects are applied before the weapon parts, as if it were a part that
-## always triggers. A line is added only when something actually happened (a condition that did not hold adds nothing).
+## The trinket the attacking hero wears (MissionRuntime.hero_trinkets), and any other hero's "+" trinket that covers every hero's attacks
+## ("upgraded_all_heroes" in the data, e.g. Stormbound Pendant+: "During hero attacks..."): applied before the weapon parts, as if it were a
+## part that always triggers.
 func _apply_trinket(p: Plan) -> void:
-	if hero_slot < 0 or not runtime.hero_trinkets.has(hero_slot):
+	if hero_slot < 0:
 		return
-	var worn: Dictionary = runtime.hero_trinkets[hero_slot]
+	if runtime.hero_trinkets.has(hero_slot):
+		await _apply_worn_trinket(p, runtime.hero_trinkets[hero_slot])
+	for slot in runtime.hero_trinkets:
+		var other: Dictionary = runtime.hero_trinkets[slot]
+		if int(slot) != hero_slot and bool(other.get("upgraded", false)) and _trinket_entry(str(other.get("id", ""))).get("upgraded_all_heroes", false):
+			await _apply_worn_trinket(p, other)
+
+
+## One trinket's effects. A line is added only when something actually happened (a condition that did not hold adds nothing).
+func _apply_worn_trinket(p: Plan, worn: Dictionary) -> void:
 	var upgraded := bool(worn.get("upgraded", false))
 	var effects := _trinket_effects(str(worn.get("id", "")), upgraded)
 	if effects.is_empty():
@@ -129,14 +139,18 @@ func _apply_trinket(p: Plan) -> void:
 		p.lines.append(tr("Trinket %s: %s") % [pseudo.attachment_name, ", ".join(applied)])
 
 
-static func _trinket_effects(trinket_id: String, upgraded: bool) -> Array:
+static func _trinket_entry(trinket_id: String) -> Dictionary:
 	if not _trinket_spec_loaded:
 		_trinket_spec_loaded = true
 		if FileAccess.file_exists(TRINKET_SPEC_PATH):
 			var parsed = JSON.parse_string(FileAccess.get_file_as_string(TRINKET_SPEC_PATH))
 			if parsed is Dictionary:
 				_trinket_spec = parsed
-	var entry: Dictionary = _trinket_spec.get(trinket_id, {})
+	return _trinket_spec.get(trinket_id, {})
+
+
+static func _trinket_effects(trinket_id: String, upgraded: bool) -> Array:
+	var entry := _trinket_entry(trinket_id)
 	if upgraded and entry.has("upgraded_effects"):
 		return entry["upgraded_effects"]
 	return entry.get("effects", [])

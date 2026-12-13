@@ -811,17 +811,35 @@ func brewable_recipes() -> Array[Dictionary]:
 
 func can_brew(recipe_id: String) -> bool:
 	var recipe := RecipeData.find(recipe_id)
-	return not recipe.is_empty() and recipe.get("consumable", false) and owned_recipes.has(recipe_id) and has_materials(recipe["ingredients"])
+	if recipe.is_empty() or not recipe.get("consumable", false) or not owned_recipes.has(recipe_id):
+		return false
+	var card := str(recipe["card"])
+	return (has_free_card(card) or flips_a_card(card)) and has_materials(recipe["ingredients"])
 
 
-## Brews one consumable of an owned recipe: pays the materials, the party carries one more.
+## The party can't own more of a potion than there are cards in the box; both sides of a potion are one card.
+func has_free_card(consumable_id: String) -> bool:
+	var base := consumable_id.trim_suffix("_PLUS")
+	return consumable_count(base) + consumable_count(base + "_PLUS") < ComponentInventory.get_consumable_count(base)
+
+
+## Brewing a "+" potion with no card left turns one of the basic ones over.
+func flips_a_card(consumable_id: String) -> bool:
+	return consumable_id.ends_with("_PLUS") and not has_free_card(consumable_id) and consumable_count(consumable_id.trim_suffix("_PLUS")) > 0
+
+
+## Brews one consumable of an owned recipe: pays the materials, the party carries one more (or, for a "+" potion with every card in use,
+## one basic card becomes a "+" one).
 func brew(recipe_id: String) -> bool:
 	if not can_brew(recipe_id):
 		return false
 	var recipe := RecipeData.find(recipe_id)
 	for material_name in recipe["ingredients"]:
 		add_material(str(material_name), -int(recipe["ingredients"][material_name]))
-	add_consumable(str(recipe["card"]), 1)
+	var card := str(recipe["card"])
+	if flips_a_card(card):
+		add_consumable(card.trim_suffix("_PLUS"), -1)
+	add_consumable(card, 1)
 	return true
 
 

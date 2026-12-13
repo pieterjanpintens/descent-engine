@@ -858,7 +858,13 @@ func _build_alchemist_panel() -> void:
 	for recipe in recipes:
 		var brew := _button("Brew", func(): _brew(str(recipe["id"])))
 		brew.disabled = not _state.can_brew(str(recipe["id"]))
-		_side.add_child(_recipe_card(recipe, tr("You carry %d.") % _state.consumable_count(str(recipe["card"])), brew))
+		var card := str(recipe["card"])
+		var note := tr("You carry %d.") % _state.consumable_count(card)
+		if _state.flips_a_card(card):
+			note += " " + tr("No card left: brewing turns a basic one over.")
+		elif not _state.has_free_card(card):
+			note += " " + tr("No card left for this potion.")
+		_side.add_child(_recipe_card(recipe, note, brew))
 
 
 func _brew(recipe_id: String) -> void:

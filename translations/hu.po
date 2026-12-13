@@ -2958,6 +2958,12 @@ msgstr "Megjelenítés"
 msgid "Full screen (F11)"
 msgstr "Teljes képernyő (F11)"
 
+msgid "No card left for this potion."
+msgstr "Ehhez a bájitalhoz nincs több kártya."
+
+msgid "No card left: brewing turns a basic one over."
+msgstr "Nincs több kártya: a főzés átfordít egy alapkártyát."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d, %d játékos esetén)"

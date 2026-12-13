@@ -41,7 +41,7 @@ msgstr ""
 msgid " (Only campaigns keep recipes.)"
 msgstr ""
 
-#: CampaignPlayer.gd:1061
+#: CampaignPlayer.gd:1067
 msgid " (XP now %d)"
 msgstr ""
 
@@ -49,7 +49,7 @@ msgstr ""
 msgid " - not imported yet"
 msgstr ""
 
-#: MonsterTemplate.gd:270
+#: MonsterTemplate.gd:273
 msgid " - only if %d condition(s)"
 msgstr ""
 
@@ -89,11 +89,11 @@ msgstr ""
 msgid "%d from the community to install."
 msgstr ""
 
-#: CampaignPlayer.gd:710 CampaignState.gd:166 MissionRuntime.gd:1255
+#: CampaignPlayer.gd:710 CampaignState.gd:166 MissionRuntime.gd:1256
 msgid "%d gold"
 msgstr ""
 
-#: MissionRuntime.gd:1181
+#: MissionRuntime.gd:1182
 msgid "%d gold (Dead Man's Compass)"
 msgstr ""
 
@@ -125,7 +125,7 @@ msgstr ""
 msgid "%d x %d tiles"
 msgstr ""
 
-#: MissionPlayer.gd:1313 MissionRuntime.gd:1255 MissionRuntime.gd:1302
+#: MissionPlayer.gd:1313 MissionRuntime.gd:1256 MissionRuntime.gd:1303
 msgid "%dx %s"
 msgstr ""
 
@@ -133,11 +133,11 @@ msgstr ""
 msgid "%s  -  XP %d,  gold %d"
 msgstr ""
 
-#: MonsterTemplate.gd:200
+#: MonsterTemplate.gd:203
 msgid "%s %d (no table rows)"
 msgstr ""
 
-#: MissionPlayer.gd:1955 MissionPlayer.gd:2599 MissionRuntime.gd:873
+#: MissionPlayer.gd:1955 MissionPlayer.gd:2599 MissionRuntime.gd:874
 msgid "%s (%s chip)"
 msgstr ""
 
@@ -197,11 +197,11 @@ msgstr ""
 msgid "%s - buy for %d gold, sell for %d"
 msgstr ""
 
-#: MonsterTemplate.gd:268
+#: MonsterTemplate.gd:271
 msgid "%s - HP %d, Lv %d, Def %d, Atk %d"
 msgstr ""
 
-#: MonsterTemplate.gd:177
+#: MonsterTemplate.gd:180
 msgid "%s - level %d"
 msgstr ""
 
@@ -245,7 +245,7 @@ msgstr ""
 msgid "%s completed the feat \"%s\"!"
 msgstr ""
 
-#: MissionRuntime.gd:875
+#: MissionRuntime.gd:876
 msgid "%s deals %d extra damage until the end of the round."
 msgstr ""
 
@@ -265,7 +265,7 @@ msgstr ""
 msgid "%s gains %s"
 msgstr ""
 
-#: MissionRuntime.gd:877
+#: MissionRuntime.gd:878
 msgid "%s has %d extra speed until the end of the round."
 msgstr ""
 
@@ -313,7 +313,7 @@ msgstr ""
 msgid "%s is not next to %s"
 msgstr ""
 
-#: MissionRuntime.gd:881
+#: MissionRuntime.gd:882
 msgid "%s is now %s."
 msgstr ""
 
@@ -353,7 +353,7 @@ msgstr ""
 msgid "%s receives a benefit: %s."
 msgstr ""
 
-#: MissionRuntime.gd:879
+#: MissionRuntime.gd:880
 msgid "%s recovers %d hitpoints (now %d)."
 msgstr ""
 
@@ -365,7 +365,7 @@ msgstr ""
 msgid "%s stays where it is."
 msgstr ""
 
-#: MissionRuntime.gd:2266
+#: MissionRuntime.gd:2270
 msgid "%s steps on spikes: %d damage."
 msgstr ""
 
@@ -385,11 +385,11 @@ msgstr ""
 msgid "%s takes %d affliction damage and is defeated! Remove it from the board."
 msgstr ""
 
-#: MissionRuntime.gd:885
+#: MissionRuntime.gd:886
 msgid "%s takes %d damage (%d hitpoints left)."
 msgstr ""
 
-#: MissionRuntime.gd:883
+#: MissionRuntime.gd:884
 msgid "%s takes %d damage and is defeated."
 msgstr ""
 
@@ -413,11 +413,11 @@ msgstr ""
 msgid "%s triggered"
 msgstr ""
 
-#: MissionRuntime.gd:2275
+#: MissionRuntime.gd:2279
 msgid "%s walks through embers: %s."
 msgstr ""
 
-#: MissionRuntime.gd:2269
+#: MissionRuntime.gd:2273
 msgid "%s walks through poison: Enfeebled."
 msgstr ""
 
@@ -457,7 +457,7 @@ msgstr ""
 msgid "%s: needs %d, you have %d"
 msgstr ""
 
-#: MissionRuntime.gd:1601
+#: MissionRuntime.gd:1603
 msgid "%s: perform a %s test - how many successes?"
 msgstr ""
 
@@ -477,7 +477,7 @@ msgstr ""
 msgid "%s\n\nNothing was changed. You can try again, or download the update from the release page."
 msgstr ""
 
-#: CampaignPlayer.gd:1014
+#: CampaignPlayer.gd:1020
 msgid "%s\n\nYou chose: %s"
 msgstr ""
 
@@ -745,7 +745,7 @@ msgstr ""
 msgid "act"
 msgstr ""
 
-#: CampaignPlayer.gd:1073
+#: CampaignPlayer.gd:1079
 msgid "Act complete!"
 msgstr ""
 
@@ -893,7 +893,7 @@ msgstr ""
 msgid "attack %s"
 msgstr ""
 
-#: MonsterTemplate.gd:189
+#: MonsterTemplate.gd:192
 msgid "Attack abilities: %s"
 msgstr ""
 
@@ -901,7 +901,7 @@ msgstr ""
 msgid "attack gains %s"
 msgstr ""
 
-#: CampaignPlayer.gd:1093
+#: CampaignPlayer.gd:1099
 msgid "Available now: %s"
 msgstr ""
 
@@ -1217,7 +1217,7 @@ msgstr ""
 msgid "Cost: %s"
 msgstr ""
 
-#: CampaignPlayer.gd:921
+#: CampaignPlayer.gd:927
 msgid "Could not be moved (they stay on the old version): %s"
 msgstr ""
 
@@ -1341,11 +1341,11 @@ msgstr ""
 msgid "Defeat (debug)"
 msgstr ""
 
-#: CampaignPlayer.gd:1096 MissionPlayer.gd:2941
+#: CampaignPlayer.gd:1102 MissionPlayer.gd:2941
 msgid "Defeat."
 msgstr ""
 
-#: MissionPlayer.gd:2828 MissionRuntime.gd:1129
+#: MissionPlayer.gd:2828 MissionRuntime.gd:1130
 msgid "Defeated"
 msgstr ""
 
@@ -1353,7 +1353,7 @@ msgstr ""
 msgid "defense %+d until the end of the round (now %d)"
 msgstr ""
 
-#: MissionRuntime.gd:739
+#: MissionRuntime.gd:740
 msgid "defense +%d during this attack"
 msgstr ""
 
@@ -1369,7 +1369,7 @@ msgstr ""
 msgid "defense -%d this round"
 msgstr ""
 
-#: MonsterTemplate.gd:190
+#: MonsterTemplate.gd:193
 msgid "Defense abilities: %s"
 msgstr ""
 
@@ -1753,7 +1753,7 @@ msgstr ""
 msgid "health"
 msgstr ""
 
-#: MissionRuntime.gd:1124
+#: MissionRuntime.gd:1125
 msgid "Healthy"
 msgstr ""
 
@@ -1769,7 +1769,7 @@ msgstr ""
 msgid "Heard: %s"
 msgstr ""
 
-#: MissionRuntime.gd:1128
+#: MissionRuntime.gd:1129
 msgid "Heavily wounded"
 msgstr ""
 
@@ -1845,7 +1845,7 @@ msgstr ""
 msgid "immune to %s"
 msgstr ""
 
-#: MonsterTemplate.gd:188
+#: MonsterTemplate.gd:191
 msgid "Immune to conditions: %s"
 msgstr ""
 
@@ -1853,7 +1853,7 @@ msgstr ""
 msgid "Immune to: "
 msgstr ""
 
-#: MonsterTemplate.gd:187
+#: MonsterTemplate.gd:190
 msgid "Immune: %s"
 msgstr ""
 
@@ -2053,15 +2053,15 @@ msgstr ""
 msgid "Looking for shared campaigns…"
 msgstr ""
 
-#: MissionPlayer.gd:2661 MissionPlayer.gd:2666 MissionRuntime.gd:1476
+#: MissionPlayer.gd:2661 MissionPlayer.gd:2666 MissionRuntime.gd:1478
 msgid "Loot"
 msgstr ""
 
-#: MissionRuntime.gd:1472
+#: MissionRuntime.gd:1474
 msgid "Loot for the party: "
 msgstr ""
 
-#: MissionRuntime.gd:1609
+#: MissionRuntime.gd:1611
 msgid "Lucky Charm"
 msgstr ""
 
@@ -2113,7 +2113,7 @@ msgstr ""
 msgid "melee"
 msgstr ""
 
-#: MissionRuntime.gd:1432
+#: MissionRuntime.gd:1434
 msgid "Message"
 msgstr ""
 
@@ -2177,7 +2177,7 @@ msgstr ""
 msgid "Monster tactic"
 msgstr ""
 
-#: MissionRuntime.gd:890
+#: MissionRuntime.gd:891
 msgid "Monsters"
 msgstr ""
 
@@ -2257,7 +2257,7 @@ msgstr ""
 msgid "Move up to {speed} tiles towards the nearest hero - but do not attack."
 msgstr ""
 
-#: CampaignPlayer.gd:919
+#: CampaignPlayer.gd:925
 msgid "Moved to the new version: %s"
 msgstr ""
 
@@ -2325,6 +2325,14 @@ msgstr ""
 msgid "No base template for: %s - not spawned (fix the mission in the Creator)."
 msgstr ""
 
+#: CampaignPlayer.gd:866
+msgid "No card left for this potion."
+msgstr ""
+
+#: CampaignPlayer.gd:864
+msgid "No card left: brewing turns a basic one over."
+msgstr ""
+
 #: MissionPlayer.gd:971
 msgid "No colour chip left for: %s - not spawned."
 msgstr ""
@@ -2353,7 +2361,7 @@ msgstr ""
 msgid "No narration voices for %s are installed, so this game is shown as text only. Download them in Options > Voice."
 msgstr ""
 
-#: CampaignState.gd:1118
+#: CampaignState.gd:1136
 msgid "No rearrangements left for this hero in the campaign."
 msgstr ""
 
@@ -2373,7 +2381,7 @@ msgstr ""
 msgid "No save games yet - start one with New game."
 msgstr ""
 
-#: CampaignPlayer.gd:885
+#: CampaignPlayer.gd:891
 msgid "None yet - materials come from defeated monsters, missions and the market."
 msgstr ""
 
@@ -2421,7 +2429,7 @@ msgstr ""
 msgid "Nothing yet."
 msgstr ""
 
-#: CampaignPlayer.gd:1127 CampaignPlayer.gd:1172
+#: CampaignPlayer.gd:1133 CampaignPlayer.gd:1178
 msgid "Notice"
 msgstr ""
 
@@ -2441,7 +2449,7 @@ msgstr ""
 msgid "Offline - showing the last community list. "
 msgstr ""
 
-#: CampaignPlayer.gd:1146 CampaignPlayer.gd:388 HeroGrowthDialog.gd:522
+#: CampaignPlayer.gd:1152 CampaignPlayer.gd:388 HeroGrowthDialog.gd:522
 msgid "OK"
 msgstr ""
 
@@ -2525,7 +2533,7 @@ msgstr ""
 msgid "perform %s"
 msgstr ""
 
-#: MissionRuntime.gd:1601
+#: MissionRuntime.gd:1603
 msgid "Perform a %s test - how many successes?"
 msgstr ""
 
@@ -2549,7 +2557,7 @@ msgstr ""
 msgid "Place the monsters on the map as shown."
 msgstr ""
 
-#: MissionRuntime.gd:1896
+#: MissionRuntime.gd:1900
 msgid "Place your figure on one of the highlighted squares."
 msgstr ""
 
@@ -2597,7 +2605,7 @@ msgstr ""
 msgid "poison (Enfeebled)"
 msgstr ""
 
-#: MonsterTemplate.gd:194
+#: MonsterTemplate.gd:197
 msgid "Preferred targets: %s"
 msgstr ""
 
@@ -2657,7 +2665,7 @@ msgstr ""
 msgid "range %d"
 msgstr ""
 
-#: MonsterTemplate.gd:184
+#: MonsterTemplate.gd:187
 msgid "Range %d"
 msgstr ""
 
@@ -2665,7 +2673,7 @@ msgstr ""
 msgid "range %d, reach"
 msgstr ""
 
-#: MonsterTemplate.gd:184
+#: MonsterTemplate.gd:187
 msgid "Range %d, reach"
 msgstr ""
 
@@ -2685,11 +2693,11 @@ msgstr ""
 msgid "Read the story aloud"
 msgstr ""
 
-#: CampaignState.gd:1128
+#: CampaignState.gd:1146
 msgid "Rearrangements left after this: %d"
 msgstr ""
 
-#: CampaignState.gd:1115
+#: CampaignState.gd:1133
 msgid "Rearranging the feats costs %d gold - the party has only %d."
 msgstr ""
 
@@ -2745,7 +2753,7 @@ msgstr ""
 msgid "Resistance: %s"
 msgstr ""
 
-#: MonsterTemplate.gd:186
+#: MonsterTemplate.gd:189
 msgid "Resistant: %s"
 msgstr ""
 
@@ -2817,7 +2825,7 @@ msgstr ""
 msgid "Save game"
 msgstr ""
 
-#: CampaignPlayer.gd:923
+#: CampaignPlayer.gd:929
 msgid "Save games"
 msgstr ""
 
@@ -2837,7 +2845,7 @@ msgstr ""
 msgid "Send feedback"
 msgstr ""
 
-#: CampaignPlayer.gd:1146 CampaignPlayer.gd:633
+#: CampaignPlayer.gd:1152 CampaignPlayer.gd:633
 msgid "Send feedback…"
 msgstr ""
 
@@ -2909,7 +2917,7 @@ msgstr ""
 msgid "Skill points: %d"
 msgstr ""
 
-#: CampaignState.gd:1215 HeroGrowthDialog.gd:283 HeroGrowthDialog.gd:286
+#: CampaignState.gd:1233 HeroGrowthDialog.gd:283 HeroGrowthDialog.gd:286
 msgid "Skill points: +%d"
 msgstr ""
 
@@ -3225,7 +3233,7 @@ msgstr ""
 msgid "the campaign could not be opened"
 msgstr ""
 
-#: CampaignPlayer.gd:1075
+#: CampaignPlayer.gd:1081
 msgid "The campaign is complete - congratulations!"
 msgstr ""
 
@@ -3257,7 +3265,7 @@ msgstr ""
 msgid "the enemy had less than %d health: defeated"
 msgstr ""
 
-#: CampaignState.gd:1112
+#: CampaignState.gd:1130
 msgid "The feat order cannot be changed in this campaign."
 msgstr ""
 
@@ -3313,7 +3321,7 @@ msgstr ""
 msgid "The market sells materials but does not buy them."
 msgstr ""
 
-#: CampaignPlayer.gd:951
+#: CampaignPlayer.gd:957
 msgid "The mission is missing from the campaign folder."
 msgstr ""
 
@@ -3357,7 +3365,7 @@ msgstr ""
 msgid "The party has no consumables. Brew them at an alchemist from potion recipes."
 msgstr ""
 
-#: CampaignPlayer.gd:1071
+#: CampaignPlayer.gd:1077
 msgid "The party has to try this chapter again."
 msgstr ""
 
@@ -3461,7 +3469,7 @@ msgstr ""
 msgid "This app ships without the game's art. If you own \"Descent: Legends of the Dark\", the real pictures, figures and game data can be copied from your own install. Nothing of the game is downloaded and nothing leaves this computer."
 msgstr ""
 
-#: MissionRuntime.gd:718
+#: MissionRuntime.gd:719
 msgid "this attack cannot damage it"
 msgstr ""
 
@@ -3473,7 +3481,7 @@ msgstr ""
 msgid "This chapter is not ready yet. A new version of the campaign will make it playable - your progress is kept."
 msgstr ""
 
-#: CampaignState.gd:1126
+#: CampaignState.gd:1144
 msgid "This costs %d gold."
 msgstr ""
 
@@ -3525,11 +3533,11 @@ msgstr ""
 msgid "Tired"
 msgstr ""
 
-#: CampaignPlayer.gd:1144 CampaignPlayer.gd:1146
+#: CampaignPlayer.gd:1150 CampaignPlayer.gd:1152
 msgid "To be continued"
 msgstr ""
 
-#: CampaignPlayer.gd:1142
+#: CampaignPlayer.gd:1148
 msgid "To be continued…"
 msgstr ""
 
@@ -3689,7 +3697,7 @@ msgstr ""
 msgid "Veteran"
 msgstr ""
 
-#: CampaignPlayer.gd:1096 MissionPlayer.gd:2941
+#: CampaignPlayer.gd:1102 MissionPlayer.gd:2941
 msgid "Victory!"
 msgstr ""
 
@@ -3773,7 +3781,7 @@ msgstr ""
 msgid "weak to %s"
 msgstr ""
 
-#: MonsterTemplate.gd:185
+#: MonsterTemplate.gd:188
 msgid "Weak: %s"
 msgstr ""
 
@@ -3865,7 +3873,7 @@ msgstr ""
 msgid "Wound"
 msgstr ""
 
-#: MissionRuntime.gd:1126
+#: MissionRuntime.gd:1127
 msgid "Wounded"
 msgstr ""
 
@@ -3889,7 +3897,7 @@ msgstr ""
 msgid "You can play"
 msgstr ""
 
-#: CampaignPlayer.gd:861
+#: CampaignPlayer.gd:862
 msgid "You carry %d."
 msgstr ""
 
@@ -3909,7 +3917,7 @@ msgstr ""
 msgid "You know no recipe that makes something new. Recipes are sold in the recipe shops."
 msgstr ""
 
-#: CampaignPlayer.gd:872
+#: CampaignPlayer.gd:878
 msgid "Your materials:"
 msgstr ""
 
@@ -3917,7 +3925,7 @@ msgstr ""
 msgid "Your progress is saved automatically under this name, so you can leave and pick up where you stopped (Load game in the main menu). Use a different name for every group or playthrough."
 msgstr ""
 
-#: CampaignPlayer.gd:1142
+#: CampaignPlayer.gd:1148
 msgid "Your progress is saved. When a new version of this campaign comes out, install it and update your save game."
 msgstr ""
 
@@ -3929,7 +3937,7 @@ msgstr ""
 msgid "Your table"
 msgstr ""
 
-#: MissionRuntime.gd:1896
+#: MissionRuntime.gd:1900
 msgid "{hero}: place your figure on one of the highlighted squares."
 msgstr ""
 
@@ -3971,19 +3979,19 @@ msgid_plural "lost %d statuses, %d damage"
 msgstr[0] ""
 msgstr[1] ""
 
-#: MissionRuntime.gd:1609
+#: MissionRuntime.gd:1611
 msgid "Lucky Charm: %d extra success is added to %s's result."
 msgid_plural "Lucky Charm: %d extra successes are added to %s's result."
 msgstr[0] ""
 msgstr[1] ""
 
-#: CampaignPlayer.gd:1095
+#: CampaignPlayer.gd:1101
 msgid "New side quest: %s"
 msgid_plural "New side quests: %s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: CampaignPlayer.gd:913
+#: CampaignPlayer.gd:919
 msgid "You have %d save game of an older version of this campaign. Move it to the new version now? (A copy is made; the original stays as it is.)"
 msgid_plural "You have %d save games of older versions of this campaign. Move them to the new version now? (Copies are made; the originals stay as they are.)"
 msgstr[0] ""

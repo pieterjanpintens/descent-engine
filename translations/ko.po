@@ -2958,6 +2958,12 @@ msgstr "화면"
 msgid "Full screen (F11)"
 msgstr "전체 화면 (F11)"
 
+msgid "No card left for this potion."
+msgstr "이 물약의 카드가 더 이상 없습니다."
+
+msgid "No card left: brewing turns a basic one over."
+msgstr "남은 카드가 없습니다. 제조하면 기본 카드 하나를 뒤집습니다."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d, 플레이어 %d명일 때)"

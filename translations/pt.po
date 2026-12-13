@@ -2958,6 +2958,12 @@ msgstr "Tela"
 msgid "Full screen (F11)"
 msgstr "Tela cheia (F11)"
 
+msgid "No card left for this potion."
+msgstr "Não há mais cartas para esta poção."
+
+msgid "No card left: brewing turns a basic one over."
+msgstr "Não há mais cartas: ao preparar, uma carta básica é virada."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d para %d jogador)"

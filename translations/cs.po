@@ -2958,6 +2958,12 @@ msgstr "Zobrazení"
 msgid "Full screen (F11)"
 msgstr "Celá obrazovka (F11)"
 
+msgid "No card left for this potion."
+msgstr "Pro tento lektvar už nezbývá žádná karta."
+
+msgid "No card left: brewing turns a basic one over."
+msgstr "Nezbývá žádná karta: vařením se otočí jedna základní."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d pro %d hráče)"

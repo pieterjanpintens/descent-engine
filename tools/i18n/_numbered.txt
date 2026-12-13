@@ -982,6 +982,8 @@
 1052|Speed %+d
 1053|Display
 1054|Full screen (F11)
+1055|No card left for this potion.
+1056|No card left: brewing turns a basic one over.
 P1| (%d for %d player)| (%d for %d players)
 P2|+%d success|+%d successes
 P3|lost %d status, %d damage|lost %d statuses, %d damage
