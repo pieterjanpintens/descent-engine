@@ -1,0 +1,5 @@
+1059|%s kan niet verplaatsen: er is geen plaats.
+1060|%s: verplaats de figuur naar een opgelicht vakje.
+1061|%s: verplaats de figuur naar waar het fiche nu staat.
+1062|%s: verplaats de figuur.
+P9|%s: verplaats de figuur %d vakje.|%s: verplaats de figuur %d vakjes.

@@ -1,0 +1,5 @@
+1059|%s não pode se mover: não há espaço.
+1060|%s: mova a miniatura para um espaço destacado.
+1061|%s: mova a miniatura para onde o marcador está agora.
+1062|%s: mova a miniatura.
+P9|%s: mova a miniatura %d espaço.|%s: mova a miniatura %d espaços.

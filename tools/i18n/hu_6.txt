@@ -1,0 +1,5 @@
+1059|%s nem tud mozogni: nincs hely.
+1060|%s: tegyétek a figuráját egy kiemelt mezőre.
+1061|%s: tegyétek a figuráját oda, ahol most a jelölője van.
+1062|%s: mozgassátok a figuráját.
+P9|%s: mozgassátok a figuráját %d mezőt.|%s: mozgassátok a figuráját %d mezőt.

@@ -77,7 +77,17 @@ enum Type {
 	MONSTER_ESCAPES,
 	MONSTER_BOON,
 	MOVE_OBJECT_BY,
+	MOVE_MONSTERS,
 }
+
+## MOVE_MONSTERS (appended, 2026-12-13): moves monsters on the board (a push, a trap, a teleport). Which monsters: the filter below (any /
+## group / spawn area / type / name), and of those `monster_count` at random (blank = all). Relative (`monster_move_absolute` off): by
+## `move_offset` from where each one stands (x / z tile squares, y levels). Absolute: to `monster_move_to`, a game position as the Creator's
+## status bar shows it (the first tile is 0, 0; a large monster's lowest corner). A taken or impossible spot: the nearest free one (on the way
+## there for a relative move, around it for an absolute one). The table is told (`message`, shown above the list) and the squares light up;
+## without position tracking the app does not know where they stand, so the message has to say which way. See MissionRuntime._move_monsters().
+@export var monster_move_absolute: bool = false
+@export var monster_move_to: Vector3i = Vector3i.ZERO
 
 ## MONSTER_BOON (appended, 2026-12-01): something good for the monsters. `monster_boon` DAMAGE / SPEED: the monsters deal `boon_amount` more
 ## damage / move `boon_amount` squares more until the end of the round (the same round bonuses a defense ability gives, so cleared after the
@@ -112,6 +122,8 @@ enum MonsterBoon { DAMAGE, SPEED, HEAL }
 ## the spawn area `target_object_id`, or only those of the figure type `monster_folder` (a MonsterDisplay folder, e.g. "wolf") - one at a time,
 ## like Wake Monsters' target.
 @export var monster_folder: String = ""
+## Only the monsters with this name (RuntimeMonster.is_named(), any language); "" = no name filter.
+@export var monster_name: String = ""
 @export var monster_count: String = ""
 @export var monster_condition: int = 4  # MonsterCondition.Kind.ENFEEBLED
 @export var monster_damage: int = 3
@@ -161,6 +173,9 @@ const MAIN_TABLE := "@main"
 ## `bot_answer` is what the story bot answers (the game ignores it): RANDOM = yes or no at random (StoryBot.yes_chance), YES / NO = always that answer.
 enum BotAnswer { RANDOM, YES, NO }
 @export var bot_answer: int = BotAnswer.RANDOM
+## ASK_QUESTION with a list of options instead of Yes / No: when not empty the table picks one of these and its effects run (pass_effects,
+## fail_effects and bot_answer are then not used; QuestionAnswer.bot_default is the story bot's pick).
+@export var answers: Array[QuestionAnswer] = []
 
 ## target_object_id value meaning "the prop this action belongs to" - offered as the
 ## first entry of the object picker, in prop actions only (Remove/Move/Show/Hide Object).
@@ -395,3 +410,12 @@ var loot_text: String:
 		LText.put(loot_text_texts, value)
 ## Show the popup. Off = the loot is added silently.
 @export var loot_show_popup: bool = true
+
+
+## The effect lists nested in this one (the branches of a Test, a question, an If, a Repeat, an escape, and a question's options) - for
+## code that walks every effect.
+func nested_lists() -> Array:
+	var lists: Array = [pass_effects, fail_effects]
+	for answer in answers:
+		lists.append(answer.effects)
+	return lists

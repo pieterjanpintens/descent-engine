@@ -1,0 +1,5 @@
+1059|%s kann sich nicht bewegen: Es ist kein Platz.
+1060|%s: Stellt die Figur auf ein hervorgehobenes Feld.
+1061|%s: Stellt die Figur dorthin, wo jetzt ihr Marker liegt.
+1062|%s: Bewegt die Figur.
+P9|%s: Bewegt die Figur %d Feld.|%s: Bewegt die Figur %d Felder.

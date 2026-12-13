@@ -323,13 +323,7 @@ func _fill_monster_targets(option: OptionButton, targets: Array, trigger: Missio
 		var area: MonsterSpawn = _mission.monster_spawns[index]
 		option.add_item("Spawned at: %s" % (area.reference_name if area.reference_name != "" else "Monster Spawn %d" % (index + 1)))
 		targets.append(["area", area.id])
-	var names: Array[String] = []
-	for template in _mission.collect_monster_templates():
-		var monster_name: String = template.custom_name if template.custom_name != "" else template.full_name()
-		if not names.has(monster_name):
-			names.append(monster_name)
-	names.sort()
-	for monster_name in names:
+	for monster_name in _mission.monster_names():
 		option.add_item("Named: %s" % monster_name)
 		targets.append(["name", monster_name])
 

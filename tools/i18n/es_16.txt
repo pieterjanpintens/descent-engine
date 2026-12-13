@@ -1,0 +1,5 @@
+1059|%s no puede moverse: no hay sitio.
+1060|%s: mueve su figura a una casilla resaltada.
+1061|%s: mueve su figura a donde está ahora su ficha.
+1062|%s: mueve su figura.
+P9|%s: mueve su figura %d casilla.|%s: mueve su figura %d casillas.

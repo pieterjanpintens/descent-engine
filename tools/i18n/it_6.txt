@@ -1,0 +1,5 @@
+1059|%s non può muoversi: non c’è spazio.
+1060|%s: sposta la sua miniatura su una casella evidenziata.
+1061|%s: sposta la sua miniatura dove si trova ora il suo segnalino.
+1062|%s: sposta la sua miniatura.
+P9|%s: sposta la sua miniatura di %d casella.|%s: sposta la sua miniatura di %d caselle.

@@ -2970,6 +2970,18 @@ msgstr "Nestvůra je napadena"
 msgid "%s is unaware and cannot be attacked."
 msgstr "%s nic netuší a nelze na něj zaútočit."
 
+msgid "%s cannot move: there is no room."
+msgstr "%s se nemůže pohnout: není kam."
+
+msgid "%s: move its figure to a highlighted square."
+msgstr "%s: přesuňte figurku na zvýrazněné pole."
+
+msgid "%s: move its figure to where its token is now."
+msgstr "%s: přesuňte figurku tam, kde teď leží její žeton."
+
+msgid "%s: move its figure."
+msgstr "%s: přesuňte figurku."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d pro %d hráče)"
@@ -3017,3 +3029,9 @@ msgid_plural "Fire / barricade: +%d successes"
 msgstr[0] "Oheň / barikáda: +%d úspěch"
 msgstr[1] "Oheň / barikáda: +%d úspěchy"
 msgstr[2] "Oheň / barikáda: +%d úspěchů"
+
+msgid "%s: move its figure %d square."
+msgid_plural "%s: move its figure %d squares."
+msgstr[0] "%s: přesuňte figurku o %d pole."
+msgstr[1] "%s: přesuňte figurku o %d pole."
+msgstr[2] "%s: přesuňte figurku o %d polí."

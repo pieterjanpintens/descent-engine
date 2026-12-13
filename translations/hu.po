@@ -2970,6 +2970,18 @@ msgstr "Egy szörnyet megtámadnak"
 msgid "%s is unaware and cannot be attacked."
 msgstr "%s nem sejt semmit, és nem támadható meg."
 
+msgid "%s cannot move: there is no room."
+msgstr "%s nem tud mozogni: nincs hely."
+
+msgid "%s: move its figure to a highlighted square."
+msgstr "%s: tegyétek a figuráját egy kiemelt mezőre."
+
+msgid "%s: move its figure to where its token is now."
+msgstr "%s: tegyétek a figuráját oda, ahol most a jelölője van."
+
+msgid "%s: move its figure."
+msgstr "%s: mozgassátok a figuráját."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d, %d játékos esetén)"
@@ -3009,3 +3021,8 @@ msgid "Fire / barricade: +%d success"
 msgid_plural "Fire / barricade: +%d successes"
 msgstr[0] "Tűz / barikád: +%d siker"
 msgstr[1] "Tűz / barikád: +%d siker"
+
+msgid "%s: move its figure %d square."
+msgid_plural "%s: move its figure %d squares."
+msgstr[0] "%s: mozgassátok a figuráját %d mezőt."
+msgstr[1] "%s: mozgassátok a figuráját %d mezőt."

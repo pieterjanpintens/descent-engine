@@ -2970,6 +2970,18 @@ msgstr "Potwór zostaje zaatakowany"
 msgid "%s is unaware and cannot be attacked."
 msgstr "%s jest nieświadomy i nie można go zaatakować."
 
+msgid "%s cannot move: there is no room."
+msgstr "%s nie może się ruszyć: nie ma miejsca."
+
+msgid "%s: move its figure to a highlighted square."
+msgstr "%s: przestaw figurkę na podświetlone pole."
+
+msgid "%s: move its figure to where its token is now."
+msgstr "%s: przestaw figurkę tam, gdzie leży teraz jej znacznik."
+
+msgid "%s: move its figure."
+msgstr "%s: przesuń figurkę."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d dla %d gracza)"
@@ -3017,3 +3029,9 @@ msgid_plural "Fire / barricade: +%d successes"
 msgstr[0] "Ogień / barykada: +%d sukces"
 msgstr[1] "Ogień / barykada: +%d sukcesy"
 msgstr[2] "Ogień / barykada: +%d sukcesów"
+
+msgid "%s: move its figure %d square."
+msgid_plural "%s: move its figure %d squares."
+msgstr[0] "%s: przesuń figurkę o %d pole."
+msgstr[1] "%s: przesuń figurkę o %d pola."
+msgstr[2] "%s: przesuń figurkę o %d pól."

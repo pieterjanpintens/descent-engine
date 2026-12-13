@@ -2970,6 +2970,18 @@ msgstr "Een monster wordt aangevallen"
 msgid "%s is unaware and cannot be attacked."
 msgstr "%s is onoplettend en kan niet worden aangevallen."
 
+msgid "%s cannot move: there is no room."
+msgstr "%s kan niet verplaatsen: er is geen plaats."
+
+msgid "%s: move its figure to a highlighted square."
+msgstr "%s: verplaats de figuur naar een opgelicht vakje."
+
+msgid "%s: move its figure to where its token is now."
+msgstr "%s: verplaats de figuur naar waar het fiche nu staat."
+
+msgid "%s: move its figure."
+msgstr "%s: verplaats de figuur."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d voor %d speler)"
@@ -3009,3 +3021,8 @@ msgid "Fire / barricade: +%d success"
 msgid_plural "Fire / barricade: +%d successes"
 msgstr[0] "Vuur / barricade: +%d succes"
 msgstr[1] "Vuur / barricade: +%d successen"
+
+msgid "%s: move its figure %d square."
+msgid_plural "%s: move its figure %d squares."
+msgstr[0] "%s: verplaats de figuur %d vakje."
+msgstr[1] "%s: verplaats de figuur %d vakjes."

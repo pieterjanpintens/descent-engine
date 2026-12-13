@@ -228,6 +228,8 @@ func _discover_effects(part: String, list: Array, path: String) -> void:
 		if not effect.pass_effects.is_empty() or not effect.fail_effects.is_empty():
 			_discover_effects(part, effect.pass_effects, at + "/pass_effects")
 			_discover_effects(part, effect.fail_effects, at + "/fail_effects")
+		for answer_index in effect.answers.size():
+			_discover_effects(part, effect.answers[answer_index].effects, "%s/answers/%d/effects" % [at, answer_index])
 
 
 ## Warnings for effects that point at things of THIS mission, which another mission does not have.
@@ -254,8 +256,8 @@ func _collect_pointers(list: Array, into: Dictionary) -> void:
 			into[e.target_group_id] = "group"
 		if e.spawn_group_id != "":
 			into[e.spawn_group_id] = "group"
-		_collect_pointers(e.pass_effects, into)
-		_collect_pointers(e.fail_effects, into)
+		for nested: Array[Effect] in e.nested_lists():
+			_collect_pointers(nested, into)
 
 
 # --- the template -------------------------------------------------------------

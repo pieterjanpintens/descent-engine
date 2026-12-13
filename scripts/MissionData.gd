@@ -437,6 +437,17 @@ func _effect_lists() -> Array:
 	return lists
 
 
+## The names a "which monsters" picker offers: every monster of this mission, by its own name (else its full name), sorted.
+func monster_names() -> Array[String]:
+	var names: Array[String] = []
+	for template in collect_monster_templates():
+		var monster_name: String = template.custom_name if template.custom_name != "" else template.full_name()
+		if not names.has(monster_name):
+			names.append(monster_name)
+	names.sort()
+	return names
+
+
 ## Every MonsterTemplate a SPAWN_MONSTERS effect anywhere in the mission carries
 ## (incl. effects nested inside a Test's pass/fail branches) - used to update
 ## their attached monster templates from the library (MonsterArchetypeLibrary).
@@ -456,8 +467,8 @@ func _collect_monster_templates(effects: Array[Effect], into: Array[MonsterTempl
 		into.append_array(effect.spawn_monsters)
 		for spawned in effect.spawn_monsters:
 			_collect_monster_templates(spawned.defeat_effects, into)  # a monster's own "when defeated" effects may spawn more
-		_collect_monster_templates(effect.pass_effects, into)
-		_collect_monster_templates(effect.fail_effects, into)
+		for nested: Array[Effect] in effect.nested_lists():
+			_collect_monster_templates(nested, into)
 
 
 func find_monster_group(group_id: String) -> MonsterGroup:
@@ -502,8 +513,8 @@ func _gather_effects(effects: Array[Effect], into: Array[Effect]) -> void:
 		into.append(effect)
 		for spawned in effect.spawn_monsters:
 			_gather_effects(spawned.defeat_effects, into)
-		_gather_effects(effect.pass_effects, into)
-		_gather_effects(effect.fail_effects, into)
+		for nested: Array[Effect] in effect.nested_lists():
+			_gather_effects(nested, into)
 
 
 ## How many triggers on "a monster is attacked / defeated" are narrowed down to this monster group or spawn area (one of the two ids).
@@ -529,12 +540,12 @@ func _count_spawn_uses(effects: Array[Effect], spawn_id: String) -> int:
 	var count := 0
 	for effect in effects:
 		if (effect.type == Effect.Type.SPAWN_MONSTERS or effect.type == Effect.Type.SPAWN_RANDOM_MONSTERS or effect.type == Effect.Type.WAKE_MONSTERS \
-				or effect.type == Effect.Type.CONDITION_MONSTERS or effect.type == Effect.Type.DAMAGE_MONSTERS or effect.type == Effect.Type.MONSTER_TARGET or effect.type == Effect.Type.MONSTER_BOON) and effect.target_object_id == spawn_id:
+				or effect.type == Effect.Type.CONDITION_MONSTERS or effect.type == Effect.Type.DAMAGE_MONSTERS or effect.type == Effect.Type.MONSTER_TARGET or effect.type == Effect.Type.MONSTER_BOON or effect.type == Effect.Type.MOVE_MONSTERS) and effect.target_object_id == spawn_id:
 			count += 1
 		for spawned in effect.spawn_monsters:
 			count += _count_spawn_uses(spawned.defeat_effects, spawn_id)
-		count += _count_spawn_uses(effect.pass_effects, spawn_id)
-		count += _count_spawn_uses(effect.fail_effects, spawn_id)
+		for nested: Array[Effect] in effect.nested_lists():
+			count += _count_spawn_uses(nested, spawn_id)
 	return count
 
 
@@ -542,12 +553,12 @@ func _count_group_uses(effects: Array[Effect], group_id: String) -> int:
 	var count := 0
 	for effect in effects:
 		if (effect.type == Effect.Type.SPAWN_MONSTERS or effect.type == Effect.Type.SPAWN_RANDOM_MONSTERS or effect.type == Effect.Type.WAKE_MONSTERS \
-				or effect.type == Effect.Type.CONDITION_MONSTERS or effect.type == Effect.Type.DAMAGE_MONSTERS or effect.type == Effect.Type.MONSTER_TARGET or effect.type == Effect.Type.MONSTER_BOON) and effect.spawn_group_id == group_id:
+				or effect.type == Effect.Type.CONDITION_MONSTERS or effect.type == Effect.Type.DAMAGE_MONSTERS or effect.type == Effect.Type.MONSTER_TARGET or effect.type == Effect.Type.MONSTER_BOON or effect.type == Effect.Type.MOVE_MONSTERS) and effect.spawn_group_id == group_id:
 			count += 1
 		for spawned in effect.spawn_monsters:
 			count += _count_group_uses(spawned.defeat_effects, group_id)
-		count += _count_group_uses(effect.pass_effects, group_id)
-		count += _count_group_uses(effect.fail_effects, group_id)
+		for nested: Array[Effect] in effect.nested_lists():
+			count += _count_group_uses(nested, group_id)
 	return count
 
 
