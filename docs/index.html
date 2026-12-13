@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ascent - build and play your own quests on your own table</title>
+<meta name="description" content="A free companion app for Descent: Legends of the Dark: build missions and campaigns in 3D, test them, and play them at your table. Windows, macOS and Linux.">
+<link rel="icon" href="site/icon.png">
+<style>
+	@font-face { font-family: "Cinzel"; src: url("site/Cinzel.ttf") format("truetype"); font-weight: 400 900; }
+	:root {
+		--bg: #100c1f; --panel: #1a1432; --panel-2: #221a42; --line: #3b2f68;
+		--text: #ece8f7; --soft: #b4abd1; --orange: #f0903c; --orange-dark: #c96f21;
+	}
+	* { box-sizing: border-box; margin: 0; padding: 0; }
+	html { scroll-behavior: smooth; }
+	body { background: var(--bg); color: var(--text); font: 17px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; }
+	h1, h2, h3, .button, nav a { font-family: "Cinzel", Georgia, serif; }
+	a { color: var(--orange); }
+	.wrap { max-width: 1060px; margin: 0 auto; padding: 0 22px; }
+	nav { display: flex; gap: 22px; justify-content: flex-end; padding: 18px 0; flex-wrap: wrap; }
+	nav a { color: var(--soft); text-decoration: none; font-size: 15px; }
+	nav a:hover { color: var(--orange); }
+
+	header { text-align: center; padding: 26px 0 50px; }
+	header img { width: min(460px, 86%); height: auto; }
+	header h1 { font-size: clamp(27px, 4.4vw, 44px); line-height: 1.22; margin: 20px auto 14px; max-width: 800px; }
+	header p { color: var(--soft); max-width: 680px; margin: 0 auto; }
+	.buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
+	.button {
+		display: inline-block; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 700;
+		background: var(--orange); color: #22130a; border: 2px solid var(--orange);
+	}
+	.button:hover { background: var(--orange-dark); border-color: var(--orange-dark); }
+	.button.ghost { background: transparent; color: var(--text); border-color: var(--line); }
+	.button.ghost:hover { border-color: var(--orange); }
+	.note { font-size: 14px; color: var(--soft); margin-top: 14px; }
+
+	figure { margin: 0; }
+	figure img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); }
+	figcaption { color: var(--soft); font-size: 14px; text-align: center; margin-top: 10px; }
+
+	section { padding: 62px 0 0; }
+	h2 { font-size: clamp(23px, 3vw, 31px); text-align: center; margin-bottom: 30px; }
+	.grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+	.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px; }
+	.card h3 { font-size: 18px; color: var(--orange); margin-bottom: 8px; }
+	.card p { color: var(--soft); font-size: 15.5px; }
+
+	.split { display: grid; gap: 30px; grid-template-columns: 1fr 1.4fr; align-items: center; margin-bottom: 46px; }
+	.split h3 { font-size: 22px; margin-bottom: 10px; }
+	.split p { color: var(--soft); }
+
+	ol.steps { list-style: none; display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); counter-reset: step; }
+	ol.steps li { background: var(--panel-2); border-radius: 10px; padding: 22px; counter-increment: step; color: var(--soft); font-size: 15.5px; }
+	ol.steps li::before { content: counter(step); display: block; font: 700 30px "Cinzel", Georgia, serif; color: var(--orange); }
+	ol.steps strong { display: block; color: var(--text); margin-bottom: 4px; }
+
+	details { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; margin-bottom: 10px; }
+	summary { cursor: pointer; font-weight: 600; }
+	details p { color: var(--soft); margin-top: 8px; }
+
+	footer { margin-top: 70px; border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--soft); font-size: 14px; text-align: center; }
+	@media (max-width: 760px) { .split { grid-template-columns: 1fr; } nav { justify-content: center; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+	<nav>
+		<a href="#table">At the table</a>
+		<a href="#features">Features</a>
+		<a href="#make">Make a quest</a>
+		<a href="#start">Get started</a>
+		<a href="#faq">FAQ</a>
+		<a href="https://github.com/pieterjanpintens/descent-engine">GitHub</a>
+	</nav>
+
+	<header>
+		<img src="site/logo.png" alt="Ascent">
+		<h1>Your own quests, built in 3D and played at your table</h1>
+		<p>A free companion app for <em>Descent: Legends of the Dark</em>. Make missions and whole campaigns, test them before your friends arrive, and let the app run the evening.</p>
+		<div class="buttons">
+			<a class="button" href="#start">Download</a>
+			<a class="button ghost" href="#table">See it at the table</a>
+		</div>
+		<p class="note">Windows, macOS and Linux. Free and open source. You need the board game.</p>
+	</header>
+
+	<figure>
+		<img src="site/play.jpg" alt="A mission being played: the 3D table with stone floors and pillars, hero portraits and monster cards">
+		<figcaption>Screenshots show art imported from your own copy of the official app. Without the import you see simple placeholders.</figcaption>
+	</figure>
+
+	<section id="table">
+		<h2>At the table</h2>
+		<div class="split">
+			<div>
+				<h3>Drag a hero onto a monster</h3>
+				<p>Pick the weapon, roll your own dice and enter the successes. The app works out weaknesses, defense, weapon abilities and loot.</p>
+			</div>
+			<figure><img src="site/choice.jpg" alt="The weapon choice screen with a hero shown once for each of two weapons"></figure>
+		</div>
+		<div class="split">
+			<div>
+				<h3>Monsters fight back</h3>
+				<p>They pick their targets by their own rules, use their abilities and remember what you did to them. Their weaknesses stay hidden until you find them.</p>
+			</div>
+			<figure><img src="site/combat.jpg" alt="The attack screen with a hero facing a golem, its health, defense and unknown weaknesses"></figure>
+		</div>
+		<div class="split">
+			<div>
+				<h3>Let it tell the story, and talk back</h3>
+				<p><strong>Narration</strong> (optional) reads the story aloud, with a voice for every character, in English, Spanish, Dutch, French or German.</p>
+				<p style="margin-top: 10px;"><strong>Voice control</strong> (optional, English) takes spoken commands: say "Hey DM, attack the wolf" and answer its questions out loud.</p>
+			</div>
+			<figure><img src="site/story.jpg" alt="A story dialog over the 3D table"></figure>
+		</div>
+		<figure>
+			<img src="site/monsters.jpg" alt="The monster view: four monster figures with health bars on dark ground">
+			<figcaption>Every monster on the board, with its health, defense and what you have learned about it.</figcaption>
+		</figure>
+	</section>
+
+	<section id="features">
+		<h2>More than a map maker</h2>
+		<div class="grid">
+			<div class="card"><h3>A real 3D table</h3><p>Lay out your tiles, pillars and stairs the way they will stand: several levels, bridges, platforms, even lifts.</p></div>
+			<div class="card"><h3>It runs the game</h3><p>Rounds, objectives, events, tests, loot and monster turns. An optional new mode lets the app move the monsters for you.</p></div>
+			<div class="card"><h3>Full campaigns</h3><p>Acts on a world map with branching paths, side quests, story scenes with choices, shops, crafting and hero growth.</p></div>
+			<div class="card"><h3>Its own app, nothing to mod</h3><p>It stands on its own and changes nothing in any other program on your computer.</p></div>
+			<div class="card"><h3>Optional: voice and narration</h3><p>The story read aloud with a voice per character, and spoken commands when you want your hands free. Download them only if you want them.</p></div>
+			<div class="card"><h3>Yours to share</h3><p>Release a mission or campaign as one file, or install what others made from inside the app.</p></div>
+		</div>
+	</section>
+
+	<section id="make">
+		<h2>Make a quest without writing code</h2>
+
+		<figure style="margin-bottom: 46px;">
+			<img src="site/editor.jpg" alt="The mission editor with a map of rooms and corridors, a tree, a door and a chest, next to the tile palette">
+			<figcaption>The mission editor: paint your tiles, place props and start squares.</figcaption>
+		</figure>
+
+		<div class="split">			<div>
+				<h3>When this happens, do that</h3>
+				<p>Pick a moment, add conditions and choose what follows: monsters appear, a hidden room opens, a floor rises, the table is asked a question.</p>
+			</div>
+			<figure><img src="site/triggers.png" alt="The triggers editor with round checkpoints, a condition on the round number and two effects"></figure>
+		</div>
+
+		<div class="split">
+			<div>
+				<h3>A bot plays it first</h3>
+				<p>The story bot plays your mission again and again with one to six heroes. It shows where players get stuck, what never happens, and whether it is too easy or too hard, with fixes you apply in one click.</p>
+			</div>
+			<figure><img src="site/balance.png" alt="Suggested balance fixes, each with an Apply button"></figure>
+		</div>
+	</section>
+
+	<section id="start">
+		<h2>Get started</h2>
+		<ol class="steps">
+			<li><strong>Download and unzip</strong>Pick your computer below. Nothing to install.</li>
+			<li><strong>Add the art, if you like</strong>With the official app on Steam, press "Import game assets" and Ascent reads the art from your own copy. It needs that import to look like the screenshots here.</li>
+			<li><strong>Build or install a quest</strong>Follow the built-in tutorials, or install one that someone shared.</li>
+			<li><strong>Set the table</strong>The app tells you what to place, piece by piece, and takes it from there.</li>
+		</ol>
+		<div class="buttons">
+			<a class="button" href="https://github.com/pieterjanpintens/descent-engine/releases/latest/download/Descent-Engine-windows.zip">Windows</a>
+			<a class="button" href="https://github.com/pieterjanpintens/descent-engine/releases/latest/download/Descent-Engine-macos.zip">macOS</a>
+			<a class="button" href="https://github.com/pieterjanpintens/descent-engine/releases/latest/download/Descent-Engine-linux.zip">Linux</a>
+		</div>
+		<p class="note" style="text-align: center;">The app updates itself.</p>
+	</section>
+
+	<section id="faq">
+		<h2>Questions</h2>
+		<details><summary>Do I need the board game?</summary><p>Yes. Ascent is a companion: you play with the tiles, figures and cards from your own box.</p></details>
+		<details><summary>Does it come with the game's art?</summary><p>No. It ships no art or sounds from the game. The screenshots show what you get after importing the art from your own copy of the official app; without it you see placeholders.</p></details>
+		<details><summary>My computer warns me about an unknown program.</summary><p>The builds are not code-signed, because certificates cost money and this project is free. On Windows choose "More info", then "Run anyway". On macOS allow it once in System Settings, Privacy and Security.</p></details>
+		<details><summary>Which languages does it speak?</summary><p>The play screens come in 14 languages. The editors are in English, and your own quests can carry several languages.</p></details>
+		<details><summary>What does it cost?</summary><p>Nothing. It is open source under the MIT license.</p></details>
+	</section>
+
+	<footer>
+		Ascent is an unofficial fan project, not affiliated with or endorsed by Fantasy Flight Games or Asmodee. <em>Descent: Legends of the Dark</em> and its names belong to their owners.
+	</footer>
+</div>
+</body>
+</html>

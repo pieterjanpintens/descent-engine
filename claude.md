@@ -7741,6 +7741,14 @@ and the Python tools parse the bundled scripts (17 monsters, 61 official names, 
   (undo/redo in `CreatorController`, Cmd+E in `MissionPlayer`, Cmd+click in `CreatorOutline`): Cmd on macOS, Ctrl elsewhere; the "Undo (Cmd+Z)" / Debug panel hints follow.
   Scripts load clean; not tried in a window.
 
+## Website (2026-12-13)
+
+A one-page site in `docs/index.html` (+ `docs/site/`: screenshots, logo, Cinzel font), served by **GitHub Pages from `master`, folder `/docs`**
+(https://pieterjanpintens.github.io/descent-engine/). `docs/site/.gdignore` keeps Godot from importing the pictures. Screenshots show art imported from the author's
+own copy of the game (the author's decision) and the page says so; no card texts in `data/`. Download buttons point at `releases/latest/download/Descent-Engine-<platform>.zip`,
+so the release file names must not change. Screenshots and the tour video were made with throwaway scenes run against a COPY of the user data folder (`APPDATA` pointed elsewhere);
+the video used Godot's `--write-movie` with Piper voices whose model cards say public domain (John, Kristin - not Lessac). No video link on the page yet.
+
 ## Hard-won Godot 4 / GDScript lessons
 
 These cost real debugging time — worth not re-learning them:
