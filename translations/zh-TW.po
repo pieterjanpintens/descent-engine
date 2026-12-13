@@ -2970,6 +2970,18 @@ msgstr "一個怪物受到攻擊"
 msgid "%s is unaware and cannot be attacked."
 msgstr "%s毫無察覺，無法被攻擊。"
 
+msgid "%s cannot move: there is no room."
+msgstr "%s無法移動：沒有空間。"
+
+msgid "%s: move its figure to a highlighted square."
+msgstr "%s：將其模型移到一個高亮格子上。"
+
+msgid "%s: move its figure to where its token is now."
+msgstr "%s：將其模型移到其標記現在所在的位置。"
+
+msgid "%s: move its figure."
+msgstr "%s：移動其模型。"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] "（%d，%d 名玩家時）"
@@ -3001,3 +3013,7 @@ msgstr[0] "火焰 / 路障：應用程式會加上 %d 個成功，請勿自行�
 msgid "Fire / barricade: +%d success"
 msgid_plural "Fire / barricade: +%d successes"
 msgstr[0] "火焰 / 路障：+%d 成功"
+
+msgid "%s: move its figure %d square."
+msgid_plural "%s: move its figure %d squares."
+msgstr[0] "%s：將其模型移動%d格。"

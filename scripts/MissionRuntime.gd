@@ -456,6 +456,8 @@ signal world_flushed
 var _world_flushed := false
 ## A hero or monster changed square (position tracking).
 signal positions_changed
+## Light up these tile squares (1-based) while a dialog is shown (MOVE_MONSTERS); an empty list = put them out again.
+signal spots_requested(cells: Array[Vector3i])
 ## Unaware monsters woke up (the whole group at once): (the monsters, why: "attack", "status", "conditions" or "effect"). MissionPlayer tells the table.
 signal monsters_woke(woken: Array, reason: String)
 ## A monster was defeated and removed (every way of defeating one ends in release_monster()).
@@ -777,8 +779,8 @@ func resolve_attack(monster: RuntimeMonster, successes: int, weapon: Weapon = nu
 	return result
 
 
-## The live monsters an effect's "which monsters" filter allows (Effect.spawn_group_id / target_object_id / monster_folder): any, one monster
-## group, one spawn area or one type. An id left over from another effect type (a prop for Remove Object...) is no filter; only a real group /
+## The live monsters an effect's "which monsters" filter allows (Effect.spawn_group_id / target_object_id / monster_folder / monster_name):
+## any, one monster group, one spawn area, one type or one name. An id left over from another effect type (a prop for Remove Object...) is no filter; only a real group /
 ## spawn area is.
 func monsters_matching(effect: Effect) -> Array[RuntimeMonster]:
 	var group_id := effect.spawn_group_id if mission.find_monster_group(effect.spawn_group_id) != null else ""
@@ -788,7 +790,7 @@ func monsters_matching(effect: Effect) -> Array[RuntimeMonster]:
 			area_id = area.id
 	var found: Array[RuntimeMonster] = []
 	for monster in monsters:
-		if monster.hitpoints > 0 and monster_matches(monster, group_id, area_id, effect.monster_folder):
+		if monster.hitpoints > 0 and monster_matches(monster, group_id, area_id, effect.monster_folder, effect.monster_name):
 			found.append(monster)
 	return found
 
@@ -915,6 +917,85 @@ func _apply_to_monsters(effect: Effect) -> PackedStringArray:
 	if not hits.is_empty() and dialog != null:
 		await dialog.ask_ok(text, true, false, "Monsters")
 	return text.call().split("\n", false)
+
+
+## Effect.Type.MOVE_MONSTERS: moves the matching monsters (Effect.monster_move_absolute: to a position, else by an offset), lights up where
+## they end up and tells the table. A monster whose position the app does not know is only reported (an absolute move gives it one when
+## positions are tracked). Landing on a hazard counts as entering it.
+func _move_monsters(effect: Effect) -> void:
+	var offset := effect.move_offset
+	var absolute := effect.monster_move_absolute
+	if not absolute and offset == Vector3i.ZERO:
+		return
+	var chosen := monsters_matching(effect)
+	var count := monster_effect_count(effect)
+	if count >= 0 and chosen.size() > count:
+		chosen.shuffle()
+		chosen.resize(count)
+	if chosen.is_empty():
+		return
+	await _flush_world()  # a Show Stage / spawn / Move Object listed before this is carried out first
+	if not absolute:  # the front one first, so the one behind it can follow
+		chosen.sort_custom(func(a: RuntimeMonster, b: RuntimeMonster) -> bool:
+			return a.position.x * offset.x + a.position.z * offset.z > b.position.x * offset.x + b.position.z * offset.z)
+	var board := MonsterMovement.build_board(mission)
+	var records: Array[Dictionary] = []  # what happened, done ONCE; the text below only formats it (it runs once per log language)
+	var lit: Array[Vector3i] = []  # tile squares (1-based) to light up
+	var promised: Dictionary = {}  # untracked: squares already given to another monster
+	for monster in chosen:
+		var tracked := track_positions and monster.placed
+		var record := {"name": monster.display_name(), "chip": monster.chip, "tracked": tracked, "stayed": false, "hazard": ""}
+		records.append(record)
+		if not absolute and not tracked:
+			continue
+		var occupied := occupied_squares(monster)
+		occupied.merge(promised)
+		var from: Variant = null if absolute else monster.position
+		var wanted: Vector3i = effect.monster_move_to if absolute else monster.position + offset
+		var spot: Variant = MonsterMovement.landing_spot(board, monster.size, wanted, occupied, from)
+		if spot == null:
+			record["stayed"] = true
+			continue
+		var squares := MonsterMovement.block(spot, monster.size)
+		for square in squares:
+			lit.append(Vector3i(square.x + 1, square.y, square.z + 1))
+		if not track_positions:
+			for square in squares:
+				promised[square] = true
+			continue
+		var moved: bool = not monster.placed or monster.position != spot
+		record["tracked"] = true
+		set_monster_position(monster, spot)
+		if moved:
+			var hazard := MonsterMovement.hazard_under(board, spot, monster.size, MonsterMovement.is_flying(monster))
+			record["hazard"] = apply_hazard(monster, hazard)["text"]
+	var distance := maxi(absi(offset.x), absi(offset.z))
+	var text := func() -> String:
+		var lines: Array[String] = []
+		var message := _format_message(effect.message, effect.message_variables)
+		if message != "":
+			lines.append(message)
+		for record: Dictionary in records:
+			var who: String = TranslationServer.translate("%s (%s chip)") % [record["name"], MonsterChip.display_name(record["chip"])]
+			if record["stayed"]:
+				lines.append(TranslationServer.translate("%s cannot move: there is no room.") % who)
+			elif record["tracked"]:
+				lines.append(TranslationServer.translate("%s: move its figure to where its token is now.") % who)
+			elif absolute:
+				lines.append(TranslationServer.translate("%s: move its figure to a highlighted square.") % who)
+			elif distance == 0:
+				lines.append(TranslationServer.translate("%s: move its figure.") % who)
+			else:
+				lines.append(TranslationServer.translate_plural("%s: move its figure %d square.", "%s: move its figure %d squares.", distance) % [who, distance])
+			if record["hazard"] != "":
+				lines.append(record["hazard"])
+		return "\n".join(lines)
+	if dialog == null:
+		return
+	spots_requested.emit(lit)
+	await dialog.ask_ok(text, false, false, "Monsters")  # no dim: the map and the lit squares stay usable
+	var none: Array[Vector3i] = []
+	spots_requested.emit(none)
 
 
 ## Direct changes to a monster outside combat (MonsterManageDialog): a hero ability that
@@ -1446,6 +1527,9 @@ func apply_effect(effect: Effect, hero_name: String = "") -> void:
 	if effect.type == Effect.Type.MONSTER_TARGET:
 		_set_monster_target(effect)
 		return
+	if effect.type == Effect.Type.MOVE_MONSTERS:
+		await _move_monsters(effect)
+		return
 	if effect.type == Effect.Type.HIGHLIGHT_AREA:
 		if effect.target_object_id != "":
 			_pending_highlights.append({"area_id": effect.target_object_id, "hero": hero_name, "message": effect.message, "variables": effect.message_variables.duplicate()})
@@ -1652,9 +1736,9 @@ func _run_test(effect: Effect, hero_name: String) -> void:
 			await apply_effects(effect.fail_effects, hero_name)
 
 
-## Effect.Type.ASK_QUESTION: asks the table a yes/no question (the effect's message, $1/$2... filled in) and runs
-## pass_effects on "Yes", fail_effects on "No". Like a Test's branches either list can hold any effect, including
-## another question.
+## Effect.Type.ASK_QUESTION: asks the table the question (the effect's message, $1/$2... filled in). Yes / No: runs
+## pass_effects on "Yes", fail_effects on "No". With a list of options (Effect.answers) the table picks one and its effects
+## run. Like a Test's branches any of these lists can hold any effect, including another question.
 func _run_question(effect: Effect, hero_name: String) -> void:
 	if dialog == null:
 		push_warning("ASK_QUESTION effect fired but MissionRuntime.dialog isn't wired - skipped")
@@ -1662,6 +1746,9 @@ func _run_question(effect: Effect, hero_name: String) -> void:
 	var text := _format_message(effect.message, effect.message_variables)
 	if text == "":
 		push_warning("ASK_QUESTION effect has no question text - skipped")
+		return
+	if not effect.answers.is_empty():
+		await _run_options(effect, text, hero_name)
 		return
 	if dialog is StoryBotDialog:  # the author's fixed answer for the story bot (Effect.bot_answer)
 		(dialog as StoryBotDialog).forced_answer = effect.bot_answer
@@ -1672,6 +1759,23 @@ func _run_question(effect: Effect, hero_name: String) -> void:
 		await apply_effects(effect.pass_effects, hero_name)
 	else:
 		await apply_effects(effect.fail_effects, hero_name)
+
+
+## The list form of an Ask Question: one button per option (no Cancel), then the picked option's effects.
+func _run_options(effect: Effect, text: String, hero_name: String) -> void:
+	var labels: Array[String] = []
+	for index in effect.answers.size():
+		var label := _format_message(effect.answers[index].text, effect.message_variables)
+		labels.append(label if label != "" else str(index + 1))  # never an empty button (Problems: blank_answer)
+		if dialog is StoryBotDialog and effect.answers[index].bot_default:
+			(dialog as StoryBotDialog).forced_option = index
+	var none_disabled: Array[bool] = []
+	var picked: int = await dialog.ask_choice(text, labels, none_disabled, false)
+	if picked < 0 or picked >= effect.answers.size():
+		return
+	if log_evaluations:
+		print("MissionRuntime._run_options: '%s' -> %s" % [text, labels[picked]])
+	await apply_effects(effect.answers[picked].effects, hero_name)
 
 
 ## Effect.Type.IF_ELSE: the "then" effects (pass_effects) when every branch condition holds right now, else the "else" effects (fail_effects).

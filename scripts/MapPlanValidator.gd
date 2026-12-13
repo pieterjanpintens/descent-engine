@@ -401,6 +401,8 @@ static func _check_floor_moves(mission: MissionData, result: Dictionary) -> void
 ## A Move Object By effect needs a piece that exists and an offset, else nothing moves.
 static func _check_object_moves(mission: MissionData, result: Dictionary) -> void:
 	for effect in mission.all_effects():
+		if effect.type == Effect.Type.MOVE_MONSTERS and not effect.monster_move_absolute and effect.move_offset == Vector3i.ZERO:
+			_add(result, "warning", "monster_move_zero", -1, "A Move Monsters effect moves its monsters by 0, so nothing moves.")
 		if effect.type != Effect.Type.MOVE_OBJECT_BY:
 			continue
 		if effect.target_object_id == "":

@@ -63,6 +63,9 @@ static func tactic_unimpeded(activation_key: String) -> bool:
 ## (floor, stairs included), "blocked" {square: true} (a solid piece stands there), "room" {square: free height above it}, "stairs",
 ## "hazard" {square: Hazard}, "links" {square: Array of {"to", "cost"}} (stairs and ladders), "columns" {Vector2i: Array of heights},
 ## "near_barricade" / "near_fire" {square: true}}. Only revealed pieces count (and not those a running stage reveal still holds back).
+const LANDING_RINGS := 6  ## how far from the wanted square an absolute move looks for a free one (landing_spot())
+
+
 static func build_board(mission: MissionData, held_back: Dictionary = {}) -> Dictionary:
 	var data := MissionSight.build(mission, held_back)
 	var sight: Dictionary = data["sight"]
@@ -230,6 +233,41 @@ static func block(anchor: Vector3i, size: int) -> Array[Vector3i]:
 static func can_place(board: Dictionary, anchor: Vector3i, size: int, occupied: Dictionary = {}) -> bool:
 	var ctx := {"board": board, "size": size, "hero_squares": occupied, "monster_squares": {}}
 	return _can_stop(ctx, anchor)
+
+
+## Where an effect that moves a figure to `wanted` really puts it (MOVE_MONSTERS): there when it fits (floor, no solid piece, no figure), else
+## the nearest free position - with `from` (a relative move) the farthest one on the straight way there, without it one around `wanted` on the
+## same level. null = nowhere.
+static func landing_spot(board: Dictionary, size: int, wanted: Vector3i, occupied: Dictionary, from: Variant = null) -> Variant:
+	if from != null:
+		var start: Vector3i = from
+		var way := wanted - start
+		var steps := maxi(absi(way.x), maxi(absi(way.y), absi(way.z)))
+		for step in range(steps, 0, -1):
+			var spot := settle(board, start + Vector3i((Vector3(way) * (float(step) / steps)).round()))
+			if spot != start and can_place(board, spot, size, occupied):
+				return spot
+		return null
+	for ring in range(0, LANDING_RINGS + 1):
+		var best: Variant = null
+		var best_distance := INF
+		for dx in range(-ring, ring + 1):
+			for dz in range(-ring, ring + 1):
+				if maxi(absi(dx), absi(dz)) != ring:
+					continue
+				var spot := settle(board, wanted + Vector3i(dx, 0, dz))
+				var distance := Vector2(dx, dz).length()
+				if distance < best_distance and can_place(board, spot, size, occupied):
+					best = spot
+					best_distance = distance
+		if best != null:
+			return best
+	return null
+
+
+## The worst hazard under a figure that is put on `anchor` (Hazard.NONE for a flying one).
+static func hazard_under(board: Dictionary, anchor: Vector3i, size: int, flying: bool) -> int:
+	return _hazard_at({"board": board, "size": size, "flying": flying}, anchor)
 
 
 ## +1 for an attacker standing next to a fire, +1 for a defender standing next to a barricade (`attacker` / `defender`: the squares each

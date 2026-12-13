@@ -42,8 +42,8 @@ static func effect_writes(effects: Array, vars: Dictionary, shows: Dictionary) -
 				shows["group:" + effect.target_group_id] = true
 			Effect.Type.SHOW_OBJECT:
 				shows["object:" + effect.target_object_id] = true
-		effect_writes(effect.pass_effects, vars, shows)
-		effect_writes(effect.fail_effects, vars, shows)
+		for nested: Array[Effect] in effect.nested_lists():
+			effect_writes(nested, vars, shows)
 
 
 ## {"needed": {variable: true}, "actions": {action key: true}, "monsters": {monster id: true}} for the objectives the story is at now.

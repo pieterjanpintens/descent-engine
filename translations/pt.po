@@ -2970,6 +2970,18 @@ msgstr "Um monstro é atacado"
 msgid "%s is unaware and cannot be attacked."
 msgstr "%s está desatento e não pode ser atacado."
 
+msgid "%s cannot move: there is no room."
+msgstr "%s não pode se mover: não há espaço."
+
+msgid "%s: move its figure to a highlighted square."
+msgstr "%s: mova a miniatura para um espaço destacado."
+
+msgid "%s: move its figure to where its token is now."
+msgstr "%s: mova a miniatura para onde o marcador está agora."
+
+msgid "%s: move its figure."
+msgstr "%s: mova a miniatura."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d para %d jogador)"
@@ -3009,3 +3021,8 @@ msgid "Fire / barricade: +%d success"
 msgid_plural "Fire / barricade: +%d successes"
 msgstr[0] "Fogo / barricada: +%d sucesso"
 msgstr[1] "Fogo / barricada: +%d sucessos"
+
+msgid "%s: move its figure %d square."
+msgid_plural "%s: move its figure %d squares."
+msgstr[0] "%s: mova a miniatura %d espaço."
+msgstr[1] "%s: mova a miniatura %d espaços."

@@ -361,8 +361,8 @@ static func random_spawns(mission: MissionData) -> Array[Dictionary]:
 static func _gather(effects: Array[Effect], into: Array[Effect]) -> void:
 	for effect in effects:
 		into.append(effect)
-		_gather(effect.pass_effects, into)
-		_gather(effect.fail_effects, into)
+		for nested: Array[Effect] in effect.nested_lists():
+			_gather(nested, into)
 
 
 ## The random spawns' monsters per game in the test, for the party sizes `sizes`: "1.8 with 1 hero, 2.4 with 2 heroes".

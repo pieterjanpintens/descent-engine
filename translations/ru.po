@@ -2970,6 +2970,18 @@ msgstr "Монстр атакован"
 msgid "%s is unaware and cannot be attacked."
 msgstr "%s не замечает героев, и его нельзя атаковать."
 
+msgid "%s cannot move: there is no room."
+msgstr "%s не может переместиться: нет места."
+
+msgid "%s: move its figure to a highlighted square."
+msgstr "%s: переставьте фигурку на подсвеченную клетку."
+
+msgid "%s: move its figure to where its token is now."
+msgstr "%s: переставьте фигурку туда, где теперь стоит её жетон."
+
+msgid "%s: move its figure."
+msgstr "%s: переместите фигурку."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d для %d игрока)"
@@ -3017,3 +3029,9 @@ msgid_plural "Fire / barricade: +%d successes"
 msgstr[0] "Огонь / баррикада: +%d успех"
 msgstr[1] "Огонь / баррикада: +%d успеха"
 msgstr[2] "Огонь / баррикада: +%d успехов"
+
+msgid "%s: move its figure %d square."
+msgid_plural "%s: move its figure %d squares."
+msgstr[0] "%s: переместите фигурку на %d клетку."
+msgstr[1] "%s: переместите фигурку на %d клетки."
+msgstr[2] "%s: переместите фигурку на %d клеток."

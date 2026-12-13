@@ -27,6 +27,7 @@ static func run(mission: MissionData, result: Dictionary, mission_path: String =
 	_check_tables(mission, result)
 	_check_events(mission, result)
 	_check_spawn_sizes(mission, result)
+	_check_effect_names(mission, result)
 	_check_blocked_sleepers(mission, result)
 	_check_unused(mission, result, mission_path)
 
@@ -226,8 +227,13 @@ static func _check_writes(mission: MissionData, result: Dictionary, types: Dicti
 static func _check_texts(mission: MissionData, result: Dictionary, types: Dictionary) -> void:
 	var said := {}
 	for effect in mission.all_effects():
-		if effect.type in [Effect.Type.SHOW_MESSAGE, Effect.Type.ASK_QUESTION, Effect.Type.HIGHLIGHT_AREA]:
+		if effect.type in [Effect.Type.SHOW_MESSAGE, Effect.Type.ASK_QUESTION, Effect.Type.HIGHLIGHT_AREA, Effect.Type.MOVE_MONSTERS]:
 			_check_placeholders(result, said, types, effect.message, effect.message_variables, _effect_label(effect))
+		if effect.type == Effect.Type.ASK_QUESTION:
+			for answer in effect.answers:
+				_check_placeholders(result, said, types, answer.text, effect.message_variables, _effect_label(effect))
+				if answer.text.strip_edges() == "":
+					_say(result, said, "warning", "blank_answer", -1, "%s has an option with no text, so its button only shows a number." % _effect_label(effect))
 	for node in objective_nodes(mission):
 		_check_placeholders(result, said, types, node.description, node.description_variables, "The objective %s" % _objective_label(node))
 
@@ -342,6 +348,22 @@ static func _check_spawn_sizes(mission: MissionData, result: Dictionary) -> void
 			_add(result, "warning", "too_few_spawn_tiles", -1,
 				"A Spawn Monsters effect spawns %d monsters at \"%s\", which has only %d tiles: the table is told there is no free tile for the rest." % [
 					monsters.size(), _node_name(area), area.cells.size()])
+
+
+## An effect that picks monsters by a name no monster of the mission has does nothing.
+static func _check_effect_names(mission: MissionData, result: Dictionary) -> void:
+	var known := {}
+	for template in mission.collect_monster_templates():
+		for name in template.all_names():
+			known[name.to_lower()] = true
+	var said := {}
+	for effect in mission.all_effects():
+		var picks := effect.type in [Effect.Type.CONDITION_MONSTERS, Effect.Type.DAMAGE_MONSTERS, Effect.Type.MONSTER_BOON,
+			Effect.Type.MONSTER_TARGET, Effect.Type.MOVE_MONSTERS]
+		if picks and effect.monster_name != "" and not known.has(effect.monster_name.strip_edges().to_lower()):
+			_say(result, said, "warning", "unknown_effect_monster", -1,
+				"%s picks the monsters named \"%s\", but no monster of this mission has that name, so it does nothing." % [
+					_effect_label(effect), effect.monster_name])
 
 
 ## Unaware monsters that cannot be attacked need another way to wake up, else they stay on the board for good.

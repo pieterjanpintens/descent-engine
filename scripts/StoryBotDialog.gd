@@ -23,6 +23,8 @@ func ask_ok(text_source: Variant, _dim: bool = true, _large: bool = false, _log_
 
 ## The answer the author fixed for the next Ask Question (Effect.BotAnswer, set by MissionRuntime._run_question()); used once.
 var forced_answer: int = Effect.BotAnswer.RANDOM
+## The same for a question with a list of options: the index of the option to take, -1 = at random; used once.
+var forced_option: int = -1
 
 
 func ask_yes_no(text: String) -> bool:
@@ -54,6 +56,9 @@ func ask_choice(text: String, option_labels: Array[String], option_disabled: Arr
 	if open.is_empty():
 		return -1 if allow_cancel else 0
 	var picked: int = open[rng.randi() % open.size()]
+	if open.has(forced_option):
+		picked = forced_option
+	forced_option = -1
 	_tell("choice", text, option_labels[picked])
 	return picked
 

@@ -1,0 +1,5 @@
+1059|%s se nemůže pohnout: není kam.
+1060|%s: přesuňte figurku na zvýrazněné pole.
+1061|%s: přesuňte figurku tam, kde teď leží její žeton.
+1062|%s: přesuňte figurku.
+P9|%s: přesuňte figurku o %d pole.|%s: přesuňte figurku o %d pole.|%s: přesuňte figurku o %d polí.

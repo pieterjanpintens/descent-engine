@@ -1,0 +1,5 @@
+1059|%s ne peut pas se déplacer : il n’y a pas de place.
+1060|%s : déplacez sa figurine sur une case en surbrillance.
+1061|%s : déplacez sa figurine là où se trouve maintenant son pion.
+1062|%s : déplacez sa figurine.
+P9|%s : déplacez sa figurine de %d case.|%s : déplacez sa figurine de %d cases.

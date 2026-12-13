@@ -2970,6 +2970,18 @@ msgstr "몬스터가 공격받음"
 msgid "%s is unaware and cannot be attacked."
 msgstr "%s은(는) 눈치채지 못한 상태라 공격할 수 없습니다."
 
+msgid "%s cannot move: there is no room."
+msgstr "%s은(는) 움직일 수 없습니다. 자리가 없습니다."
+
+msgid "%s: move its figure to a highlighted square."
+msgstr "%s: 미니어처를 강조 표시된 칸으로 옮기세요."
+
+msgid "%s: move its figure to where its token is now."
+msgstr "%s: 미니어처를 지금 토큰이 있는 곳으로 옮기세요."
+
+msgid "%s: move its figure."
+msgstr "%s: 미니어처를 옮기세요."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d, 플레이어 %d명일 때)"
@@ -3001,3 +3013,7 @@ msgstr[0] "불 / 바리케이드: 앱이 성공 %d개를 더합니다. 직접 �
 msgid "Fire / barricade: +%d success"
 msgid_plural "Fire / barricade: +%d successes"
 msgstr[0] "불 / 바리케이드: 성공 +%d"
+
+msgid "%s: move its figure %d square."
+msgid_plural "%s: move its figure %d squares."
+msgstr[0] "%s: 미니어처를 %d칸 옮기세요."

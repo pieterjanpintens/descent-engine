@@ -382,7 +382,7 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 			["Test", Effect.Type.RUN_TEST], ["Show Message", Effect.Type.SHOW_MESSAGE], ["Move Object", Effect.Type.MOVE_OBJECT], ["Move Object By", Effect.Type.MOVE_OBJECT_BY],
 			["Math", Effect.Type.MATH], ["Spawn Monsters", Effect.Type.SPAWN_MONSTERS], ["Spawn Random Monsters", Effect.Type.SPAWN_RANDOM_MONSTERS], ["Loot", Effect.Type.LOOT],
 			["Show Object", Effect.Type.SHOW_OBJECT], ["Hide Object", Effect.Type.HIDE_OBJECT], ["Wake Monsters", Effect.Type.WAKE_MONSTERS], ["Ask Question", Effect.Type.ASK_QUESTION], ["If / Else", Effect.Type.IF_ELSE], ["Repeat", Effect.Type.REPEAT], ["Switch Table", Effect.Type.SWITCH_TABLE], ["Highlight Area", Effect.Type.HIGHLIGHT_AREA],
-			["Condition on Monsters", Effect.Type.CONDITION_MONSTERS], ["Damage Monsters", Effect.Type.DAMAGE_MONSTERS], ["Monster Boon", Effect.Type.MONSTER_BOON], ["Monster Target", Effect.Type.MONSTER_TARGET],
+			["Condition on Monsters", Effect.Type.CONDITION_MONSTERS], ["Damage Monsters", Effect.Type.DAMAGE_MONSTERS], ["Monster Boon", Effect.Type.MONSTER_BOON], ["Monster Target", Effect.Type.MONSTER_TARGET], ["Move Monsters", Effect.Type.MOVE_MONSTERS],
 			["Move Floor Tile", Effect.Type.MOVE_FLOOR_TILE], ["Monster Escapes", Effect.Type.MONSTER_ESCAPES]]:
 		if entry[1] == Effect.Type.MONSTER_ESCAPES and not is_same(effects_list, _defeat_list) and effect.type != entry[1]:
 			continue  # only a monster's own "When defeated" list can use it
@@ -485,10 +485,10 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 		func(new_text: String): _commit_field("Edit effect message", func(): effect.message = new_text))
 	row.add_child(message_edit)
 
-	## ASK_QUESTION reuses the message text above as the question; "Edit answers…" holds the Yes / No effect lists.
+	## ASK_QUESTION reuses the message text above as the question; "Edit answers…" holds the Yes / No effect lists, or the list of options.
 	var question_button := Button.new()
-	question_button.text = "Edit answers…"
-	question_button.tooltip_text = "What happens when the table answers Yes, and when it answers No"
+	question_button.text = "Edit answers…" if effect.answers.is_empty() else "Edit answers… (%d options)" % effect.answers.size()
+	question_button.tooltip_text = "The answers the table can give (Yes / No, or your own list of options) and what each one does"
 	question_button.pressed.connect(func(): _open_question_editor(effect))
 	row.add_child(question_button)
 
@@ -734,7 +734,7 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 	## CONDITION_MONSTERS / DAMAGE_MONSTERS - which condition or how much damage, and how many random monsters (a formula, blank = all).
 	var monster_box := HBoxContainer.new()
 	var which_option := OptionButton.new()
-	which_option.tooltip_text = "Which monsters can be picked: all of them, one monster group, those spawned at one spawn area, or one type"
+	which_option.tooltip_text = "Which monsters can be picked: all of them, one monster group, those spawned at one spawn area, one type, or one name"
 	var which_targets: Array = [["", ""]]  # [kind, id] per entry; "" = any monster
 	which_option.add_item("Any monster")
 	for which_group in mission.monster_groups:
@@ -747,12 +747,19 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 	for which_type: Dictionary in MonsterDisplay.REAL_MONSTERS:
 		which_option.add_item("Type: %s" % which_type["name"])
 		which_targets.append(["type", which_type["folder"]])
+	var which_names := mission.monster_names()
+	if effect.monster_name != "" and not which_names.has(effect.monster_name):
+		which_names.append(effect.monster_name)  # renamed or removed since: keep it visible
+	for which_name in which_names:
+		which_option.add_item("Named: %s" % which_name)
+		which_targets.append(["name", which_name])
 	var which_selected := 0
 	for target_index in which_targets.size():
 		var target: Array = which_targets[target_index]
 		if (target[0] == "group" and target[1] == effect.spawn_group_id) \
 				or (target[0] == "area" and effect.spawn_group_id == "" and target[1] == effect.target_object_id) \
-				or (target[0] == "type" and target[1] == effect.monster_folder):
+				or (target[0] == "type" and target[1] == effect.monster_folder) \
+				or (target[0] == "name" and target[1] == effect.monster_name):
 			which_selected = target_index
 	which_option.select(which_selected)
 	which_option.item_selected.connect(func(index: int):
@@ -761,6 +768,7 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 			effect.spawn_group_id = picked[1] if picked[0] == "group" else ""
 			effect.target_object_id = picked[1] if picked[0] == "area" else ""
 			effect.monster_folder = picked[1] if picked[0] == "type" else ""
+			effect.monster_name = picked[1] if picked[0] == "name" else ""
 		)
 	)
 	monster_box.add_child(which_option)
@@ -868,6 +876,46 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 	monster_box.add_child(monster_count_edit)
 	row.add_child(monster_box)
 
+	## MOVE_MONSTERS - by an offset from where each monster stands, or (the check box) to one position.
+	var monster_move_box := HBoxContainer.new()
+	var absolute_check := CheckBox.new()
+	absolute_check.text = "To a position"
+	absolute_check.button_pressed = effect.monster_move_absolute
+	absolute_check.tooltip_text = "Off: move by this much from where each monster stands. On: move to this position (the numbers the status bar shows)."
+	monster_move_box.add_child(absolute_check)
+	var move_word := _label("To" if effect.monster_move_absolute else "Move by")
+	monster_move_box.add_child(move_word)
+	var monster_spins: Array[SpinBox] = []
+	var shown_move := effect.monster_move_to if effect.monster_move_absolute else effect.move_offset
+	for axis in [["X", shown_move.x], ["Level", shown_move.y], ["Z", shown_move.z]]:
+		monster_move_box.add_child(_label(axis[0]))
+		var spin := SpinBox.new()
+		spin.min_value = -999
+		spin.max_value = 999
+		spin.step = 1
+		spin.value = axis[1]
+		monster_move_box.add_child(spin)
+		monster_spins.append(spin)
+	for spin in monster_spins:
+		spin.value_changed.connect(func(_v):
+			var typed := Vector3i(int(monster_spins[0].value), int(monster_spins[1].value), int(monster_spins[2].value))
+			_commit_field("Edit monster move", func():
+				if effect.monster_move_absolute:
+					effect.monster_move_to = typed
+				else:
+					effect.move_offset = typed
+			)
+		)
+	absolute_check.toggled.connect(func(pressed: bool):
+		_commit_field("Edit monster move", func(): effect.monster_move_absolute = pressed)
+		move_word.text = "To" if pressed else "Move by"
+		var other := effect.monster_move_to if pressed else effect.move_offset
+		var values := [other.x, other.y, other.z]
+		for index in monster_spins.size():
+			monster_spins[index].set_value_no_signal(values[index])
+	)
+	row.add_child(monster_move_box)
+
 	## WAKE_MONSTERS - wakes unaware monsters (and so their groups): all of them, one monster group, or those spawned at one spawn area.
 	var wake_option := OptionButton.new()
 	var wake_targets: Array = [["", ""]]  # [kind, id] per entry; "" = every unaware monster
@@ -912,7 +960,8 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 		spawn_monsters_button.visible = spawns_monsters
 		surprise_button.visible = spawns_monsters
 		random_count_box.visible = type == Effect.Type.SPAWN_RANDOM_MONSTERS
-		monster_box.visible = type == Effect.Type.CONDITION_MONSTERS or type == Effect.Type.DAMAGE_MONSTERS or type == Effect.Type.MONSTER_TARGET or type == Effect.Type.MONSTER_BOON
+		monster_box.visible = type == Effect.Type.CONDITION_MONSTERS or type == Effect.Type.DAMAGE_MONSTERS or type == Effect.Type.MONSTER_TARGET or type == Effect.Type.MONSTER_BOON or type == Effect.Type.MOVE_MONSTERS
+		monster_move_box.visible = type == Effect.Type.MOVE_MONSTERS
 		boon_box.visible = type == Effect.Type.MONSTER_BOON
 		condition_option.visible = type == Effect.Type.CONDITION_MONSTERS
 		damage_box.visible = type == Effect.Type.DAMAGE_MONSTERS
@@ -927,8 +976,10 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 		table_option.visible = type == Effect.Type.SWITCH_TABLE
 		object_option.visible = type == Effect.Type.REMOVE_OBJECT or type == Effect.Type.MOVE_OBJECT or type == Effect.Type.SHOW_OBJECT or type == Effect.Type.HIDE_OBJECT
 		test_button.visible = type == Effect.Type.RUN_TEST
-		message_edit.visible = type == Effect.Type.SHOW_MESSAGE or type == Effect.Type.ASK_QUESTION or type == Effect.Type.HIGHLIGHT_AREA
-		message_variables_button.visible = type == Effect.Type.SHOW_MESSAGE or type == Effect.Type.ASK_QUESTION or type == Effect.Type.HIGHLIGHT_AREA
+		message_edit.visible = type == Effect.Type.SHOW_MESSAGE or type == Effect.Type.ASK_QUESTION or type == Effect.Type.HIGHLIGHT_AREA or type == Effect.Type.MOVE_MONSTERS
+		message_edit.placeholder_text = "Optional, shown above the list. Without position tracking the app only knows the distance, so say which way: \"A gust pushes them towards the gate.\"" \
+				if type == Effect.Type.MOVE_MONSTERS else "Message shown to the table, e.g. \"$1 gave you the key.\""
+		message_variables_button.visible = type == Effect.Type.SHOW_MESSAGE or type == Effect.Type.ASK_QUESTION or type == Effect.Type.HIGHLIGHT_AREA or type == Effect.Type.MOVE_MONSTERS
 		question_button.visible = type == Effect.Type.ASK_QUESTION
 		branch_button.visible = type == Effect.Type.IF_ELSE or type == Effect.Type.REPEAT or type == Effect.Type.MONSTER_ESCAPES
 		escape_box.visible = type == Effect.Type.MONSTER_ESCAPES
@@ -947,6 +998,9 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 		if new_type == Effect.Type.MOVE_OBJECT_BY and effect.move_offset == Vector3i(0, 1, 0):
 			offset_spins[0].value = 1  # a lift's "one level up" makes no sense for a prop: start at one square along X
 			offset_spins[1].value = 0
+		if new_type == Effect.Type.MOVE_MONSTERS and effect.move_offset == Vector3i(0, 1, 0):
+			monster_spins[0].value = 1  # the same for monsters
+			monster_spins[1].value = 0
 		update_visibility.call()
 	)
 
@@ -1679,6 +1733,56 @@ var _question_editor: Window
 var _question_editor_container: VBoxContainer
 
 
+## The rows of one answer's effects plus its "Add" button, in the question window.
+func _add_answer_effects(effects_list: Array[Effect], add_text: String, refresh: Callable) -> void:
+	for branch_effect in effects_list:
+		_question_editor_container.add_child(build_effect_row(effects_list, branch_effect, refresh))
+	var add_button := Button.new()
+	add_button.text = add_text
+	add_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	add_button.pressed.connect(func():
+		var new_effect := Effect.new()
+		_commit_field("Add question effect", func(): effects_list.append(new_effect))
+		refresh.call()
+	)
+	_question_editor_container.add_child(add_button)
+
+
+static func _short_answer(answer: QuestionAnswer, index: int) -> String:
+	var shown := answer.text if answer.text != "" else "option %d" % (index + 1)
+	return shown if shown.length() <= 40 else shown.left(39) + "…"
+
+
+## Yes / No becomes a list: "Yes" and "No" take over the two effect lists (and the story bot's fixed answer).
+static func _to_options(effect: Effect) -> void:
+	var made: Array[QuestionAnswer] = []
+	for entry in [["Yes", effect.pass_effects, Effect.BotAnswer.YES], ["No", effect.fail_effects, Effect.BotAnswer.NO]]:
+		var answer := QuestionAnswer.new()
+		answer.text = entry[0]
+		answer.effects.assign(entry[1])
+		answer.bot_default = effect.bot_answer == entry[2]
+		made.append(answer)
+	effect.answers = made
+	effect.pass_effects = [] as Array[Effect]
+	effect.fail_effects = [] as Array[Effect]
+	effect.bot_answer = Effect.BotAnswer.RANDOM
+
+
+## Back to Yes / No: the first option's effects become the Yes list, the second's the No list.
+static func _to_yes_no(effect: Effect) -> void:
+	effect.bot_answer = Effect.BotAnswer.RANDOM
+	var yes: Array[Effect] = []
+	var no: Array[Effect] = []
+	for index in mini(effect.answers.size(), 2):
+		var answer := effect.answers[index]
+		(yes if index == 0 else no).assign(answer.effects)
+		if answer.bot_default:
+			effect.bot_answer = Effect.BotAnswer.YES if index == 0 else Effect.BotAnswer.NO
+	effect.pass_effects = yes
+	effect.fail_effects = no
+	effect.answers = [] as Array[QuestionAnswer]
+
+
 func _open_question_editor(effect: Effect) -> void:
 	if _question_editor == null:
 		_question_editor = Window.new()
@@ -1703,36 +1807,115 @@ func _open_question_editor(effect: Effect) -> void:
 		child.queue_free()
 	var refresh := func(): _open_question_editor(effect)
 
-	_question_editor_container.add_child(_wrapped_label("The table is asked the question in the message box of this effect and answers Yes or No.", 520))
+	_question_editor_container.add_child(_wrapped_label("The table is asked the question in the message box of this effect.", 520))
+	var has_options := not effect.answers.is_empty()
+	var mode_row := HBoxContainer.new()
+	mode_row.add_child(_label("Answers:"))
+	var mode_option := OptionButton.new()
+	mode_option.add_item("Yes or No", 0)
+	mode_option.add_item("A list of options", 1)
+	mode_option.select(1 if has_options else 0)
+	mode_option.disabled = effect.answers.size() > 2
+	mode_option.tooltip_text = "Remove options until two are left to go back to Yes / No" if mode_option.disabled else "Yes / No, or your own options with their own texts"
+	mode_option.item_selected.connect(func(index: int):
+		if (index == 1) == (not effect.answers.is_empty()):
+			return
+		_commit_field("Edit question answers", func():
+			if index == 1:
+				_to_options(effect)
+			else:
+				_to_yes_no(effect)
+		)
+		refresh.call()
+	)
+	mode_row.add_child(mode_option)
+	_question_editor_container.add_child(mode_row)
+
 	var bot_row := HBoxContainer.new()
 	bot_row.add_child(_label("Story bot answers:"))
 	var bot_option := OptionButton.new()
-	bot_option.add_item("At random (Yes half the time)", Effect.BotAnswer.RANDOM)
-	bot_option.add_item("Always Yes", Effect.BotAnswer.YES)
-	bot_option.add_item("Always No", Effect.BotAnswer.NO)
-	bot_option.select(bot_option.get_item_index(effect.bot_answer))
 	bot_option.tooltip_text = "Only for the story bot (Play > Test with the story bot…): the answer it gives to this question. The game ignores it."
-	bot_option.item_selected.connect(func(index: int):
-		var answer := bot_option.get_item_id(index)
-		_commit_field("Edit question bot answer", func(): effect.bot_answer = answer)
-	)
+	if has_options:
+		bot_option.add_item("At random", 0)
+		var bot_selected := 0
+		for index in effect.answers.size():
+			bot_option.add_item("Always: %s" % _short_answer(effect.answers[index], index), index + 1)
+			if effect.answers[index].bot_default:
+				bot_selected = index + 1
+		bot_option.select(bot_selected)
+		bot_option.item_selected.connect(func(selected: int):
+			_commit_field("Edit question bot answer", func():
+				for index in effect.answers.size():
+					effect.answers[index].bot_default = index == selected - 1
+			)
+		)
+	else:
+		bot_option.add_item("At random (Yes half the time)", Effect.BotAnswer.RANDOM)
+		bot_option.add_item("Always Yes", Effect.BotAnswer.YES)
+		bot_option.add_item("Always No", Effect.BotAnswer.NO)
+		bot_option.select(bot_option.get_item_index(effect.bot_answer))
+		bot_option.item_selected.connect(func(index: int):
+			var answer := bot_option.get_item_id(index)
+			_commit_field("Edit question bot answer", func(): effect.bot_answer = answer)
+		)
 	bot_row.add_child(bot_option)
 	_question_editor_container.add_child(bot_row)
-	for branch in [["If the answer is Yes:", effect.pass_effects, "Add Yes effect"], ["If the answer is No:", effect.fail_effects, "Add No effect"]]:
-		var effects_list: Array[Effect] = branch[1]
+
+	if not has_options:
+		for branch in [["If the answer is Yes:", effect.pass_effects, "Add Yes effect"], ["If the answer is No:", effect.fail_effects, "Add No effect"]]:
+			_question_editor_container.add_child(HSeparator.new())
+			_question_editor_container.add_child(_label(branch[0]))
+			_add_answer_effects(branch[1], branch[2], refresh)
+	else:
+		for index in effect.answers.size():
+			var answer: QuestionAnswer = effect.answers[index]
+			_question_editor_container.add_child(HSeparator.new())
+			var head := HBoxContainer.new()
+			head.add_child(_label("Option %d:" % (index + 1)))
+			var text_edit := LineEdit.new()
+			text_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			text_edit.placeholder_text = "The text on the button"
+			text_edit.text = answer.text
+			var commit_text := func(_new_text: String = ""):
+				if text_edit.text != answer.text:
+					var typed := text_edit.text
+					_commit_field("Edit option text", func(): answer.text = typed)
+			text_edit.text_submitted.connect(commit_text)
+			text_edit.focus_exited.connect(commit_text)
+			head.add_child(text_edit)
+			for move in [["↑", -1, "Move up"], ["↓", 1, "Move down"]]:
+				var step: int = move[1]
+				var move_button := Button.new()
+				move_button.text = move[0]
+				move_button.tooltip_text = move[2]
+				move_button.disabled = index + step < 0 or index + step >= effect.answers.size()
+				move_button.pressed.connect(func():
+					_commit_field("Reorder options", func(): _move_in_array(effect.answers, answer, step))
+					refresh.call()
+				)
+				head.add_child(move_button)
+			var remove_button := Button.new()
+			remove_button.text = "×"
+			remove_button.tooltip_text = "Remove this option and its effects"
+			remove_button.disabled = effect.answers.size() == 1
+			remove_button.pressed.connect(func():
+				_commit_field("Remove option", func(): effect.answers.erase(answer))
+				refresh.call()
+			)
+			head.add_child(remove_button)
+			_question_editor_container.add_child(head)
+			_add_answer_effects(answer.effects, "Add effect for this option", refresh)
 		_question_editor_container.add_child(HSeparator.new())
-		_question_editor_container.add_child(_label(branch[0]))
-		for branch_effect in effects_list:
-			_question_editor_container.add_child(build_effect_row(effects_list, branch_effect, refresh))
-		var add_button := Button.new()
-		add_button.text = branch[2]
-		add_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		add_button.pressed.connect(func():
-			var new_effect := Effect.new()
-			_commit_field("Add question effect", func(): effects_list.append(new_effect))
+		var add_option := Button.new()
+		add_option.text = "Add option"
+		add_option.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		add_option.pressed.connect(func():
+			var created := QuestionAnswer.new()
+			created.text = "Option %d" % (effect.answers.size() + 1)
+			_commit_field("Add option", func(): effect.answers.append(created))
 			refresh.call()
 		)
-		_question_editor_container.add_child(add_button)
+		_question_editor_container.add_child(add_option)
 
 	if not _question_editor.visible:
 		_question_editor.popup_centered_clamped(Vector2i(560, 420), 0.9)

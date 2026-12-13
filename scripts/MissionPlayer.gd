@@ -304,6 +304,7 @@ func _ready() -> void:
 	_runtime.track_positions = (GameState.campaign_folder != "" and GameState.campaign_track_positions) or (GameState.campaign_folder == "" and DebugSession.active() and DebugSession.track())
 	_runtime.dialog = dialog
 	_runtime.world_flush_requested.connect(_on_world_flush_requested)
+	_runtime.spots_requested.connect(_on_spots_requested)
 	_runtime.monsters_changed.connect(func():
 		monster_display.refresh_monsters(_runtime.monsters)
 		hud.monster_sidebar.set_monsters(_runtime.monsters)
@@ -1034,23 +1035,32 @@ func _run_highlight(request: Dictionary) -> void:
 	if DebugSession.skipping():
 		debug_panel.toast(tr("%d square(s) highlighted.") % area.cells.size())
 		return
-	if monster_display.visible:
-		_set_monster_display_visible(false)  # the squares are on the map
-	layered_map.show_spots(area.cells)
-	if PlayerSettings.auto_camera_to_spawns:
-		var corners: Array[Vector3] = []
-		for cell in area.cells:
-			corners.append_array(layered_map.get_tile_square_world_corners(cell))
-		var centroid := Vector3.ZERO
-		for corner in corners:
-			centroid += corner
-		centroid /= corners.size()
-		var radius := 0.0
-		for corner in corners:
-			radius = maxf(radius, corner.distance_to(centroid))
-		camera.jump_to(centroid, maxf(SPAWN_VIEW_MIN_DISTANCE, radius * SPAWN_VIEW_RADIUS_MULTIPLIER))
+	_on_spots_requested(area.cells)
 	await dialog.ask_ok(func() -> String: return _runtime.highlight_text(request), false, false, "Placement")
 	layered_map.clear_spots()
+
+
+## Lights up these tile squares on the map and looks at them (with "auto camera"); an empty list puts the lights out.
+func _on_spots_requested(cells: Array[Vector3i]) -> void:
+	if cells.is_empty():
+		layered_map.clear_spots()
+		return
+	if monster_display.visible:
+		_set_monster_display_visible(false)  # the squares are on the map
+	layered_map.show_spots(cells)
+	if not PlayerSettings.auto_camera_to_spawns:
+		return
+	var corners: Array[Vector3] = []
+	for cell in cells:
+		corners.append_array(layered_map.get_tile_square_world_corners(cell))
+	var centroid := Vector3.ZERO
+	for corner in corners:
+		centroid += corner
+	centroid /= corners.size()
+	var radius := 0.0
+	for corner in corners:
+		radius = maxf(radius, corner.distance_to(centroid))
+	camera.jump_to(centroid, maxf(SPAWN_VIEW_MIN_DISTANCE, radius * SPAWN_VIEW_RADIUS_MULTIPLIER))
 
 
 ## TEMPORARY - "M" toggles the monster display mockup on/off so it can

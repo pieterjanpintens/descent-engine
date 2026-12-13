@@ -1,0 +1,5 @@
+1059|%s nie może się ruszyć: nie ma miejsca.
+1060|%s: przestaw figurkę na podświetlone pole.
+1061|%s: przestaw figurkę tam, gdzie leży teraz jej znacznik.
+1062|%s: przesuń figurkę.
+P9|%s: przesuń figurkę o %d pole.|%s: przesuń figurkę o %d pola.|%s: przesuń figurkę o %d pól.
