@@ -1555,7 +1555,7 @@ func _open_spawn_monsters_editor(effect: Effect, after: Callable = Callable()) -
 		group_buttons.add_child(duplicate_button)
 		var dissolve_button := Button.new()
 		dissolve_button.text = "Remove group (keep monsters here)"
-		var in_use := uses > 1 or mission.attack_trigger_count(group.id) > 0
+		var in_use := uses > 1 or mission.monster_trigger_count(group.id) > 0
 		dissolve_button.disabled = in_use
 		dissolve_button.tooltip_text = "Only possible while no other effect or trigger uses the group" if in_use else "Deletes the group; this effect keeps the monsters as its own list"
 		dissolve_button.pressed.connect(func():

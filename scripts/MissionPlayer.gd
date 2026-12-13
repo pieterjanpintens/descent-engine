@@ -2828,7 +2828,7 @@ func _on_monster_defeated(monster: RuntimeMonster) -> void:
 		await dialog.ask_ok(make_text, true, false, "Defeated")
 		# the monster's own "when defeated" effects (e.g. captain_dead = true), then the objectives are checked - "defeat X" objectives
 		await _runtime.apply_effects(gone.defeat_effects, "")
-		var ended := await _runtime.fire_event(MissionRuntime.EVENT_MONSTER_DEFEATED)
+		var ended := await _runtime.fire_event(MissionRuntime.EVENT_MONSTER_DEFEATED, "", gone)
 		await _on_objectives_progressed()
 		if ended != null:
 			await _handle_game_over(ended)

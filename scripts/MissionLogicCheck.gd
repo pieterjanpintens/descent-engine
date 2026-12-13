@@ -300,25 +300,25 @@ static func _check_events(mission: MissionData, result: Dictionary) -> void:
 				if event != "" and not events.has(event):
 					_add(result, "error", "event_never_fires", -1,
 						"%s waits for the event \"%s\", but no prop action has that id, so it never fires." % [trigger_label(number, trigger), event])
-			if trigger.watches(MissionRuntime.EVENT_MONSTER_ATTACKED):
-				_check_attack_selector(mission, result, trigger, trigger_label(number, trigger))
+			if MissionRuntime.picks_monsters(trigger):
+				_check_monster_selector(mission, result, trigger, trigger_label(number, trigger))
 		number += 1
 
 
-## The monsters a "monster is attacked" trigger listens for must exist: a deleted group / spawn area (or a name no monster has) never matches.
-static func _check_attack_selector(mission: MissionData, result: Dictionary, trigger: MissionTrigger, label: String) -> void:
-	if trigger.attack_group_id != "" and mission.find_monster_group(trigger.attack_group_id) == null:
-		_add(result, "error", "missing_attack_group", -1,
-			"%s waits for an attack on a monster group that no longer exists (deleted?), so that never happens. Open the trigger and pick again." % label)
-	if trigger.attack_spawn_id != "" and not mission.monster_spawns.any(func(area: MonsterSpawn) -> bool: return area.id == trigger.attack_spawn_id):
-		_add(result, "error", "missing_attack_spawn", -1,
-			"%s waits for an attack on a monster from a spawn area that no longer exists (deleted?), so that never happens. Open the trigger and pick again." % label)
-	var wanted := trigger.attack_monster_name.strip_edges().to_lower()
+## The monsters a "monster is attacked / defeated" trigger listens for must exist: a deleted group / spawn area (or a name no monster has) never matches.
+static func _check_monster_selector(mission: MissionData, result: Dictionary, trigger: MissionTrigger, label: String) -> void:
+	if trigger.monster_group_id != "" and mission.find_monster_group(trigger.monster_group_id) == null:
+		_add(result, "error", "missing_trigger_group", -1,
+			"%s waits for a monster of a group that no longer exists (deleted?), so that never happens. Open the trigger and pick again." % label)
+	if trigger.monster_spawn_id != "" and not mission.monster_spawns.any(func(area: MonsterSpawn) -> bool: return area.id == trigger.monster_spawn_id):
+		_add(result, "error", "missing_trigger_spawn", -1,
+			"%s waits for a monster from a spawn area that no longer exists (deleted?), so that never happens. Open the trigger and pick again." % label)
+	var wanted := trigger.monster_name.strip_edges().to_lower()
 	if wanted != "" and not mission.collect_monster_templates().any(func(template: MonsterTemplate) -> bool:
 			return template.all_names().any(func(known: String) -> bool: return known.to_lower() == wanted)):
-		_add(result, "warning", "unknown_attack_name", -1,
-			"%s waits for an attack on a monster named \"%s\", but no monster of this mission has that name. Open the trigger and pick again." % [
-				label, trigger.attack_monster_name])
+		_add(result, "warning", "unknown_trigger_monster", -1,
+			"%s waits for a monster named \"%s\", but no monster of this mission has that name. Open the trigger and pick again." % [
+				label, trigger.monster_name])
 
 
 static func _check_spawn_sizes(mission: MissionData, result: Dictionary) -> void:

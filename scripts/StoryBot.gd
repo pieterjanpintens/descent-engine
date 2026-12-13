@@ -261,7 +261,7 @@ func _after_change(objective: MissionObjective) -> bool:
 			_note("%s is defeated" % gone.display_name())
 			_stats["defeated"] = int(_stats["defeated"]) + 1
 			await _runtime.apply_effects(gone.defeat_effects, "")
-			objective = await _runtime.fire_event(MissionRuntime.EVENT_MONSTER_DEFEATED)
+			objective = await _runtime.fire_event(MissionRuntime.EVENT_MONSTER_DEFEATED, "", gone)
 		if objective != null:
 			return _end(objective)
 		await _drain_world()

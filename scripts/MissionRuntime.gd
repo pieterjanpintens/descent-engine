@@ -31,6 +31,8 @@ const EVENT_HERO_WOUNDED := "hero_wounded"
 ## A hero's attack on a monster was resolved (hit or not, killing or not). A trigger can narrow it down to some monsters
 ## (MissionTrigger.attack_*), see fire_monster_attacked().
 const EVENT_MONSTER_ATTACKED := "monster_attacked"
+## The events that are about one monster: a trigger on them can be narrowed down to some monsters (MissionTrigger.monster_*).
+const MONSTER_EVENTS: Array[String] = [EVENT_MONSTER_ATTACKED, EVENT_MONSTER_DEFEATED]
 const BUILTIN_EVENTS := {
 	EVENT_HERO_WOUNDED: "A hero is wounded",
 	EVENT_MONSTER_ATTACKED: "A monster is attacked",
@@ -803,10 +805,17 @@ static func monster_matches(monster: RuntimeMonster, group_id: String, area_id: 
 	return monster_name == "" or monster.is_named(monster_name)
 
 
-## Is `monster` one of those a trigger on EVENT_MONSTER_ATTACKED listens for? Unlike an effect's filter an id whose group / area was deleted
-## stays a filter here (nothing matches it), so such a trigger does not suddenly fire for every monster.
-static func attack_selects(trigger: MissionTrigger, monster: RuntimeMonster) -> bool:
-	return monster != null and monster_matches(monster, trigger.attack_group_id, trigger.attack_spawn_id, "", trigger.attack_monster_name)
+## Is `trigger` about a monster event, so its "which monster" picker counts?
+static func picks_monsters(trigger: MissionTrigger) -> bool:
+	return MONSTER_EVENTS.any(func(event: String) -> bool: return trigger.watches(event))
+
+
+## Is `monster` one of those a trigger on a MONSTER_EVENTS event listens for? Nothing picked = any monster. Unlike an effect's filter an id
+## whose group / area was deleted stays a filter here (nothing matches it), so such a trigger does not suddenly fire for every monster.
+static func selects_monster(trigger: MissionTrigger, monster: RuntimeMonster) -> bool:
+	if trigger.monster_group_id == "" and trigger.monster_spawn_id == "" and trigger.monster_name == "":
+		return true
+	return monster != null and monster_matches(monster, trigger.monster_group_id, trigger.monster_spawn_id, "", trigger.monster_name)
 
 
 ## Effect.Type.MONSTER_TARGET: the matching monsters get the effect's rule in front of their own (or lose it again when the kind is -1).
@@ -1967,11 +1976,11 @@ func evaluate_checkpoint(checkpoint: RoundCheckpoint.Checkpoint) -> MissionObjec
 ## checkpoint boundary. `hero_name` (new 2026-09-14) just passes through to
 ## apply_effect() for a RUN_TEST's dialog prompt - see that function's own
 ## doc.
-## `attacked` is the monster of an EVENT_MONSTER_ATTACKED (see fire_monster_attacked()).
-func fire_event(event_id: String, hero_name: String = "", attacked: RuntimeMonster = null) -> MissionObjective:
+## `monster` is the one a MONSTER_EVENTS event is about.
+func fire_event(event_id: String, hero_name: String = "", monster: RuntimeMonster = null) -> MissionObjective:
 	var due: Array[MissionTrigger] = []
 	for trigger in mission.triggers:
-		if trigger.watches(event_id) and (event_id != EVENT_MONSTER_ATTACKED or attack_selects(trigger, attacked)):
+		if trigger.watches(event_id) and (not MONSTER_EVENTS.has(event_id) or selects_monster(trigger, monster)):
 			due.append(trigger)
 	await _fire_triggers(due, hero_name)
 	return await _check_current_objectives(hero_name)
@@ -1988,7 +1997,7 @@ func fire_monster_attacked(monster: RuntimeMonster, hero_name: String = "") -> M
 
 func listens_for_attack(monster: RuntimeMonster) -> bool:
 	return mission.triggers.any(func(trigger: MissionTrigger) -> bool:
-		return trigger.watches(EVENT_MONSTER_ATTACKED) and attack_selects(trigger, monster))
+		return trigger.watches(EVENT_MONSTER_ATTACKED) and selects_monster(trigger, monster))
 
 
 ## Applies a PropAction's own effects, then fires the event-driven half -

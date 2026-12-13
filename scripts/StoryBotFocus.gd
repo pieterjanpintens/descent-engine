@@ -94,9 +94,9 @@ static func useful(mission: MissionData, runtime: MissionRuntime) -> Dictionary:
 		effect_writes(monster.defeat_effects, vars, {})
 		if _hits(vars, needed):
 			monsters[monster.id] = true
-		for trigger in mission.triggers:  # or attacking it is what helps
-			if not trigger.watches(MissionRuntime.EVENT_MONSTER_ATTACKED) or (trigger.one_shot and trigger.already_fired) \
-					or not MissionRuntime.attack_selects(trigger, monster):
+		for trigger in mission.triggers:  # or a trigger on attacking / defeating it is what helps
+			if not MissionRuntime.picks_monsters(trigger) or (trigger.one_shot and trigger.already_fired) \
+					or not MissionRuntime.selects_monster(trigger, monster):
 				continue
 			var attack_vars := {}
 			effect_writes(trigger.effects, attack_vars, {})
