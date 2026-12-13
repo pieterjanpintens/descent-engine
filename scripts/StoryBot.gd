@@ -399,7 +399,7 @@ func _perform(move: Dictionary) -> bool:
 		var hit := _runtime.resolve_attack(monster, successes, weapon, [], move["hero"])
 		_note("%s attacks %s with the %s (%d successes): %d damage%s" % [HeroCatalog.slot_name(move["hero"]), monster.display_name(), weapon.weapon_name,
 			successes, int(hit.get("dealt", 0)), ", defeated" if bool(hit.get("defeated", false)) else " (%d hitpoints left)" % monster.hitpoints])
-		return await _after_change(null)
+		return await _after_change(await _runtime.fire_monster_attacked(monster, HeroCatalog.slot_name(move["hero"])))
 	var entry: InteractableEntry = move["entry"]
 	var action: PropAction = move["action"]
 	var hero_name := HeroCatalog.slot_name(move["hero"])
@@ -429,7 +429,8 @@ func _moves() -> Array[Dictionary]:
 			_mark("offered", _action_key(entry, action))
 			moves.append({"key": "a:" + _action_key(entry, action), "entry": entry, "action": action, "hero": heroes[_rng.randi() % heroes.size()]})
 	for monster in _runtime.monsters:
-		moves.append({"key": "m:" + monster.id, "monster": monster, "hero": roster[_rng.randi() % roster.size()]})
+		if monster.can_be_attacked():
+			moves.append({"key": "m:" + monster.id, "monster": monster, "hero": roster[_rng.randi() % roster.size()]})
 	return moves
 
 

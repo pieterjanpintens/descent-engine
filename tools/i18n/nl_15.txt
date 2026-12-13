@@ -1,2 +1,4 @@
 1055|Geen kaart meer voor dit drankje.
 1056|Geen kaart meer: brouwen draait een basiskaart om.
+1057|Een monster wordt aangevallen
+1058|%s is onoplettend en kan niet worden aangevallen.

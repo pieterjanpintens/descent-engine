@@ -341,6 +341,8 @@ var message: String:
 ## Any hero attack on one of them wakes the whole group (default), and/or any status condition put on one of them.
 @export var spawn_wake_on_attack: bool = true
 @export var spawn_wake_on_status: bool = true
+## While unaware the heroes cannot attack them: they have to be woken first (a condition, a Wake Monsters effect...). Off = as before.
+@export var spawn_blocks_attacks: bool = false
 ## WAKE_MONSTERS (new 2026-10-31) wakes unaware monsters (and so their whole group): the monsters of the group `spawn_group_id`, or those spawned at
 ## the MonsterSpawn `target_object_id`, or - both empty - every unaware monster. See MissionRuntime.apply_effect().
 

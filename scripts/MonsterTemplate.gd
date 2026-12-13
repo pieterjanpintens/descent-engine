@@ -172,6 +172,26 @@ func full_name() -> String:
 	return "%s%s%s" % [resolved["name_prefix"], base, resolved["name_postfix"]]
 
 
+## Every name this monster can show up under, in every language it has texts for: the custom name, and the full name with prefix and
+## postfix. What a name filter (a "monster is attacked" trigger) is compared with, so it does not matter which language is played.
+func all_names() -> Array[String]:
+	var languages: Array = custom_name_texts.keys()
+	for archetype: MonsterArchetype in [base_archetype] + archetypes:
+		if archetype != null:
+			languages.append_array(archetype.name_prefix_texts.keys())
+			languages.append_array(archetype.name_postfix_texts.keys())
+	var names: Array[String] = []
+	var wanted: Array = LText.preferred.duplicate()
+	for code in [""] + languages:  # "" = as it reads now
+		if code != "":
+			LText.preferred.assign([code])
+		for name in [full_name(), custom_name]:
+			if name != "" and not names.has(name):
+				names.append(name)
+		LText.preferred.assign(wanted)
+	return names
+
+
 ## Multi-line readable form of resolve() for the properties dialog's preview,
 ## with each stat's breakdown ("HP 24 = 18 (Wolf Pack) + 6 (Tough)").
 func resolved_summary() -> String:

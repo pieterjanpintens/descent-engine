@@ -28,8 +28,12 @@ extends RefCounted
 const EVENT_MONSTER_DEFEATED := "monster_defeated"
 const EVENT_MONSTER_ESCAPED := "monster_escaped"
 const EVENT_HERO_WOUNDED := "hero_wounded"
+## A hero's attack on a monster was resolved (hit or not, killing or not). A trigger can narrow it down to some monsters
+## (MissionTrigger.attack_*), see fire_monster_attacked().
+const EVENT_MONSTER_ATTACKED := "monster_attacked"
 const BUILTIN_EVENTS := {
 	EVENT_HERO_WOUNDED: "A hero is wounded",
+	EVENT_MONSTER_ATTACKED: "A monster is attacked",
 	EVENT_MONSTER_DEFEATED: "A monster is defeated",
 	EVENT_MONSTER_ESCAPED: "A monster escapes",
 }
@@ -594,6 +598,7 @@ func register_monster(template: MonsterTemplate) -> RuntimeMonster:
 	created.folder = folder
 	created.base_template_name = template.base_archetype.template_name
 	created.custom_name = template.custom_name
+	created.known_names = template.all_names()
 	created.bot_focus = template.bot_focus
 	# The level shift formula (the monster's own or the mission's, by default "difficulty - 2") moves the monster's level, so the level
 	# tables of its templates give it other numbers.
@@ -781,16 +786,27 @@ func monsters_matching(effect: Effect) -> Array[RuntimeMonster]:
 			area_id = area.id
 	var found: Array[RuntimeMonster] = []
 	for monster in monsters:
-		if monster.hitpoints <= 0:
-			continue
-		if group_id != "" and monster.spawn_group_id != group_id:
-			continue
-		if area_id != "" and monster.spawn_area_id != area_id:
-			continue
-		if effect.monster_folder != "" and monster.folder != effect.monster_folder:
-			continue
-		found.append(monster)
+		if monster.hitpoints > 0 and monster_matches(monster, group_id, area_id, effect.monster_folder):
+			found.append(monster)
 	return found
+
+
+## Does `monster` pass a "which monsters" filter? Each part that is not "" has to fit: the monster group it spawned from, the spawn area it
+## appeared at, its figure type, its name (RuntimeMonster.is_named()). All "" = every monster.
+static func monster_matches(monster: RuntimeMonster, group_id: String, area_id: String, folder: String = "", monster_name: String = "") -> bool:
+	if group_id != "" and monster.spawn_group_id != group_id:
+		return false
+	if area_id != "" and monster.spawn_area_id != area_id:
+		return false
+	if folder != "" and monster.folder != folder:
+		return false
+	return monster_name == "" or monster.is_named(monster_name)
+
+
+## Is `monster` one of those a trigger on EVENT_MONSTER_ATTACKED listens for? Unlike an effect's filter an id whose group / area was deleted
+## stays a filter here (nothing matches it), so such a trigger does not suddenly fire for every monster.
+static func attack_selects(trigger: MissionTrigger, monster: RuntimeMonster) -> bool:
+	return monster != null and monster_matches(monster, trigger.attack_group_id, trigger.attack_spawn_id, "", trigger.attack_monster_name)
 
 
 ## Effect.Type.MONSTER_TARGET: the matching monsters get the effect's rule in front of their own (or lose it again when the kind is -1).
@@ -942,6 +958,7 @@ func mark_spawn_batch(spawned: Array[RuntimeMonster], request: Dictionary) -> vo
 		if monster.unaware:
 			monster.wake_on_attack = bool(request.get("wake_on_attack", true))
 			monster.wake_on_status = bool(request.get("wake_on_status", true))
+			monster.blocks_attacks = bool(request.get("blocks_attacks", false))
 			monster.wake_conditions.clear()
 			for condition: Condition in request.get("wake_conditions", []):
 				monster.wake_conditions.append(condition.duplicate())
@@ -1390,7 +1407,8 @@ func apply_effect(effect: Effect, hero_name: String = "") -> void:
 		if not qualifying.is_empty():
 			_pending_monster_spawns.append({"spawn_id": effect.target_object_id, "monsters": qualifying, "group_id": effect.spawn_group_id,
 				"unaware": effect.spawn_unaware, "wake_conditions": effect.spawn_wake_conditions,
-				"wake_on_attack": effect.spawn_wake_on_attack, "wake_on_status": effect.spawn_wake_on_status})
+				"wake_on_attack": effect.spawn_wake_on_attack, "wake_on_status": effect.spawn_wake_on_status,
+				"blocks_attacks": effect.spawn_blocks_attacks})
 		return
 	if effect.type == Effect.Type.SPAWN_RANDOM_MONSTERS:
 		var picked := pick_random_monsters(effect)
@@ -1398,7 +1416,8 @@ func apply_effect(effect: Effect, hero_name: String = "") -> void:
 			_pending_monster_spawns.append({"spawn_id": effect.target_object_id, "monsters": picked, "group_id": effect.spawn_group_id,
 				"random_effect": effect,  # which effect picked them (the story bot counts random spawns per effect)
 				"unaware": effect.spawn_unaware, "wake_conditions": effect.spawn_wake_conditions,
-				"wake_on_attack": effect.spawn_wake_on_attack, "wake_on_status": effect.spawn_wake_on_status})
+				"wake_on_attack": effect.spawn_wake_on_attack, "wake_on_status": effect.spawn_wake_on_status,
+				"blocks_attacks": effect.spawn_blocks_attacks})
 		return
 	if effect.type == Effect.Type.WAKE_MONSTERS:
 		var targets: Array[RuntimeMonster] = []
@@ -1948,13 +1967,28 @@ func evaluate_checkpoint(checkpoint: RoundCheckpoint.Checkpoint) -> MissionObjec
 ## checkpoint boundary. `hero_name` (new 2026-09-14) just passes through to
 ## apply_effect() for a RUN_TEST's dialog prompt - see that function's own
 ## doc.
-func fire_event(event_id: String, hero_name: String = "") -> MissionObjective:
+## `attacked` is the monster of an EVENT_MONSTER_ATTACKED (see fire_monster_attacked()).
+func fire_event(event_id: String, hero_name: String = "", attacked: RuntimeMonster = null) -> MissionObjective:
 	var due: Array[MissionTrigger] = []
 	for trigger in mission.triggers:
-		if trigger.watches(event_id):
+		if trigger.watches(event_id) and (event_id != EVENT_MONSTER_ATTACKED or attack_selects(trigger, attacked)):
 			due.append(trigger)
 	await _fire_triggers(due, hero_name)
 	return await _check_current_objectives(hero_name)
+
+
+## A hero attacked `monster` (call it once the attack is resolved and shown - resolve_attack() cannot await the effects itself; the Player and
+## the story bot do). Also after the killing blow: the monster is released by then but still says which group / area / name it had.
+## Without a trigger listening nothing happens at all (the objectives are not re-checked either), so an attack is as it was before.
+func fire_monster_attacked(monster: RuntimeMonster, hero_name: String = "") -> MissionObjective:
+	if not listens_for_attack(monster):
+		return null
+	return await fire_event(EVENT_MONSTER_ATTACKED, hero_name, monster)
+
+
+func listens_for_attack(monster: RuntimeMonster) -> bool:
+	return mission.triggers.any(func(trigger: MissionTrigger) -> bool:
+		return trigger.watches(EVENT_MONSTER_ATTACKED) and attack_selects(trigger, monster))
 
 
 ## Applies a PropAction's own effects, then fires the event-driven half -

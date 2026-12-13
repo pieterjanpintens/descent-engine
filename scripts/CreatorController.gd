@@ -2173,8 +2173,8 @@ func delete_selection() -> void:
 
 ## The question asked before a monster spawn area that effects use is deleted.
 static func spawn_warning(uses: int) -> String:
-	return "%d Spawn / Wake Monsters effect%s use%s this spawn area. If you delete it, %s no longer have a place to spawn. Delete it anyway?" % [
-		uses, "" if uses == 1 else "s", "s" if uses == 1 else "", "it will" if uses == 1 else "they will"]
+	return "%d monster effect%s or trigger%s use%s this spawn area. If you delete it, %s stop working. Delete it anyway?" % [
+		uses, "" if uses == 1 else "s", "" if uses == 1 else "s", "s" if uses == 1 else "", "it will" if uses == 1 else "they will"]
 
 
 var _confirm: ConfirmationDialog

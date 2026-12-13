@@ -1555,8 +1555,9 @@ func _open_spawn_monsters_editor(effect: Effect, after: Callable = Callable()) -
 		group_buttons.add_child(duplicate_button)
 		var dissolve_button := Button.new()
 		dissolve_button.text = "Remove group (keep monsters here)"
-		dissolve_button.disabled = uses > 1
-		dissolve_button.tooltip_text = "Only possible while no other effect uses the group" if uses > 1 else "Deletes the group; this effect keeps the monsters as its own list"
+		var in_use := uses > 1 or mission.attack_trigger_count(group.id) > 0
+		dissolve_button.disabled = in_use
+		dissolve_button.tooltip_text = "Only possible while no other effect or trigger uses the group" if in_use else "Deletes the group; this effect keeps the monsters as its own list"
 		dissolve_button.pressed.connect(func():
 			_commit_field("Remove monster group", func():
 				effect.spawn_monsters = group.monsters.duplicate()
@@ -1937,8 +1938,16 @@ func _open_surprise_editor(effect: Effect, after: Callable) -> void:
 			_surprise_editor.popup_centered_clamped(Vector2i(600, 340), 0.9)
 		return
 
+	var block_check := CheckBox.new()
+	block_check.text = "The heroes cannot attack them until they are awake"
+	block_check.button_pressed = effect.spawn_blocks_attacks
+	block_check.toggled.connect(func(on: bool):
+		_commit_field("Edit blocked attacks", func(): effect.spawn_blocks_attacks = on)
+		refresh.call())
+	_surprise_editor_container.add_child(block_check)
 	var attack_check := CheckBox.new()
 	attack_check.text = "An attack on one of them wakes the whole group"
+	attack_check.disabled = effect.spawn_blocks_attacks  # there are no attacks then
 	attack_check.button_pressed = effect.spawn_wake_on_attack
 	attack_check.toggled.connect(func(on: bool):
 		_commit_field("Edit wake on attack", func(): effect.spawn_wake_on_attack = on)

@@ -2964,6 +2964,12 @@ msgstr "Ehhez a bájitalhoz nincs több kártya."
 msgid "No card left: brewing turns a basic one over."
 msgstr "Nincs több kártya: a főzés átfordít egy alapkártyát."
 
+msgid "A monster is attacked"
+msgstr "Egy szörnyet megtámadnak"
+
+msgid "%s is unaware and cannot be attacked."
+msgstr "%s nem sejt semmit, és nem támadható meg."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d, %d játékos esetén)"

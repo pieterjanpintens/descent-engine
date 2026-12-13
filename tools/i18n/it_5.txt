@@ -1,2 +1,4 @@
 1055|Non ci sono più carte per questa pozione.
 1056|Non ci sono più carte: preparandola si gira una carta base.
+1057|Un mostro viene attaccato
+1058|%s è ignaro e non può essere attaccato.

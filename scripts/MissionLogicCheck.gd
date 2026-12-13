@@ -27,6 +27,7 @@ static func run(mission: MissionData, result: Dictionary, mission_path: String =
 	_check_tables(mission, result)
 	_check_events(mission, result)
 	_check_spawn_sizes(mission, result)
+	_check_blocked_sleepers(mission, result)
 	_check_unused(mission, result, mission_path)
 
 
@@ -299,7 +300,25 @@ static func _check_events(mission: MissionData, result: Dictionary) -> void:
 				if event != "" and not events.has(event):
 					_add(result, "error", "event_never_fires", -1,
 						"%s waits for the event \"%s\", but no prop action has that id, so it never fires." % [trigger_label(number, trigger), event])
+			if trigger.watches(MissionRuntime.EVENT_MONSTER_ATTACKED):
+				_check_attack_selector(mission, result, trigger, trigger_label(number, trigger))
 		number += 1
+
+
+## The monsters a "monster is attacked" trigger listens for must exist: a deleted group / spawn area (or a name no monster has) never matches.
+static func _check_attack_selector(mission: MissionData, result: Dictionary, trigger: MissionTrigger, label: String) -> void:
+	if trigger.attack_group_id != "" and mission.find_monster_group(trigger.attack_group_id) == null:
+		_add(result, "error", "missing_attack_group", -1,
+			"%s waits for an attack on a monster group that no longer exists (deleted?), so that never happens. Open the trigger and pick again." % label)
+	if trigger.attack_spawn_id != "" and not mission.monster_spawns.any(func(area: MonsterSpawn) -> bool: return area.id == trigger.attack_spawn_id):
+		_add(result, "error", "missing_attack_spawn", -1,
+			"%s waits for an attack on a monster from a spawn area that no longer exists (deleted?), so that never happens. Open the trigger and pick again." % label)
+	var wanted := trigger.attack_monster_name.strip_edges().to_lower()
+	if wanted != "" and not mission.collect_monster_templates().any(func(template: MonsterTemplate) -> bool:
+			return template.all_names().any(func(known: String) -> bool: return known.to_lower() == wanted)):
+		_add(result, "warning", "unknown_attack_name", -1,
+			"%s waits for an attack on a monster named \"%s\", but no monster of this mission has that name. Open the trigger and pick again." % [
+				label, trigger.attack_monster_name])
 
 
 static func _check_spawn_sizes(mission: MissionData, result: Dictionary) -> void:
@@ -323,6 +342,22 @@ static func _check_spawn_sizes(mission: MissionData, result: Dictionary) -> void
 			_add(result, "warning", "too_few_spawn_tiles", -1,
 				"A Spawn Monsters effect spawns %d monsters at \"%s\", which has only %d tiles: the table is told there is no free tile for the rest." % [
 					monsters.size(), _node_name(area), area.cells.size()])
+
+
+## Unaware monsters that cannot be attacked need another way to wake up, else they stay on the board for good.
+static func _check_blocked_sleepers(mission: MissionData, result: Dictionary) -> void:
+	var effects := mission.all_effects()
+	var woken := effects.any(func(effect: Effect) -> bool: return effect.type == Effect.Type.WAKE_MONSTERS)
+	var statuses := effects.any(func(effect: Effect) -> bool: return effect.type == Effect.Type.CONDITION_MONSTERS)
+	var said := {}
+	for effect in effects:
+		if not (effect.type == Effect.Type.SPAWN_MONSTERS or effect.type == Effect.Type.SPAWN_RANDOM_MONSTERS):
+			continue
+		if not (effect.spawn_unaware and effect.spawn_blocks_attacks) or not effect.spawn_wake_conditions.is_empty() \
+				or woken or (statuses and effect.spawn_wake_on_status):
+			continue
+		_say(result, said, "warning", "never_wakes", -1,
+			"A Spawn Monsters effect brings unaware monsters that cannot be attacked, and nothing wakes them (no wake conditions, no Wake Monsters effect), so they stay on the board for good.")
 
 
 # ---------------------------------------------------------------- helpers

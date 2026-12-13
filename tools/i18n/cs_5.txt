@@ -1,2 +1,4 @@
 1055|Pro tento lektvar už nezbývá žádná karta.
 1056|Nezbývá žádná karta: vařením se otočí jedna základní.
+1057|Nestvůra je napadena
+1058|%s nic netuší a nelze na něj zaútočit.

@@ -2964,6 +2964,12 @@ msgstr "이 물약의 카드가 더 이상 없습니다."
 msgid "No card left: brewing turns a basic one over."
 msgstr "남은 카드가 없습니다. 제조하면 기본 카드 하나를 뒤집습니다."
 
+msgid "A monster is attacked"
+msgstr "몬스터가 공격받음"
+
+msgid "%s is unaware and cannot be attacked."
+msgstr "%s은(는) 눈치채지 못한 상태라 공격할 수 없습니다."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d, 플레이어 %d명일 때)"

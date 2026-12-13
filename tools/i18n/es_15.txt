@@ -1,2 +1,4 @@
 1055|No queda ninguna carta para esta poción.
 1056|No queda ninguna carta: al preparar se da la vuelta a una básica.
+1057|Un monstruo es atacado
+1058|%s está desprevenido y no se puede atacar.
