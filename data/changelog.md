@@ -1,4 +1,11 @@
-﻿## v0.0.104 - 2026-12-13
+﻿## v0.0.105 - 2026-12-16
+- Mission editor: turning a piece keeps it in place. Square pieces turn on the spot; pieces with one even and one odd side shift half a square back and forth.
+- Turning or placing a piece no longer deletes the pieces next to it, and the freeze that could follow is gone. Two props can now share a spot (a ladder on a token).
+- Mission editor: File > "Import from mission…" copies pieces from another mission file, for example an older backup, back to the same place. Variables and monster groups they use come along.
+- The autosave setting no longer switches itself off when the settings window is closed with its X.
+- New game: the campaign cards show their frame again instead of white blocks.
+
+## v0.0.104 - 2026-12-13
 - Mission editor: a new effect, "Move Monsters". It moves monsters by a number of squares from where they stand, or to a position.
 - The monster effects can pick monsters by name.
 - "Ask Question" can offer your own list of options instead of Yes or No, each with its own effects. You can choose which option the story bot takes.
