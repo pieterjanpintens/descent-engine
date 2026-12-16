@@ -237,7 +237,7 @@ func ask_ok(text_source: Variant, dim: bool = true, large: bool = false, log_tit
 func ask_message(text_source: Variant, log_title: Variant = "", narrate: bool = false) -> void:
 	var text: String = text_source.call() if text_source is Callable else str(text_source)
 	_apply_panel_layout(false)
-	var pages := MessagePages.split(text, _fits_small_dialog)
+	var pages := MessagePages.split(text, fits_small_dialog)
 	if pages.size() <= 1:
 		await ask_ok(text_source, true, false, log_title, null, null, narrate)
 		return
@@ -254,7 +254,7 @@ const MESSAGE_SCREEN_SHARE := 1.0 / 3.0  ## a paged message's dialog stays below
 
 
 ## Whether `page` (raw text, voice tags allowed) fits a normal dialog that is at most MESSAGE_SCREEN_SHARE of the screen high.
-func _fits_small_dialog(page: String) -> bool:
+func fits_small_dialog(page: String) -> bool:
 	var font: Font = _label.get_theme_font("font")
 	var font_size: int = _label.get_theme_font_size("font_size")
 	var frame := Vector2(48, 48)

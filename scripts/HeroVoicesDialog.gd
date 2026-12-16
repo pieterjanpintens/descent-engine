@@ -8,6 +8,8 @@ extends Window
 signal done
 
 var _picker: HeroVoicesPicker
+## After ask(): the voices the players recorded for heroes ({hero name: "rec_..." id}, see HeroVoicesPicker).
+var recordings := {}
 
 
 func ask(current: Dictionary, lang: String = "") -> Dictionary:
@@ -39,6 +41,7 @@ func ask(current: Dictionary, lang: String = "") -> Dictionary:
 	popup_centered(Vector2i(520, 440))
 	await done
 	var answer := _picker.answer()
+	recordings = _picker.recordings()
 	hide()
 	return answer
 

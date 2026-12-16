@@ -1544,7 +1544,8 @@ func apply_effect(effect: Effect, hero_name: String = "") -> void:
 			return
 		await _flush_world()  # a Show Stage / spawn listed before this message is set up first
 		# a long message is split over pages (Back / Next) instead of scrolling
-		await dialog.ask_message(func() -> String: return _format_message(effect.message, effect.message_variables), "Message", true)
+		var actor := _acting_hero  # the builder runs once per log language: keep the hero of this moment
+		await dialog.ask_message(func() -> String: return _format_message(effect.message, effect.message_variables, actor), "Message", true)
 		return
 	if BUILTIN_TYPES.has(effect.variable_name) and not WRITABLE_BUILTINS.has(effect.variable_name):
 		push_warning("Effect cannot write built-in variable '%s' - skipped" % effect.variable_name)
@@ -1597,6 +1598,30 @@ func _apply_loot(effect: Effect) -> void:
 ## campaign there is no inventory: the draw then runs against an empty one (nothing owned, so no upgrades).
 var recipe_state: CampaignState = null
 var party_roster: Array[int] = []
+
+## Hero numbers for [hero1], [hero2]... in texts (HeroTags): the party's slots in a random order, given out once when the mission starts
+## (assign_hero_numbers()) and saved with the game (SaveGame.hero_numbers), so hero 1 stays the same hero all mission long.
+var hero_numbers: Array[int] = []
+var _acting_hero := ""  ## the hero whose action's effects are running ([active_hero]); "" = nobody
+
+
+func assign_hero_numbers(roster: Array[int]) -> void:
+	hero_numbers = roster.duplicate()
+	hero_numbers.shuffle()
+
+
+## The party's names in hero-number order (hero 1 first); the roster order when no numbers were given out.
+func hero_order() -> Array[String]:
+	var names: Array[String] = []
+	for slot in (hero_numbers if not hero_numbers.is_empty() else party_roster):
+		if slot >= 0 and slot < HeroCatalog.HERO_NAMES.size():
+			names.append(HeroCatalog.slot_name(slot))
+	return names
+
+
+## `text` with its hero placeholders filled in (see HeroTags). `actor` = the acting hero's name, "" = nobody, null = whoever acts now.
+func hero_text(text: String, actor: Variant = null) -> String:
+	return HeroTags.resolve(text, hero_order(), str(actor) if actor != null else _acting_hero)
 
 
 ## How many random recipes a Loot effect asks for now: its formula over difficulty, player_count, round_number and the mission's INT variables
@@ -1659,10 +1684,14 @@ func apply_effects(effects: Array[Effect], hero_name: String = "") -> void:
 	if _effect_depth == 0:
 		last_chain_cancelled = false
 	_effect_depth += 1
+	var previous_actor := _acting_hero
+	if hero_name != "":
+		_acting_hero = hero_name  # [active_hero] in the texts of these effects (HeroTags)
 	for effect in effects:
 		if _test_cancelled:
 			break  # a Test was cancelled: the rest of this chain does not happen
 		await apply_effect(effect, hero_name)
+	_acting_hero = previous_actor
 	_effect_depth -= 1
 	if _effect_depth == 0:
 		last_chain_cancelled = _test_cancelled
@@ -1687,7 +1716,13 @@ func apply_effects(effects: Array[Effect], hero_name: String = "") -> void:
 ## just not to the table. Each substituted variable's value goes through
 ## plain `str()` - a bool/int/float/string all read naturally in
 ## narrative text with no special-casing needed.
-func _format_message(template: String, variable_names: Array[String]) -> String:
+## Hero placeholders ([hero1], [active_hero], [Brynn/Galaden]) are filled in afterwards (hero_text()); `actor` = the acting hero
+## (null = whoever is acting now).
+func _format_message(template: String, variable_names: Array[String], actor: Variant = null) -> String:
+	return hero_text(_fill_variables(template, variable_names), actor)
+
+
+func _fill_variables(template: String, variable_names: Array[String]) -> String:
 	var regex := RegEx.new()
 	regex.compile("\\$(\\d+)")
 
@@ -2055,7 +2090,7 @@ func highlight_text(request: Dictionary) -> String:
 	var variables: Array[String] = []
 	for name in request.get("variables", []):
 		variables.append(str(name))
-	return _format_message(template, variables).replace("{hero}", hero)
+	return _format_message(template, variables, hero).replace("{hero}", hero)
 
 
 ## Clears and returns the SPAWN_MONSTERS effects queued since the last drain (new 2026-09-19) - MissionPlayer runs each via _run_monster_spawn().
@@ -2272,8 +2307,8 @@ func get_current_objective_descriptions(raw: bool = false) -> Array[String]:
 ## (a description without variables is shown as written - a plain "$5" in it is left alone).
 func objective_text(objective: MissionObjective) -> String:
 	if objective.description_variables.is_empty():
-		return GameIcons.apply(objective.description)
-	return GameIcons.apply(_format_message(objective.description, objective.description_variables))
+		return GameIcons.apply(hero_text(objective.description, ""))
+	return GameIcons.apply(_format_message(objective.description, objective.description_variables, ""))
 
 
 ## Load-time safety net for an accidentally-authored cycle - a DFS from

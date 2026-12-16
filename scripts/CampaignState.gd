@@ -97,6 +97,11 @@ func set_hero_voices_for(lang: String, voices: Dictionary) -> void:
 	hero_voices[lang] = voices
 
 
+## Voices the players recorded for heroes (hero name -> "rec_..." id, VoiceRecordDialog), copied by the expressive voices in every
+## language. Optional: a hero without one uses the voice picked for it.
+@export var hero_recordings: Dictionary = {}
+
+
 ## The heroes as speakers, with this save game's voices for the language the game is read in.
 func hero_characters() -> Array[NarratorCharacter]:
 	var voices := hero_voices_for(NarratorVoices.reading_language())
@@ -107,6 +112,7 @@ func hero_characters() -> Array[NarratorCharacter]:
 		hero.color = template.color
 		hero.is_hero = true
 		hero.voice_id = voices.get(hero.character_name, NarratorVoices.RANDOM_ID)
+		hero.recording_id = str(hero_recordings.get(hero.character_name, ""))
 		heroes.append(hero)
 	return heroes
 

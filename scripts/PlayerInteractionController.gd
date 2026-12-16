@@ -874,7 +874,7 @@ func show_description_at(screen_pos: Vector2) -> bool:
 	if entry == null or entry.description.strip_edges() == "" or dialog == null or dialog.visible:
 		return false
 	var label := entry.player_name()
-	await dialog.ask_ok(func() -> String: return entry.description, true, false, func() -> String: return label, null, null, true)
+	await dialog.ask_ok(func() -> String: return mission_runtime.hero_text(entry.description, "") if mission_runtime != null else entry.description, true, false, func() -> String: return label, null, null, true)
 	return true
 
 

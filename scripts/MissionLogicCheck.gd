@@ -236,6 +236,9 @@ static func _check_texts(mission: MissionData, result: Dictionary, types: Dictio
 					_say(result, said, "warning", "blank_answer", -1, "%s has an option with no text, so its button only shows a number." % _effect_label(effect))
 	for node in objective_nodes(mission):
 		_check_placeholders(result, said, types, node.description, node.description_variables, "The objective %s" % _objective_label(node))
+	for entry in mission.interactables:
+		for part in HeroTags.unknown_names(entry.description):
+			_say(result, said, "warning", "unknown_hero", -1, "The description of \"%s\" names \"%s\" in a hero list ([Name/Name]), which is no hero, so it is skipped." % [entry.reference_name if entry.reference_name != "" else entry.mesh_item_name, part])
 
 
 static func _check_placeholders(result: Dictionary, said: Dictionary, types: Dictionary, text: String, names: Array[String], label: String) -> void:
@@ -248,6 +251,8 @@ static func _check_placeholders(result: Dictionary, said: Dictionary, types: Dic
 	for name in names:
 		if name != "" and not types.has(name):
 			_say(result, said, "warning", "undeclared_variable", -1, "%s shows the variable \"%s\" in its text, which is not declared, so nothing is shown there." % [label, name])
+	for part in HeroTags.unknown_names(text):
+		_say(result, said, "warning", "unknown_hero", -1, "%s names \"%s\" in a hero list ([Name/Name]), which is no hero, so it is skipped." % [label, part])
 
 
 # ---------------------------------------------------------------- hidden things nothing reveals

@@ -162,7 +162,7 @@ func _on_scan_pressed() -> void:
 	var added := 0
 	for text in _text_source.call():
 		for tag_name in NarrationMarkup.tag_names(text):
-			if known.has(tag_name):
+			if known.has(tag_name) or HeroTags.is_placeholder(tag_name):  # [hero1], [active_hero], [Brynn/Kehli] are filled in when played
 				continue
 			known.append(tag_name)
 			var created := NarratorCharacter.new()

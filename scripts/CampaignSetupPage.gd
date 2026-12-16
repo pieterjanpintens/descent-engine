@@ -6,7 +6,7 @@ extends Control
 ## (more can follow): a section is `_section(column, title, width, hint)` plus its controls, in the left or the right column, and whatever it chooses goes into `confirmed`.
 ## Now: the language (chosen here and fixed for the whole game), the name of the save game, and - only when narration is installed - the voice of each hero.
 
-signal confirmed(save_name: String, hero_voices: Dictionary, language: String, difficulty: int, track_positions: bool)
+signal confirmed(save_name: String, hero_voices: Dictionary, language: String, difficulty: int, track_positions: bool, hero_recordings: Dictionary)
 signal cancelled
 
 const BACKGROUND := "res://models/ui/bg_detail.jpg"
@@ -208,4 +208,4 @@ func _on_start_pressed() -> void:
 	_check_name()
 	if _start_button.disabled:
 		return
-	confirmed.emit(_name_edit.text.strip_edges(), _picker.answer() if _picker != null else {}, _language, _difficulty, _track_check.button_pressed)
+	confirmed.emit(_name_edit.text.strip_edges(), _picker.answer() if _picker != null else {}, _language, _difficulty, _track_check.button_pressed, _picker.recordings() if _picker != null else {})

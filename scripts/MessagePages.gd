@@ -43,7 +43,7 @@ static func _join(a: String, sep: String, b: String) -> String:
 	var close := RegEx.create_from_string("\\[/([^\\[\\]]+)\\]$")
 	var found := close.search(a)
 	if found != null and b.begins_with("[%s]" % found.get_string(1)):
-		return a.substr(0, found.get_start()) + sep + b.substr(found.get_string(1).length() + 2)
+		return a.substr(0, found.get_start()).strip_edges(false, true) + sep + b.substr(found.get_string(1).length() + 2).strip_edges(true, false)
 	return a + sep + b
 
 
@@ -62,6 +62,7 @@ static func _pieces(text: String) -> Array:
 	var paragraph_break := RegEx.create_from_string("\\n\\s*\\n")
 	var sentence_end := RegEx.create_from_string("[.!?]+[\"'\\)\\]”’]*\\s+")
 	var voice := _voice_at(text)
+	var names := _voice_names(text)
 	var cuts: Array = []  # [position where the next piece starts, end of the previous piece, starts a paragraph]
 	for found in paragraph_break.search_all(text):
 		cuts.append([found.get_end(), found.get_start(), true])
@@ -79,7 +80,7 @@ static func _pieces(text: String) -> Array:
 	var para := true
 	var sep := " "
 	for cut in cuts:
-		var piece := _wrapped(text, voice, start, int(cut[1]))
+		var piece := _wrapped(text, voice, names, start, int(cut[1]))
 		if piece != "":
 			pieces.append({"text": piece, "para": para, "sep": sep})
 			para = false
@@ -88,23 +89,38 @@ static func _pieces(text: String) -> Array:
 		start = cut[0]
 		if cut[2]:
 			para = true
-	var last := _wrapped(text, voice, start, text.length())
+	var last := _wrapped(text, voice, names, start, text.length())
 	if last != "":
 		pieces.append({"text": last, "para": para, "sep": sep})
 	return pieces
 
 
-## text[from, to) without the spaces around it, with the voice tag it lies in closed / opened where it was cut.
-static func _wrapped(text: String, voice: Array, from: int, to: int) -> String:
-	var piece := text.substr(from, to - from).strip_edges()
-	if piece == "":
-		return ""
+## text[from, to) without the spaces around it, with the voice tag it lies in closed / opened where it was cut. A voice tag left over at the
+## edge (a closing tag on its own line after the last sentence, an opening tag before a paragraph break) is dropped: the neighbouring piece
+## already closes / opens the voice itself.
+static func _wrapped(text: String, voice: Array, names: Dictionary, from: int, to: int) -> String:
+	var leading_close := RegEx.create_from_string("^\\[/([^\\[\\]]+)\\]")
+	var trailing_open := RegEx.create_from_string("\\[([^/\\[\\]][^\\[\\]]*)\\]$")
 	var lead := from
-	while lead < to and text[lead] in " \t\n\r":
-		lead += 1
 	var tail := to - 1
-	while tail > lead and text[tail] in " \t\n\r":
-		tail -= 1
+	while true:
+		while lead <= tail and text[lead] in " \t\n\r":
+			lead += 1
+		while tail >= lead and text[tail] in " \t\n\r":
+			tail -= 1
+		if lead > tail:
+			return ""
+		var rest := text.substr(lead, tail - lead + 1)
+		var found := leading_close.search(rest)
+		if found != null and names.has(found.get_string(1)):
+			lead += found.get_end()
+			continue
+		found = trailing_open.search(rest)
+		if found != null and names.has(found.get_string(1)):
+			tail = lead + found.get_start() - 1
+			continue
+		break
+	var piece := text.substr(lead, tail - lead + 1)
 	var opening: String = voice[lead]
 	var closing: String = voice[tail]
 	if opening != "":
@@ -112,6 +128,14 @@ static func _wrapped(text: String, voice: Array, from: int, to: int) -> String:
 	if closing != "":
 		piece = "%s[/%s]" % [piece, closing]
 	return piece
+
+
+## The names that have a closing [/Name] tag in `text` (voice tags, not icon tags).
+static func _voice_names(text: String) -> Dictionary:
+	var names := {}
+	for found in RegEx.create_from_string("\\[/([^\\[\\]]+)\\]").search_all(text):
+		names[found.get_string(1)] = true
+	return names
 
 
 ## For every position of `text` (and one past the end): the name of the [Name]...[/Name] voice tag it lies inside, "" outside one. A bracketed

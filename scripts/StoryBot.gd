@@ -159,6 +159,7 @@ func run_once(run_seed: int, keep_lines: bool = false) -> Dictionary:
 	_runtime.log_evaluations = false
 	_runtime.dialog = _dialog
 	_runtime.party_roster = roster
+	_runtime.assign_hero_numbers(roster)
 	_runtime.set_variable("ai_bot", true)  # the built-in: a mission can make its puzzles easier for the bot
 	_runtime.sync_builtins(_round, roster.size())
 	_runtime.set_difficulty(difficulty)
