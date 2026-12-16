@@ -893,7 +893,7 @@ func _prop_at(screen_pos: Vector2) -> InteractableEntry:
 		return null
 
 	var hit_grid = result.collider
-	if not (hit_grid is GridMap) or hit_grid != layered_map.prop_grid:
+	if not layered_map.is_prop_layer(hit_grid):
 		return null
 
 	var interior_point: Vector3 = result.position - result.normal * 0.01

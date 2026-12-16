@@ -63,7 +63,8 @@ func offered_languages() -> Array[String]:
 @export var floor_occupied_cells: Dictionary = {}  # Dictionary[Vector3i, Vector3i]
 
 ## Multi-cell occupancy index. Key = any cell covered by a placed prop,
-## Value = an Array of every prop's origin cell whose footprint covers it
+## Value = an Array of the IDS of every prop whose footprint covers it (since 2026-12-15; it used to hold origin cells, and two props
+## may now share an origin cell - rebuild_prop_occupancy() converts an older file)
 ## (usually one - multiple means an intentional overlap, e.g. a gate
 ## inside an archway, confirmed 2026-09-13 as a real authored case, see
 ## FootprintRegistry.mark_occupied()/clear_occupied()). Use
@@ -72,7 +73,7 @@ func offered_languages() -> Array[String]:
 ## FootprintRegistry.mark_occupied()/clear_occupied(), consumed by
 ## movement/LOS (is_walkable() below) and interaction
 ## (get_interactable_at() below).
-@export var occupied_cells: Dictionary = {}  # Dictionary[Vector3i, Array] - Array[Vector3i]
+@export var occupied_cells: Dictionary = {}  # Dictionary[Vector3i, Array] - Array[String] (prop ids)
 
 ## Underlay layer (water/acid/lava/spikes physical paper pieces that sit
 ## beneath the floor tiles) - a separate painted layer, NOT folded into
@@ -597,62 +598,46 @@ func get_interactable_at(cell: Vector3i, only_visible: bool = false) -> Interact
 	var owners := prop_owners_at(cell)
 	if only_visible:
 		var shown: Array = []
-		for origin: Vector3i in owners:
-			var entry := _find_interactable_by_origin(origin)
+		for id: String in owners:
+			var entry := find_interactable(id)
 			if entry != null and is_effectively_visible(entry):
-				shown.append(origin)
+				shown.append(id)
 		owners = shown
 	if owners.is_empty():
 		return null
-	return _find_interactable_by_origin(resolve_prop_priority(owners))
+	return find_interactable(resolve_prop_priority(owners))
 
 
-## Every prop origin whose footprint currently covers `cell` - empty if
-## nothing does. Order is placement order (see
-## FootprintRegistry.mark_occupied()), not priority - see
-## resolve_prop_priority() below for picking "the" one to act on.
-##
-## Also the ONE place that migrates a cell still in the OLD single-owner
-## format (a bare Vector3i, from a mission saved before the 2026-09-14
-## multi-owner occupancy rework) into the new Array format - confirmed as
-## a real bug 2026-09-14: any pre-existing mission file has occupied_cells
-## entries shaped the old way, so the very next edit that reached
-## FootprintRegistry.mark_occupied()/clear_occupied() crashed with
-## "Trying to assign value of type 'Vector3i' to a variable of type
-## 'Array'" the moment it tried to treat one as an Array. Both of those
-## functions route through this method now (rather than reading
-## occupied_cells directly) specifically so this migration only has to
-## live in one place.
+## The ids of every prop whose footprint currently covers `cell` - empty if nothing does. Order is placement order (see
+## FootprintRegistry.mark_occupied()), not priority - see resolve_prop_priority() for picking "the" one to act on.
+## An occupancy index from an older file (origin cells instead of ids, or a bare single owner) is rebuilt from the props first.
 func prop_owners_at(cell: Vector3i) -> Array:
 	if not occupied_cells.has(cell):
 		return []
 	var value = occupied_cells[cell]
-	if value is Array:
-		return value
-	var migrated: Array = [value]
-	occupied_cells[cell] = migrated
-	return migrated
+	if not (value is Array) or (not value.is_empty() and not (value[0] is String)):
+		rebuild_prop_occupancy()
+		return occupied_cells.get(cell, [])
+	return value
 
 
-## Picks the single "most specific" origin out of a non-empty list of
-## overlapping prop owners (see prop_owners_at()) - for every caller that
-## needs exactly one: get_interactable_at() above, Creator select/erase
-## raycast resolution (CreatorController._find_prop_origin()), and the
-## Player's own hover/drop hit-test (via get_interactable_at()).
-## Smallest footprint wins - a generic "more specific object wins over a
-## larger structural one" rule, not a gate/archway special case: this is
-## what makes a gate correctly win over the archway it sits inside (the
-## gate's footprint is a strict subset of the archway's), with zero
-## authoring needed on either prop. Ties (equal footprint size) break
-## toward whichever was placed most recently (last in `owners`) -
-## arbitrary but deterministic. Callers must check
-## prop_owners_at().is_empty() first; calling this with an empty array is
-## a caller bug, not defended against.
-func resolve_prop_priority(owners: Array) -> Vector3i:
-	var best: Vector3i = owners[0]
+## Rebuilds occupied_cells from the props (and gives a prop without an id one). Run on load (MissionIO, LayeredMap.apply_mission()), so an
+## index saved in an older shape, or one that went stale, never matters.
+func rebuild_prop_occupancy() -> void:
+	occupied_cells.clear()
+	for entry in interactables:
+		FootprintRegistry.mark_occupied(self, entry)
+
+
+## Picks the single "most specific" prop id out of a non-empty list of overlapping owners (see prop_owners_at()) - for every caller
+## that needs exactly one: get_interactable_at() above, the Creator's select/erase, and the Player's hover/drop hit-test. Smallest
+## footprint wins (a gate wins over the archway it sits in, with no authoring); ties go to the most recently placed (last in
+## `owners`). Callers must check prop_owners_at().is_empty() first.
+func resolve_prop_priority(owners: Array) -> String:
+	var best: String = owners[0]
 	var best_size := _prop_footprint_size(best)
 	for i in range(1, owners.size()):
-		var candidate: Vector3i = owners[i]
+		var candidate: String = owners[i]
 		var size := _prop_footprint_size(candidate)
 		if size <= best_size:
 			best = candidate
@@ -660,14 +645,17 @@ func resolve_prop_priority(owners: Array) -> Vector3i:
 	return best
 
 
-func _prop_footprint_size(origin: Vector3i) -> int:
-	var entry := _find_interactable_by_origin(origin)
+func _prop_footprint_size(id: String) -> int:
+	var entry := find_interactable(id)
 	return entry.footprint.size() if entry != null else 999999
 
 
-func _find_interactable_by_origin(origin: Vector3i) -> InteractableEntry:
+## The placed prop with this id, or null.
+func find_interactable(id: String) -> InteractableEntry:
+	if id == "":
+		return null
 	for entry in interactables:
-		if entry.origin_cell == origin:
+		if entry.id == id:
 			return entry
 	return null
 

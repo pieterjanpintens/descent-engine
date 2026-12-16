@@ -823,6 +823,50 @@ func origin_shift_1x1(mesh_name: String, basis: Basis) -> Vector3i:
 	return Vector3i(rot_min_x - base_min_x, 0, rot_min_z - base_min_z)
 
 
+## Where the anchor goes when a piece of `mesh_name` anchored at `origin` and turned by `old_basis` is turned a quarter further to
+## `new_basis` (`turn_index` = the old turn, 0-3): the piece turns around the MIDDLE of the box around the cells it covers, so it stays where
+## it is. A box with sides of the same parity in squares (1x1, 2x2, 3x3, 2x6) keeps exactly the same middle; one with an even and an odd side
+## (2x1, 1x4, 2x3) cannot stay on the grid with the same middle, so it shifts half a square, back and forth: it only ever takes two places
+## (lying the one way, lying the other way) and is back exactly at its start after two turns of the same kind. The grid alignment of the piece is kept (squares for most pieces, square corners for pillars). Only x / z change.
+func turned_origin(mesh_name: String, origin: Vector3i, old_basis: Basis, new_basis: Basis, turn_index: int) -> Vector3i:
+	var base := get_footprint(mesh_name)
+	if base.is_empty():
+		return origin
+	var old_cells := rotate_footprint(base, old_basis)
+	var new_cells := rotate_footprint(base, new_basis)
+	var old_min := Vector2i(origin.x + old_cells[0].x, origin.z + old_cells[0].z)
+	var old_max := old_min
+	for offset in old_cells:
+		old_min = Vector2i(mini(old_min.x, origin.x + offset.x), mini(old_min.y, origin.z + offset.z))
+		old_max = Vector2i(maxi(old_max.x, origin.x + offset.x), maxi(old_max.y, origin.z + offset.z))
+	var new_off_min := Vector2i(new_cells[0].x, new_cells[0].z)
+	for offset in new_cells:
+		new_off_min = Vector2i(mini(new_off_min.x, offset.x), mini(new_off_min.y, offset.z))
+	var w := old_max.x - old_min.x + 1
+	var h := old_max.y - old_min.y + 1
+	# the turned box is h wide and w deep; keep its middle: new min = old min + (old size - new size) / 2
+	var new_min := Vector2i(old_min.x + (w - h) / 2, old_min.y + (h - w) / 2)
+	# a nudge of half a square (one fine cell) when that would leave the grid alignment, back and forth: the piece only ever takes two places
+	# (the two flat ones are the same squares, the two upright ones too)
+	const NUDGE_X := [1, -1, 1, -1]
+	const NUDGE_Z := [1, -1, 1, -1]
+	var k := posmod(turn_index, 4)
+	if posmod(new_min.x - old_min.x, CELLS_PER_TILE) != 0:
+		new_min.x += NUDGE_X[k]
+	if posmod(new_min.y - old_min.y, CELLS_PER_TILE) != 0:
+		new_min.y += NUDGE_Z[k]
+	return Vector3i(new_min.x - new_off_min.x, origin.y, new_min.y - new_off_min.y)
+
+
+## The anchor of a piece of `mesh_name` turned `quarter_turns` times, for a piece that would be anchored at `anchor_unturned` without a turn -
+## i.e. what turning it in place that many times gives (placement and Move mode use it, so a piece turns around its middle under the mouse).
+func origin_for_turns(mesh_name: String, anchor_unturned: Vector3i, quarter_turns: int) -> Vector3i:
+	var origin := anchor_unturned
+	for k in posmod(quarter_turns, 4):
+		origin = turned_origin(mesh_name, origin, Basis(Vector3.UP, deg_to_rad(90.0 * k)), Basis(Vector3.UP, deg_to_rad(90.0 * (k + 1))), k)
+	return origin
+
+
 ## Full convenience pipeline for the UNROTATED case: raw tile-square
 ## offsets, expanded to fine cells. Do NOT use this if you also need to
 ## rotate - call get_tile_square_footprint() -> rotate_footprint() ->
@@ -993,39 +1037,28 @@ func _looks_like_tile_face(mesh_item_name: String) -> bool:
 	return digits.is_valid_int()
 
 
-## Marks every cell of an already-rotated footprint as occupied by origin,
-## alongside any other prop already occupying the same cell(s) - multiple
-## props CAN legitimately overlap (e.g. a gate inside an archway), so this
-## appends origin to that cell's owner list rather than overwriting
-## whatever was there before. See MissionData.occupied_cells/
-## resolve_prop_priority() for how a single "the" prop gets picked back
-## out of a cell with more than one owner. Reads through
-## MissionData.prop_owners_at() (not occupied_cells directly) so an old
-## mission's still-single-owner-format cells get migrated to the new
-## Array format on first touch - see that method's own doc.
-func mark_occupied(mission: MissionData, origin: Vector3i, footprint: Array[Vector3i]) -> void:
-	for offset in footprint:
-		var cell: Vector3i = origin + offset
+## Marks every cell `entry` covers (its origin_cell + its rotated footprint) as occupied by it, alongside any other prop on the same
+## cell(s) - props CAN overlap (a gate inside an archway, a hidden ladder on a token), so the entry's id is appended to that cell's
+## owner list. Owners are prop IDS (not origin cells: two props may share an origin cell since 2026-12-15, see
+## LayeredMap's prop layers). See MissionData.occupied_cells / resolve_prop_priority().
+func mark_occupied(mission: MissionData, entry: InteractableEntry) -> void:
+	if entry.id == "":
+		entry.id = mission.allocate_object_id()
+	for offset in entry.footprint:
+		var cell: Vector3i = entry.origin_cell + offset
 		var owners := mission.prop_owners_at(cell)
-		if not owners.has(origin):
-			owners.append(origin)
+		if not owners.has(entry.id):
+			owners.append(entry.id)
 		mission.occupied_cells[cell] = owners
 
 
-## Clears every cell of an already-rotated footprint that's owned by
-## origin, WITHOUT touching any other prop's claim on the same cell(s).
-## Confirmed 2026-09-13 as the actual root cause of a real "gate becomes
-## permanently unselectable once placed inside an archway" bug: the old
-## single-owner version only ever ERASED a cell, never restored a
-## previous owner, so deleting the prop that overwrote another's cells
-## left them simply empty instead of falling back to whatever else still
-## legitimately occupies them - this fixes that generically, not just for
-## gates/archways specifically.
-func clear_occupied(mission: MissionData, origin: Vector3i, footprint: Array[Vector3i]) -> void:
-	for offset in footprint:
-		var cell: Vector3i = origin + offset
+## Clears every cell `entry` covers (as it is NOW - call before changing its origin / footprint) of its own claim, without touching
+## any other prop's claim on the same cells (deleting the archway leaves the gate in it selectable).
+func clear_occupied(mission: MissionData, entry: InteractableEntry) -> void:
+	for offset in entry.footprint:
+		var cell: Vector3i = entry.origin_cell + offset
 		var owners := mission.prop_owners_at(cell)
-		owners.erase(origin)
+		owners.erase(entry.id)
 		if owners.is_empty():
 			mission.occupied_cells.erase(cell)
 		else:

@@ -44,9 +44,8 @@ static func build(layered_map: LayeredMap, result: Dictionary, corner: Vector2i,
 
 	var floor_origins: Dictionary = {}
 	var underlay_origins: Dictionary = {}
-	var prop_origins: Array[Vector3i] = []
 	var names: Dictionary = {}  # origin -> reference name
-	var macros: Dictionary = {}  # origin -> {id, values} the plan asked for on that prop
+	var prop_macros: Dictionary = {}  # InteractableEntry -> {id, values} the plan asked for on that prop
 	for piece: Dictionary in result["pieces"]:
 		var mesh: String = piece["mesh"]
 		var layer: String = piece["layer"]
@@ -57,18 +56,23 @@ static func build(layered_map: LayeredMap, result: Dictionary, corner: Vector2i,
 			continue
 		var origin: Vector3i = piece["fine_origin"] + fine_shift
 		var basis := Basis(Vector3.UP, deg_to_rad(90.0 * int(piece["quarter_turns"])))
-		grid.set_cell_item(origin, item_id, layered_map.floor_grid.get_orthogonal_index_from_basis(basis))
+		var orientation := layered_map.floor_grid.get_orthogonal_index_from_basis(basis)
+		if layer != "floor" and layer != "underlay":
+			var entry := layered_map.add_prop(mesh, origin, orientation, group.id)
+			if entry != null:
+				if str(piece["name"]) != "":
+					entry.reference_name = str(piece["name"])
+				if not (piece.get("macro", {}) as Dictionary).is_empty():
+					prop_macros[entry] = piece["macro"]
+			continue
+		grid.set_cell_item(origin, item_id, orientation)
 		match layer:
 			"floor":
 				floor_origins[origin] = true
 			"underlay":
 				underlay_origins[origin] = true
-			_:
-				prop_origins.append(origin)
 		if str(piece["name"]) != "":
 			names[origin] = str(piece["name"])
-		if layer == "prop" and not (piece.get("macro", {}) as Dictionary).is_empty():
-			macros[origin] = piece["macro"]
 
 	layered_map.rebuild_floor_tiles()
 	layered_map.rebuild_underlay_tiles()
@@ -80,17 +84,11 @@ static func build(layered_map: LayeredMap, result: Dictionary, corner: Vector2i,
 		if underlay_origins.has(placement.origin_cell):
 			placement.parent_id = group.id
 			placement.reference_name = str(names.get(placement.origin_cell, placement.reference_name))
-	for origin in prop_origins:
-		layered_map.sync_prop_cell(origin, group.id)
-	for entry in mission.interactables:
-		if prop_origins.has(entry.origin_cell) and names.has(entry.origin_cell):
-			entry.reference_name = str(names[entry.origin_cell])
-	for entry in mission.interactables:  # after the names, which the macros use for their variable names
-		if macros.has(entry.origin_cell):
-			var request: Dictionary = macros[entry.origin_cell]
-			var macro := MacroCatalog.find(str(request["id"]))
-			if macro != null:
-				MacroEngine.apply(mission, entry, macro, request["values"])
+	for entry: InteractableEntry in prop_macros:  # after the names, which the macros use for their variable names
+		var request: Dictionary = prop_macros[entry]
+		var macro := MacroCatalog.find(str(request["id"]))
+		if macro != null:
+			MacroEngine.apply(mission, entry, macro, request["values"])
 
 	var starts := 0
 	if options.get("heroes_start", false):

@@ -270,6 +270,7 @@ var _move_dragging_kind: String = ""  # "object" / "floor" / "underlay" - object
 var _move_dragging_id: String = ""  # OutlineNode.id of whatever's picked up
 var _move_drag_grid: GridMap = null
 var _move_drag_origin_cell: Vector3i = Vector3i.ZERO
+var _move_drag_turn: int = 0  ## the dragged piece's quarter turns (0-3)
 var _move_drag_mesh_name: String = ""
 var _move_hovered_cell: Vector3i = Vector3i.ZERO
 var _move_has_hover: bool = false
@@ -1093,46 +1094,47 @@ func _input(event: InputEvent) -> void:
 	viewport.set_input_as_handled()
 
 
-## Rotates the selected already-placed piece a quarter turn. 1x1 pieces
-## rotate IN PLACE (same origin shift as placement, see
-## _origin_shift_1x1()): origin' = origin + shift(old) - shift(new), which
-## keeps the near corner fixed. Other footprints keep their origin and
-## rotate around it like before. One undo step; the piece keeps its
-## identity (id/group/name/visibility/props/actions).
+## Rotates the selected already-placed piece a quarter turn around its middle (FootprintRegistry.turned_origin(): the same squares for a
+## 1x1 / 2x2 / 3x3 piece, a half-square rock for a 2x1 one, back where it started after four turns). One undo step; the piece keeps its
+## identity. Props are painted on layers (LayeredMap.paint_prop()), so a turn can never knock out a neighbour; floor / hazard tiles still
+## live on one grid with one tile per cell, so a turn that would land on a neighbouring tile's anchor cell is refused.
 func rotate_selected_placed() -> void:
 	if selected_placed_id == "" or layered_map.mission == null:
 		return
 	var node := layered_map.mission.find_node_by_id(selected_placed_id)
 	if not (node is InteractableEntry or node is TilePlacement):
 		return
-	var grid: GridMap
-	if node is InteractableEntry:
-		grid = layered_map.prop_grid
-	elif (node as TilePlacement).layer == TilePlacement.Layer.FLOOR:
-		grid = layered_map.floor_grid
-	else:
-		grid = layered_map.underlay_grid
 	var origin: Vector3i = node.get("origin_cell")
 	var mesh_name: String = str(node.get("mesh_item_name"))
-	var item_id := grid.get_cell_item(origin)
-	if item_id == GridMap.INVALID_CELL_ITEM:
-		return
-
-	var old_index := _quarter_turn_orientations.find(grid.get_cell_item_orientation(origin))
+	var old_index := _quarter_turn_orientations.find(int(node.get("orientation")))
 	if old_index == -1:
 		old_index = 0
 	var new_index := (old_index + 1) % 4
-	var old_basis := Basis(Vector3.UP, deg_to_rad(90.0 * old_index))
-	var new_basis := Basis(Vector3.UP, deg_to_rad(90.0 * new_index))
-	var new_origin := origin + _origin_shift_1x1(mesh_name, old_basis) - _origin_shift_1x1(mesh_name, new_basis)
+	var new_origin := FootprintRegistry.turned_origin(mesh_name, origin, Basis(Vector3.UP, deg_to_rad(90.0 * old_index)), Basis(Vector3.UP, deg_to_rad(90.0 * new_index)), old_index)
 	var new_orientation := _quarter_turn_orientations[new_index]
-	var carry: OutlineNode = node
 
+	if node is InteractableEntry:
+		var entry := node as InteractableEntry
+		operation_history.record("Rotate", func(): layered_map.place_prop(entry, new_origin, new_orientation))
+		if show_tile_labels:
+			_rebuild_tile_labels()
+		return
+
+	var placement := node as TilePlacement
+	var grid := layered_map.floor_grid if placement.layer == TilePlacement.Layer.FLOOR else layered_map.underlay_grid
+	var item_id := grid.get_cell_item(origin)
+	if item_id == GridMap.INVALID_CELL_ITEM:
+		return
+	# the tile grid holds one tile per cell: never overwrite a neighbouring tile anchored on the cell this one needs
+	if new_origin != origin:
+		for other in layered_map.mission.floor_placements if grid == layered_map.floor_grid else layered_map.mission.underlay_placements:
+			if other != placement and other.origin_cell == new_origin:
+				tell("Can't turn tile %s here: tile %s next to it is anchored on the board cell the turned tile needs (the board holds one tile per cell). Move one of them a square, then turn it." % [mesh_name, other.mesh_item_name])
+				return
+	var carry: OutlineNode = node
 	operation_history.record("Rotate", func():
 		if new_origin != origin:
 			grid.set_cell_item(origin, GridMap.INVALID_CELL_ITEM)
-			if grid == layered_map.prop_grid:
-				layered_map.sync_prop_cell(origin)
 		grid.set_cell_item(new_origin, item_id, new_orientation)
 		_sync_after_edit(grid, new_origin)
 		if new_origin != origin:
@@ -1499,8 +1501,8 @@ func set_active_highlight_area(id: String) -> void:
 ## The origin a dragged piece would take at the current move hover -
 ## shifted like _placement_origin() so a rotated 1x1 piece lands in the
 ## tile that's pointed at, not swung around its pivot.
-func _move_target_origin(basis: Basis) -> Vector3i:
-	return _move_hovered_cell - _origin_shift_1x1(_move_drag_mesh_name, basis)
+func _move_target_origin() -> Vector3i:
+	return FootprintRegistry.origin_for_turns(_move_drag_mesh_name, _move_hovered_cell, _move_drag_turn)
 
 
 func _update_move_hover() -> void:
@@ -1541,8 +1543,8 @@ func _update_move_ghost() -> void:
 		_move_ghost.visible = false
 		return
 	var grid := _move_drag_grid
-	var basis := grid.get_cell_item_basis(_move_drag_origin_cell)
-	var local_pos: Vector3 = grid.map_to_local(_move_target_origin(basis))
+	var basis := Basis(Vector3.UP, deg_to_rad(90.0 * _move_drag_turn))
+	var local_pos: Vector3 = grid.map_to_local(_move_target_origin())
 	_move_ghost.global_transform = grid.global_transform * Transform3D(basis, local_pos)
 	_move_ghost.visible = true
 
@@ -1707,8 +1709,7 @@ func _origin_shift_1x1(mesh_name: String, basis: Basis) -> Vector3i:
 
 ## The origin cell a placement at the current hover would really use.
 func _placement_origin(mesh_name: String) -> Vector3i:
-	var basis := Basis(Vector3.UP, deg_to_rad(90.0 * current_quarter_turn))
-	return _hovered_cell - _origin_shift_1x1(mesh_name, basis)
+	return FootprintRegistry.origin_for_turns(mesh_name, _hovered_cell, current_quarter_turn)
 
 
 ## The origin of whatever already occupies `cell` on `grid`, or null.
@@ -1718,7 +1719,8 @@ func _existing_origin_at(grid: GridMap, cell: Vector3i) -> Variant:
 		var owners := mission.prop_owners_at(cell)
 		if owners.is_empty():
 			return null
-		return mission.resolve_prop_priority(owners)
+		var entry := mission.find_interactable(mission.resolve_prop_priority(owners))
+		return entry.origin_cell if entry != null else null
 	var occupied: Dictionary = mission.underlay_occupied_cells if grid == layered_map.underlay_grid else mission.floor_occupied_cells
 	return occupied.get(cell, null)
 
@@ -1893,6 +1895,9 @@ func place_at_cursor() -> void:
 		push_warning("No MeshLibrary item named '%s' in this layer" % mesh_name)
 		return
 	var origin := _placement_origin(mesh_name)
+	if layered_map.is_prop_layer(grid):
+		_place_prop_at(mesh_name, origin)
+		return
 
 	# Re-placing the SAME mesh over its own tile with another rotation now
 	# lands on a different origin cell (see the in-place rotation notes
@@ -1912,6 +1917,14 @@ func place_at_cursor() -> void:
 				if resolved["id"] != "":
 					carry = layered_map.mission.find_node_by_id(resolved["id"])
 
+	# One item per board cell: a piece next to this one may be anchored on the very cell this one needs (anchors sit on square corners).
+	# Painting over a piece in the same place replaces it as before, but never silently delete a neighbour.
+	if replaced_origin == null and grid.get_cell_item(origin) != GridMap.INVALID_CELL_ITEM:
+		var resolved_other := _resolve_placed_at(grid, origin)
+		var other := layered_map.mission.find_node_by_id(resolved_other["id"]) if resolved_other["id"] != "" else null
+		if other != null and not _shares_cells(other, origin, footprint):
+			tell("Can't put the %s here: the %s next to it is anchored on the board cell this %s needs (the board holds one piece per cell). Turn it another way or move the other piece a square." % [mesh_name, str(other.get("mesh_item_name")), mesh_name])
+			return
 	var limit_check_cell: Vector3i = origin
 	if replaced_origin != null:
 		limit_check_cell = replaced_origin
@@ -1935,6 +1948,58 @@ func place_at_cursor() -> void:
 	)
 	if carry != null:
 		layered_map.notify_objects_changed()
+
+
+## Draw mode on the prop layer: a new prop at `origin` with the current turn. The same piece clicked again where it already lies (same
+## squares) takes the new turn instead of being placed twice; anything else may overlap (props are painted on layers, nothing is knocked out).
+func _place_prop_at(mesh_name: String, origin: Vector3i) -> void:
+	var orientation := _current_orientation()
+	var footprint := FootprintRegistry.rotate_footprint(FootprintRegistry.get_footprint(mesh_name), Basis(Vector3.UP, deg_to_rad(90.0 * current_quarter_turn)))
+	var cells: Dictionary = {}
+	for offset in footprint:
+		cells[origin + offset] = true
+	for entry in layered_map.mission.interactables:
+		if entry.mesh_item_name != mesh_name or entry.footprint.size() != footprint.size():
+			continue
+		var same := true
+		for offset in entry.footprint:
+			if not cells.has(entry.origin_cell + offset):
+				same = false
+				break
+		if not same:
+			continue
+		if entry.origin_cell == origin and entry.orientation == orientation:
+			return  # already there
+		operation_history.record("Paint", func(): layered_map.place_prop(entry, origin, orientation))
+		if show_tile_labels:
+			_rebuild_tile_labels()
+		return
+	var max_count := ComponentInventory.get_max_count(mesh_name)
+	if max_count >= 0:
+		var group := ComponentInventory.get_group(mesh_name)
+		if int(layered_map.mission.get_component_usage(working_table_id()).get(group, 0)) + 1 > max_count:
+			push_warning("Can't place '%s' - physical limit reached (%d available for '%s')" % [mesh_name, max_count, group])
+			return
+	operation_history.record("Paint", func():
+		layered_map.add_prop(mesh_name, origin, orientation, working_group_id)
+		if show_tile_labels:
+			_rebuild_tile_labels()
+	)
+
+
+## True when the placed piece `node` covers at least one of the cells `origin` + `footprint` (fine cells).
+func _shares_cells(node: OutlineNode, origin: Vector3i, footprint: Array[Vector3i]) -> bool:
+	var other_cells: Array[Vector3i] = []
+	if node is InteractableEntry:
+		var entry := node as InteractableEntry
+		for offset in entry.footprint:
+			other_cells.append(entry.origin_cell + offset)
+	elif node is TilePlacement:
+		other_cells = (node as TilePlacement).cells()
+	for offset in footprint:
+		if other_cells.has(origin + offset):
+			return true
+	return false
 
 
 ## Places `mesh_name` exactly as a click would with the mouse over `tile_square` (a tile-square index, y = the level) and the
@@ -2031,6 +2096,16 @@ func erase_at_cursor() -> void:
 	# concerned. The raycast can land on any of those covered cells, so
 	# translate back to the real origin before touching GridMap, using the
 	# same occupancy maps sync_prop_cell()/rebuild_floor_tiles() maintain.
+	if layered_map.is_prop_layer(hit_grid):
+		var entry := layered_map.mission.find_interactable(_prop_id_for_hit(hit_cell))
+		if entry == null:
+			return
+		operation_history.record("Erase", func():
+			layered_map.delete_prop(entry)
+			if show_tile_labels:
+				_rebuild_tile_labels()
+		)
+		return
 	var origin := _origin_for_hit(hit_grid, hit_cell)
 
 	print("erase_at_cursor: hit cell %s -> erasing origin %s on %s" % [hit_cell, origin, hit_grid.name])
@@ -2179,6 +2254,18 @@ static func spawn_warning(uses: int) -> String:
 
 var _confirm: ConfirmationDialog
 var _confirm_action: Callable
+var _notice: AcceptDialog
+
+
+## A short notice in the editor's own look (something could not be done, and why).
+func tell(text: String) -> void:
+	if _notice == null:
+		_notice = AcceptDialog.new()
+		_notice.theme = AppTheme.check_theme()
+		_notice.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		add_child(_notice)
+	_notice.dialog_text = text
+	_notice.popup_centered()
 
 
 ## A small yes/no question in the editor's own look; runs `action` on OK.
@@ -2229,8 +2316,7 @@ func _delete_selection_now() -> void:
 		var floors_changed := false
 		var underlays_changed := false
 		for entry in props:
-			layered_map.prop_grid.set_cell_item(entry.origin_cell, GridMap.INVALID_CELL_ITEM)
-			layered_map.sync_prop_cell(entry.origin_cell)
+			layered_map.delete_prop(entry)
 		for placement in tiles:
 			if placement.layer == TilePlacement.Layer.FLOOR:
 				layered_map.floor_grid.set_cell_item(placement.origin_cell, GridMap.INVALID_CELL_ITEM)
@@ -2287,8 +2373,7 @@ func select_at_cursor() -> void:
 		return
 	var hit_grid: GridMap = hit["grid"]
 	var hit_cell: Vector3i = hit["cell"]
-	var origin := _origin_for_hit(hit_grid, hit_cell)
-	var resolved := _resolve_placed_at(hit_grid, origin)
+	var resolved := _resolve_hit(hit_grid, hit_cell)
 	# A monster spawn tile / LOS blocker square under the click is selected (and so becomes the one the draw tools edit) - unless a prop
 	# stands there; they win over the floor tile beneath them, which stays selectable from the outline (or with Alt+click).
 	if resolved["kind"] != "object" and not Input.is_key_pressed(KEY_ALT):
@@ -2367,8 +2452,16 @@ func pick_at_cursor() -> Dictionary:
 	var hit := _raycast_hit_cell("pick_at_cursor")
 	if hit.is_empty():
 		return {"kind": "", "id": ""}
-	var hit_grid: GridMap = hit["grid"]
-	return _resolve_placed_at(hit_grid, _origin_for_hit(hit_grid, hit["cell"]))
+	return _resolve_hit(hit["grid"], hit["cell"])
+
+
+## What a raycast hit on `hit_grid` at `hit_cell` is: {"kind", "id"} ("" id = nothing). A prop is found through the occupancy (any cell
+## it covers, the smallest of overlapping props), a floor / hazard tile through its own occupancy map.
+func _resolve_hit(hit_grid: GridMap, hit_cell: Vector3i) -> Dictionary:
+	if layered_map.is_prop_layer(hit_grid):
+		var id := _prop_id_for_hit(hit_cell)
+		return {"kind": "object" if id != "" else "", "id": id}
+	return _resolve_placed_at(hit_grid, _origin_for_hit(hit_grid, hit_cell))
 
 
 ## Looks up which placed InteractableEntry/TilePlacement (if any) has its
@@ -2380,7 +2473,10 @@ func pick_at_cursor() -> Dictionary:
 ## helpers" convention used elsewhere in this project). Returns
 ## {"kind": "", "id": ""} if nothing matches.
 func _resolve_placed_at(hit_grid: GridMap, origin: Vector3i) -> Dictionary:
-	if hit_grid == layered_map.prop_grid:
+	if layered_map.is_prop_layer(hit_grid):
+		var painted := layered_map.prop_painted_at(hit_grid, origin)
+		if painted != null:
+			return {"kind": "object", "id": painted.id}
 		for entry in layered_map.mission.interactables:
 			if entry.origin_cell == origin:
 				return {"kind": "object", "id": entry.id}
@@ -2411,14 +2507,21 @@ func _start_move_drag() -> void:
 		return
 	var hit_grid: GridMap = hit["grid"]
 	var hit_cell: Vector3i = hit["cell"]
-	var origin := _origin_for_hit(hit_grid, hit_cell)
-	var resolved := _resolve_placed_at(hit_grid, origin)
+	var resolved := _resolve_hit(hit_grid, hit_cell)
 	if resolved["id"] == "":
 		return  # nothing placed at the clicked cell - nothing to pick up
-
-	var item_id := hit_grid.get_cell_item(origin)
-	if item_id == GridMap.INVALID_CELL_ITEM:
+	var node := layered_map.mission.find_node_by_id(resolved["id"])
+	if node == null:
 		return
+	var origin: Vector3i = node.get("origin_cell")
+	if node is InteractableEntry:
+		hit_grid = layered_map.prop_grid_of(node as InteractableEntry)
+		if hit_grid == null:
+			return
+	var item_id := LayeredMap.plain_item(hit_grid.get_cell_item(origin))
+	if hit_grid.get_cell_item(origin) == GridMap.INVALID_CELL_ITEM:
+		return
+	_move_drag_turn = maxi(0, _quarter_turn_orientations.find(int(node.get("orientation"))))
 
 	_move_dragging_kind = resolved["kind"]
 	_move_dragging_id = resolved["id"]
@@ -2441,7 +2544,7 @@ func _finish_move_drag() -> void:
 	if _move_dragging_id == "":
 		return
 	var id := _move_dragging_id
-	var target := _move_target_origin(_move_drag_grid.get_cell_item_basis(_move_drag_origin_cell))
+	var target := _move_target_origin()
 	var has_target := _move_has_hover
 	_cancel_move_drag()  # clear drag state regardless of outcome below
 
@@ -2457,8 +2560,9 @@ func _finish_move_drag() -> void:
 
 
 func _origin_for_hit(hit_grid: GridMap, hit_cell: Vector3i) -> Vector3i:
-	if hit_grid == layered_map.prop_grid:
-		return _find_prop_origin(hit_cell)
+	if layered_map.is_prop_layer(hit_grid):
+		var entry := layered_map.mission.find_interactable(_prop_id_for_hit(hit_cell))
+		return entry.origin_cell if entry != null else hit_cell
 	if hit_grid == layered_map.underlay_grid:
 		return _find_origin(layered_map.mission.underlay_occupied_cells, hit_cell)
 	return _find_origin(layered_map.mission.floor_occupied_cells, hit_cell)
@@ -2472,7 +2576,7 @@ func _origin_for_hit(hit_grid: GridMap, hit_cell: Vector3i) -> Vector3i:
 ## MissionData.resolve_prop_priority() for picking one when several
 ## overlap - the same rule get_interactable_at() uses, so Creator
 ## select/erase always agrees with what the Player would resolve to.
-func _find_prop_origin(hit_cell: Vector3i) -> Vector3i:
+func _prop_id_for_hit(hit_cell: Vector3i) -> String:
 	var owners := layered_map.mission.prop_owners_at(hit_cell)
 	if owners.is_empty():
 		for key in layered_map.mission.occupied_cells.keys():
@@ -2482,7 +2586,7 @@ func _find_prop_origin(hit_cell: Vector3i) -> Vector3i:
 					break
 	if owners.is_empty():
 		print("Nothing found")
-		return hit_cell
+		return ""
 	return layered_map.mission.resolve_prop_priority(owners)
 
 

@@ -48,7 +48,7 @@ extends PopupMenu
 
 const CAMPAIGN_EDITOR_SCENE := "res://ui/CampaignEditor.tscn"
 
-enum FileAction { NEW, SAVE, LOAD, SETTINGS, MONSTER_TEMPLATES, BACK, SAVE_AS, EXPORT_PACKAGE }
+enum FileAction { NEW, SAVE, LOAD, SETTINGS, MONSTER_TEMPLATES, BACK, SAVE_AS, EXPORT_PACKAGE, IMPORT }
 
 ## The file the mission in the editor comes from / was last saved to ("" = never saved). Save writes straight to it; Save As asks.
 ## Also the key of the debug snapshots (see DebugSession) and what a Play hands to the Player.
@@ -70,6 +70,7 @@ var _objectives_dialog: ObjectivesDialog
 var _variables_dialog: MissionVariablesDialog
 var _characters_dialog: CharactersDialog
 var _triggers_dialog: TriggersDialog
+var _import_dialog: MissionImportDialog
 
 ## Guards _refresh_player_count_fields() below - setting a SpinBox's
 ## `value` from code fires `value_changed` exactly like a user click would,
@@ -100,6 +101,7 @@ func _ready() -> void:
 	add_item("Save", FileAction.SAVE, (KEY_MASK_CMD_OR_CTRL | KEY_S) as Key)
 	add_item("Save As…", FileAction.SAVE_AS, (KEY_MASK_CMD_OR_CTRL | KEY_MASK_SHIFT | KEY_S) as Key)
 	add_item("Load", FileAction.LOAD, (KEY_MASK_CMD_OR_CTRL | KEY_O) as Key)
+	add_item("Import from mission…", FileAction.IMPORT)
 	add_item("Release…", FileAction.EXPORT_PACKAGE)
 	add_separator()
 	add_item("Monster Templates…", FileAction.MONSTER_TEMPLATES)
@@ -122,6 +124,11 @@ func _ready() -> void:
 	add_child(_monster_template_editor)
 	_notice_dialog = AcceptDialog.new()
 	add_child(_notice_dialog)
+	_import_dialog = MissionImportDialog.new()
+	_import_dialog.layered_map = layered_map
+	_import_dialog.operation_history = operation_history
+	_import_dialog.creator_controller = owner.get_node_or_null("CreatorController") if owner != null else null
+	add_child(_import_dialog)
 	_export_dialog = PackageExportDialog.new()
 	add_child(_export_dialog)
 
@@ -302,6 +309,13 @@ func _on_id_pressed(id: int) -> void:
 			_export_dialog.open_mission(mission, suggested, current_path.get_file().get_basename() if current_path != "" else mission.mission_name, current_path)
 		FileAction.MONSTER_TEMPLATES:
 			_monster_template_editor.open()
+		FileAction.IMPORT:
+			if read_only:
+				_notice_dialog.dialog_text = "This mission is a release (read-only). Fork it to make a draft first."
+				_notice_dialog.popup_centered()
+				return
+			# the mission's own folder (its campaign's releases sit next to it), else the backups
+			_import_dialog.open(current_path.get_base_dir() if current_path != "" else CreatorSettings.backup_location)
 		FileAction.BACK:
 			_on_back_button_pressed()
 

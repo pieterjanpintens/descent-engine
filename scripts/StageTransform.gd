@@ -78,7 +78,9 @@ static func outline_cells(layered_map: LayeredMap, group_id: String) -> Array[Ve
 		cells.append_array(_cells_of(layered_map, layered_map.underlay_grid, placement.origin_cell, placement.mesh_item_name))
 	if cells.is_empty():
 		for entry: InteractableEntry in members["props"]:
-			cells.append_array(_cells_of(layered_map, layered_map.prop_grid, entry.origin_cell, entry.mesh_item_name))
+			if layered_map.prop_grid_of(entry) != null:
+				for offset in entry.footprint:
+					cells.append(entry.origin_cell + offset)
 	return cells
 
 
@@ -97,7 +99,9 @@ static func plan(layered_map: LayeredMap, ids: Array[String], turn: bool, delta:
 	for placement: TilePlacement in members["underlays"]:
 		_add_piece(pieces, layered_map, layered_map.underlay_grid, UNDERLAY, placement)
 	for entry: InteractableEntry in members["props"]:
-		_add_piece(pieces, layered_map, layered_map.prop_grid, PROP, entry)
+		var layer := layered_map.prop_grid_of(entry)
+		if layer != null:  # a prop that is not painted (stage hidden with the eye) stays where it is, like before
+			_add_piece(pieces, layered_map, layer, PROP, entry)
 	var spawns: Array[MonsterSpawn] = members["spawns"]
 	var blockers: Array[LosBlocker] = members["blockers"]
 	var starts: Array[PlayerStart] = members["starts"]
@@ -161,6 +165,8 @@ static func plan(layered_map: LayeredMap, ids: Array[String], turn: bool, delta:
 	for piece in pieces:
 		moving["%s:%s" % [piece["kind"], piece["old_origin"]]] = true
 	for piece in pieces:
+		if piece["kind"] == PROP:
+			continue  # props are painted on layers: they may share an anchor cell
 		var grid: GridMap = piece["grid"]
 		if grid.get_cell_item(piece["new_origin"]) != GridMap.INVALID_CELL_ITEM and not moving.has("%s:%s" % [piece["kind"], piece["new_origin"]]):
 			return {}
@@ -177,24 +183,28 @@ static func apply(layered_map: LayeredMap, plan: Dictionary) -> void:
 	var orientations := _orientations(layered_map)
 
 	for piece: Dictionary in pieces:
-		var grid: GridMap = piece["grid"]
-		grid.set_cell_item(piece["old_origin"], GridMap.INVALID_CELL_ITEM)
 		if piece["kind"] == PROP:
 			var entry: InteractableEntry = piece["node"]
-			FootprintRegistry.clear_occupied(mission, entry.origin_cell, entry.footprint)
+			FootprintRegistry.clear_occupied(mission, entry)
+			layered_map.unpaint_prop(entry)
+			continue
+		var grid: GridMap = piece["grid"]
+		grid.set_cell_item(piece["old_origin"], GridMap.INVALID_CELL_ITEM)
 	var floors_moved := false
 	var underlays_moved := false
 	for piece: Dictionary in pieces:
 		var grid: GridMap = piece["grid"]
 		var orientation: int = orientations[piece["new_index"]]
-		grid.set_cell_item(piece["new_origin"], piece["item_id"], orientation)
+		if piece["kind"] != PROP:
+			grid.set_cell_item(piece["new_origin"], piece["item_id"], orientation)
 		match piece["kind"]:
 			PROP:
 				var entry: InteractableEntry = piece["node"]
 				entry.origin_cell = piece["new_origin"]
 				entry.orientation = orientation
 				entry.footprint = piece["new_footprint"]
-				FootprintRegistry.mark_occupied(mission, entry.origin_cell, entry.footprint)
+				FootprintRegistry.mark_occupied(mission, entry)
+				layered_map.paint_prop(entry)
 			_:
 				# pointing the placement at its new cell BEFORE the rebuild lets the rebuild's own identity carry-over (keyed by origin) re-adopt it
 				var placement: TilePlacement = piece["node"]
@@ -264,6 +274,7 @@ static func _add_piece(pieces: Array[Dictionary], layered_map: LayeredMap, grid:
 	var item_id := grid.get_cell_item(origin)
 	if item_id == GridMap.INVALID_CELL_ITEM:
 		return
+	item_id = LayeredMap.plain_item(item_id)
 	var mesh := grid.mesh_library.get_item_name(item_id)
 	var old_index := _index_of(layered_map, grid.get_cell_item_orientation(origin))
 	var footprint := FootprintRegistry.rotate_footprint(FootprintRegistry.get_footprint(mesh), grid.get_cell_item_basis(origin))
