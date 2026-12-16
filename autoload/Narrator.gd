@@ -31,12 +31,16 @@ var command_override: PackedStringArray = PackedStringArray()
 
 var speaking: bool = false
 
+## The expressive voices (Chatterbox, optional): when installed and switched on, a text whose sentences are all rendered is played
+## from the cache instead of Piper; the missing sentences are queued for rendering and Piper reads it this time.
+var expressive: ChatterboxEngine
+
 var _player: AudioStreamPlayer
 var _thread: Thread
 var _mutex := Mutex.new()
 var _pid: int = -1
 var _generation: int = 0
-var _pending: Array[String] = []  # wav files made but not played yet
+var _pending: Array = []  # wav files made but not played yet (Strings), and (pause) lengths in seconds (floats)
 var _synth_done: bool = true
 var _current_wav: String = ""
 var _hinted: Array[String] = []  # languages the "no voices" hint was already shown for
@@ -47,6 +51,9 @@ func _ready() -> void:
 	_player = AudioStreamPlayer.new()
 	add_child(_player)
 	_player.finished.connect(_on_finished)
+	expressive = ChatterboxEngine.new()
+	expressive.name = "Expressive"
+	add_child(expressive)
 
 
 func _exit_tree() -> void:
@@ -81,7 +88,87 @@ func speak(text: String, characters: Array[NarratorCharacter] = [], lang_overrid
 		if is_enabled():
 			_note_missing_voices(lang)
 		return
+	var parts := pieces(text, characters, lang)
+	if is_enabled() and ChatterboxEngine.is_active() and command_override.is_empty():
+		var planned := ExpressiveNarration.items(parts, lang)
+		if ExpressiveNarration.all_cached(planned):
+			_start_cached(planned)
+			return
+		expressive.request(_missing_clips(planned), true)
+		var mode := PlayerSettings.expressive_missing
+		if mode == MISSING_WAIT:
+			# render what is missing now (a sentence with a $1 variable, a line not rendered ahead) and wait a few seconds for it
+			stop()
+			_generation += 1
+			var generation := _generation
+			_set_speaking(true)
+			var deadline := Time.get_ticks_msec() + int(PlayerSettings.expressive_wait * 1000.0)
+			while not ExpressiveNarration.all_cached(planned) and Time.get_ticks_msec() < deadline:
+				await get_tree().create_timer(0.1).timeout
+				if generation != _generation:
+					return  # stopped (the dialog closed, another text) while waiting
+			if ExpressiveNarration.all_cached(planned):
+				_start_cached(planned)
+				return
+			mode = MISSING_MIX  # too slow: what is ready plays expressive, the rest is read by Piper
+		if mode == MISSING_MIX:
+			_start(_mixed_jobs(planned))
+			return
 	var jobs: Array[Dictionary] = []
+	for part in parts:
+		var voice: Dictionary = part["voice"]
+		for piece in NarrationMarkup.pause_parts(part["text"]):
+			if piece is float:
+				jobs.append({"pause": piece})
+				continue
+			var clean := _flatten(piece)
+			if clean != "":
+				jobs.append({"text": clean, "model": voice["model"], "speaker": voice["speaker"]})
+	_start(jobs)
+
+
+## What speak() does with sentences the expressive voices have not rendered yet (PlayerSettings.expressive_missing, Options > Voice):
+## PIPER = the normal voice reads the whole text (rendered later for next time); MIX = rendered sentences play expressive, the missing
+## ones are read by the normal voice; WAIT = render the missing ones now and wait up to PlayerSettings.expressive_wait seconds, then MIX.
+enum { MISSING_PIPER, MISSING_MIX, MISSING_WAIT }
+
+
+func _missing_clips(planned: Array) -> Array:
+	var missing: Array = []
+	for clip in ExpressiveNarration.clips(planned):
+		if not FileAccess.file_exists(clip["path"]):
+			missing.append(clip)
+	return missing
+
+
+## The planned clips and silences as narration jobs: a rendered clip plays from the cache, a missing one is read by its Piper voice.
+func _mixed_jobs(planned: Array) -> Array[Dictionary]:
+	var jobs: Array[Dictionary] = []
+	for item in planned:
+		if item is float:
+			jobs.append({"pause": item})
+		elif FileAccess.file_exists(item["clip"]["path"]):
+			jobs.append({"cached": item})
+		else:
+			var clip: Dictionary = item["clip"]
+			var clean := _flatten(clip["text"])
+			if clean != "" and clip["model"] != "":
+				jobs.append({"text": clean, "model": clip["model"], "speaker": clip["speaker"]})
+	return jobs
+
+
+## The expressive-voice clips `text` needs (ExpressiveNarration) - the same ones speak() looks for, so a pre-render can fill the
+## cache ahead of time.
+func expressive_clips(text: String, characters: Array[NarratorCharacter] = [], lang_override: String = "") -> Array:
+	var lang := lang_override if lang_override != "" else language()
+	if not has_voices(lang):
+		return []
+	return ExpressiveNarration.clips(ExpressiveNarration.items(pieces(text, characters, lang), lang))
+
+
+## `text` cut at the character tags, each piece with the voice that reads it: [{"voice": voice dictionary, "text": raw text}].
+func pieces(text: String, characters: Array[NarratorCharacter], lang: String) -> Array:
+	var result: Array = []
 	var storyteller := _storyteller(lang)
 	# Voices with an owner: every character's chosen voice ("taken" - throwaways stay away from them) and the heroes'
 	# ("hero_ids" - not even another character may use those).
@@ -98,10 +185,9 @@ func speak(text: String, characters: Array[NarratorCharacter] = [], lang_overrid
 			voice = _character_voice(segment["speaker"], storyteller, taken, hero_ids, lang)
 		elif segment["name"] != "":
 			voice = _random_voice(segment["name"], storyteller, taken, hero_ids, lang)
-		var clean := _flatten(segment["text"])
-		if clean != "":
-			jobs.append({"text": clean, "model": voice["model"], "speaker": voice["speaker"]})
-	_start(jobs)
+		var recording: String = segment["speaker"].recording_id if segment["speaker"] != null else ""
+		result.append({"voice": voice, "text": segment["text"], "recording": recording})
+	return result
 
 
 ## Reads `text` in one particular voice (a voice picker's "play a sample"), whether or not it is the story
@@ -128,11 +214,48 @@ func stop() -> void:
 		_thread = null
 	_player.stop()
 	for wav in _pending:
-		DirAccess.remove_absolute(wav)
+		if wav is String:
+			DirAccess.remove_absolute(wav)
 	_pending.clear()
 	_remove_current()
 	_synth_done = true
 	_set_speaking(false)
+
+
+## Plays rendered clips and silences (ExpressiveNarration.items()) straight from the cache - nothing to synthesize.
+func _start_cached(planned: Array) -> void:
+	stop()
+	if not is_enabled():
+		return
+	_generation += 1
+	_set_speaking(true)
+	_pending = planned.duplicate()
+	_synth_done = true
+	_play_next()
+
+
+## Reads `text` with Piper into the wav file `wav` and waits for it (call from a thread). The expressive voices use it for the
+## sample of a voice they copy.
+static func render_with_piper(model: String, speaker: int, text: String, wav: String) -> bool:
+	var command := PiperInstaller.command()
+	if command.is_empty() or command[0] == "":
+		return false
+	var arguments: PackedStringArray = command.slice(1)
+	arguments.append_array(["--model", NarratorVoices.model_path(model), "--output_file", wav])
+	if speaker >= 0:
+		arguments.append_array(["--speaker", str(speaker)])
+	var process := OS.execute_with_pipe(command[0], arguments, false)
+	if process.is_empty():
+		return false
+	var pid: int = process["pid"]
+	var stdio: FileAccess = process["stdio"]
+	stdio.store_string(_flatten(text) + "\n")
+	stdio.flush()
+	stdio.close()
+	while OS.is_process_running(pid):
+		OS.delay_msec(20)
+	(process["stderr"] as FileAccess).close()
+	return OS.get_process_exit_code(pid) == 0 and FileAccess.file_exists(wav)
 
 
 func _start(jobs: Array[Dictionary]) -> void:
@@ -259,6 +382,12 @@ func _synthesize(jobs: Array[Dictionary], generation: int) -> void:
 	for i in jobs.size():
 		if generation != _generation:
 			return
+		if jobs[i].has("pause"):  # silence for an author's (pause) - nothing to synthesize
+			call_deferred("_on_pause", generation, float(jobs[i]["pause"]), i == jobs.size() - 1)
+			continue
+		if jobs[i].has("cached"):  # an expressive clip already in the cache
+			call_deferred("_on_cached", generation, jobs[i]["cached"], i == jobs.size() - 1)
+			continue
 		var wav := ProjectSettings.globalize_path(TEMP_DIR + "narration_%d_%d.wav" % [generation, i])
 		var made := _run_engine(jobs[i], wav, generation)
 		call_deferred("_on_piece", generation, wav if made else "", i == jobs.size() - 1)
@@ -314,11 +443,57 @@ func _on_piece(generation: int, wav: String, last: bool) -> void:
 	_play_next()
 
 
+## Main thread: a (pause) is next in line - queued like a piece so it plays in order.
+func _on_pause(generation: int, seconds: float, last: bool) -> void:
+	if generation != _generation:
+		return
+	_pending.append(seconds)
+	if last:
+		_synth_done = true
+	_play_next()
+
+
+## Main thread: a cached expressive clip is next in line.
+func _on_cached(generation: int, item: Dictionary, last: bool) -> void:
+	if generation != _generation:
+		return
+	_pending.append(item)
+	if last:
+		_synth_done = true
+	_play_next()
+
+
+## `seconds` of silence as a stream (mono 16-bit, the player needs a stream to report "finished").
+static func _silence(seconds: float) -> AudioStreamWAV:
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = 22050
+	stream.stereo = false
+	var data := PackedByteArray()
+	data.resize(int(seconds * 22050) * 2)
+	stream.data = data
+	return stream
+
+
 func _play_next() -> void:
 	if _player.playing:
 		return
 	while not _pending.is_empty():
-		var wav: String = _pending.pop_front()
+		var next: Variant = _pending.pop_front()
+		if next is float:
+			_current_wav = ""
+			_player.stream = _silence(next)
+			_player.play()
+			return
+		if next is Dictionary:  # a cached expressive clip - kept in the cache, never removed after playing
+			var clip_stream := AudioStreamWAV.load_from_file(next["clip"]["path"])
+			if clip_stream == null:
+				continue
+			_current_wav = ""
+			_player.stream = clip_stream
+			_player.play()
+			return
+		var wav: String = next
 		var stream := AudioStreamWAV.load_from_file(wav)
 		if stream == null:
 			push_warning("Narrator: couldn't read the narration audio")

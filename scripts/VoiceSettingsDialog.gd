@@ -361,6 +361,9 @@ func _build() -> void:
 	_narration_status_label.modulate = Color(1, 1, 1, 0.75)
 	voice.add_child(_narration_status_label)
 
+	voice.add_child(HSeparator.new())
+	voice.add_child(ExpressiveVoicesPanel.new())
+
 	vbox.add_child(HSeparator.new())
 
 	_close_button = Button.new()

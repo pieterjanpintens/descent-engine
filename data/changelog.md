@@ -1,4 +1,12 @@
-﻿## v0.0.106 - 2026-12-16
+﻿## v0.0.107 - 2026-12-16
+- Narration (experimental): optional expressive voices (Chatterbox) that read the story with more feeling. Install them in Options > Voice. They need a fast NVIDIA graphics card and about 9 GB of disk space. Sentences are prepared in the background; until then the normal voices read.
+- Options > Voice: choose what happens with lines that are not prepared yet. The normal voice can read the whole text, the normal voice can read only those lines, or they can be prepared on the spot with a short wait.
+- With the expressive voices installed, players can record their own voice for a hero on the campaign setup page. The predefined voices stay available.
+- Mission texts can name heroes: [Brynn/Galaden/Syrus] is the first of them who is playing, [active_hero] is the hero who did the action, and [hero1], [hero2]... are the heroes in an order given out at the start of the mission. As a pair the words are spoken in that hero's voice; on its own the tag is replaced by the hero's name.
+- Write (pause) or (pause 2) in a text for a moment of silence in the narration. It is not shown.
+- Fixed: a closing voice tag such as [/Name] could show as text on a page of a long message.
+
+## v0.0.106 - 2026-12-16
 - A Test's "how many successes" dialog has a Cancel button. Cancelling means the test did not happen: nothing is counted and the effects after it do not run. A prop action cancelled this way is not used up.
 - A long message from a Show Message effect is split into pages with Back and Next instead of scrolling. Pages break between paragraphs or after sentences, and the dialog stays below a third of the screen height.
 

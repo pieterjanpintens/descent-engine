@@ -13,3 +13,6 @@ extends Resource
 ## Runtime only: one of the party's heroes (HeroCatalog.hero_characters(), voice from the campaign save). Their voices are
 ## reserved: no other character or throwaway sounds like a hero (Narrator).
 var is_hero := false
+## Runtime only: a voice the player recorded for this hero (CampaignState.hero_recordings, "rec_..."), copied by the expressive voices.
+## `voice_id` stays the voice Piper reads with until a line has been rendered.
+var recording_id := ""

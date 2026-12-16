@@ -318,6 +318,11 @@ func _ready() -> void:
 	_setup_feat_tracker()
 	_runtime.recipe_state = _campaign_state  # null outside a campaign: random recipes then ignore the inventory
 	_runtime.party_roster = player_roster
+	if resume_save != null and not resume_save.hero_numbers.is_empty():
+		_runtime.hero_numbers = resume_save.hero_numbers.duplicate()
+	else:
+		_runtime.assign_hero_numbers(player_roster)  # [hero1], [hero2]... in the texts (HeroTags)
+	ExpressivePrerender.queue(ExpressivePrerender.mission_texts(mission), dialog.characters, dialog.fits_small_dialog, _runtime.hero_text.bind(""))
 	interaction_dock.monster_display = monster_display
 	interaction_dock.monster_sidebar = hud.monster_sidebar
 	hud.monster_sidebar.covered_provider = _map_covered
@@ -536,6 +541,7 @@ func _build_save(snapshot: bool) -> SaveGame:
 	save.current_round = current_round
 	save.current_checkpoint = current_checkpoint
 	save.player_roster = player_roster.duplicate()
+	save.hero_numbers = _runtime.hero_numbers.duplicate()
 	save.player_weapons = player_weapons.duplicate(true)
 	save.player_trinkets = player_trinkets.duplicate(true)
 	save.runtime_variables = _runtime.get_variables_state()

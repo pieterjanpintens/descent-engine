@@ -56,6 +56,15 @@ var storyteller_voice: String = NarratorVoices.BASE_ID
 ## The story teller of every other narration language (language code -> voice id); a language without an entry uses its pack's
 ## first voice (NarratorVoices.default_storyteller()). `storyteller_voice` above is the English one.
 var storyteller_voices: Dictionary = {}
+## Expressive voices (Chatterbox, ChatterboxEngine): play the story from rendered sentences when they are ready. Off by default -
+## an experimental, large optional install.
+var expressive_narration: bool = false
+## The Python the expressive voices are installed with ("" = look for `python` / `python3` / `py`).
+var chatterbox_python: String = ""
+## Sentences the expressive voices have not rendered yet: 0 = the normal voice reads the whole text, 1 = mix (rendered sentences
+## expressive, the rest the normal voice), 2 = render them now and wait up to `expressive_wait` seconds (then mix). See Narrator.speak().
+var expressive_missing: int = 2
+var expressive_wait: float = 6.0
 
 
 ## The story teller's voice id for a narration language.
@@ -203,6 +212,10 @@ func load_settings() -> void:
 	use_original_props = config.get_value(_GAMEPLAY, "use_original_props", use_original_props)
 	narration_enabled = config.get_value(_NARRATION, "narration_enabled", narration_enabled)
 	storyteller_voice = config.get_value(_NARRATION, "storyteller_voice", storyteller_voice)
+	expressive_narration = config.get_value(_NARRATION, "expressive_narration", expressive_narration)
+	chatterbox_python = str(config.get_value(_NARRATION, "chatterbox_python", chatterbox_python))
+	expressive_missing = clampi(int(config.get_value(_NARRATION, "expressive_missing", expressive_missing)), 0, 2)
+	expressive_wait = clampf(float(config.get_value(_NARRATION, "expressive_wait", expressive_wait)), 1.0, 30.0)
 	for code in NarratorVoices.PACKS:
 		var saved_voice := str(config.get_value(_NARRATION, "storyteller_voice_" + code, ""))
 		if saved_voice != "":
@@ -248,6 +261,10 @@ func save_settings() -> void:
 	config.set_value(_GAMEPLAY, "use_original_props", use_original_props)
 	config.set_value(_NARRATION, "narration_enabled", narration_enabled)
 	config.set_value(_NARRATION, "storyteller_voice", storyteller_voice)
+	config.set_value(_NARRATION, "expressive_narration", expressive_narration)
+	config.set_value(_NARRATION, "chatterbox_python", chatterbox_python)
+	config.set_value(_NARRATION, "expressive_missing", expressive_missing)
+	config.set_value(_NARRATION, "expressive_wait", expressive_wait)
 	for code in storyteller_voices:
 		config.set_value(_NARRATION, "storyteller_voice_" + str(code), storyteller_voices[code])
 	config.set_value(_COMMUNITY, "catalog_url", community_catalog_url)

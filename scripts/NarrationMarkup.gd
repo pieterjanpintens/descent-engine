@@ -26,9 +26,40 @@ static func segments(text: String, characters: Array[NarratorCharacter]) -> Arra
 ## The text without the tags of known characters - what is shown. Icon tags ("[health dial]") become the game's icons
 ## when its icon font was imported (GameIcons).
 static func plain(text: String, characters: Array[NarratorCharacter]) -> String:
+	text = without_pauses(text)
 	if not text.contains("["):
 		return text
 	return GameIcons.apply(_untagged(text))
+
+
+## "(pause)", "(pause 2)", "(pause 0.5s)" (any case): a silence for the narrator, never shown to the players.
+const PAUSE_PATTERN := "(?i)\\(\\s*pause(?:\\s+(\\d+(?:[.,]\\d+)?)\\s*s?)?\\s*\\)"
+const PAUSE_DEFAULT := 1.0
+const PAUSE_MAX := 10.0
+
+
+## `text` with the pause markers taken out (and the spaces before them, so "Yes. (pause) No." reads "Yes. No.").
+static func without_pauses(text: String) -> String:
+	if not text.containsn("pause"):
+		return text
+	return RegEx.create_from_string("[ \\t]*" + PAUSE_PATTERN).sub(text, "", true)
+
+
+## `text` cut at its pause markers: Strings (the text between) and floats (seconds of silence), in order.
+static func pause_parts(text: String) -> Array:
+	var parts: Array = []
+	if not text.containsn("pause"):
+		return [text]
+	var cursor := 0
+	for found in RegEx.create_from_string(PAUSE_PATTERN).search_all(text):
+		parts.append(text.substr(cursor, found.get_start() - cursor))
+		var seconds := PAUSE_DEFAULT
+		if found.get_string(1) != "":
+			seconds = clampf(found.get_string(1).replace(",", ".").to_float(), 0.1, PAUSE_MAX)
+		parts.append(seconds)
+		cursor = found.get_end()
+	parts.append(text.substr(cursor))
+	return parts
 
 
 static func _untagged(text: String) -> String:

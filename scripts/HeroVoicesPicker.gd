@@ -5,20 +5,30 @@ extends VBoxContainer
 ## another hero has is greyed out in the others' lists - and the story teller's voice is not offered. `setup(current)` once, then `answer()` gives
 ## {hero name: voice id} ("" = a voice picked from the name, used when there are fewer installed voices than heroes).
 ## Used by the campaign setup page and, for a save game that never got voices, by HeroVoicesDialog.
+## With the expressive voices installed each hero also has a "Record..." button: a player may record a voice for the hero
+## (VoiceRecordDialog) - optional, the picked voice stays and is what Piper reads with; `recordings()` gives {hero name: "rec_..." id}.
 
 var _lang := "en"  ## the narration language the voices are for
 var _voices: Array[Dictionary] = []
 var _assigned: Array[String] = []
 var _options: Array[OptionButton] = []
+var _recordings := {}
+var _record_buttons: Array[Button] = []
 
 
 ## `lang` = the narration language the voices are chosen for ("" = the language the game is read in now).
-func setup(current: Dictionary, lang: String = "") -> void:
+func setup(current: Dictionary, lang: String = "", recordings: Dictionary = {}) -> void:
 	_lang = lang if lang != "" else NarratorVoices.reading_language()
+	_recordings = recordings.duplicate()
 	add_theme_constant_override("separation", 8)
 	_collect_voices()
 	_assign_defaults(current)
 	_build()
+
+
+## The voices recorded for heroes: {hero name: "rec_..." id}.
+func recordings() -> Dictionary:
+	return _recordings.duplicate()
 
 
 func answer() -> Dictionary:
@@ -76,7 +86,14 @@ func _build() -> void:
 		play.tooltip_text = "Hear this voice"
 		play.pressed.connect(func():
 			var hero := HeroCatalog.HERO_NAMES[i]
-			if _assigned[i] == "":
+			if _recordings.has(hero):  # the recorded voice once rendered (Try it), else the picked voice
+				var recorded: Array[NarratorCharacter] = [NarratorCharacter.new()]
+				recorded[0].character_name = hero
+				recorded[0].voice_id = _assigned[i]
+				recorded[0].is_hero = true
+				recorded[0].recording_id = _recordings[hero]
+				Narrator.speak("[%s]%s[/%s]" % [hero, NarratorVoices.sample_line(_lang), hero], recorded, _lang)
+			elif _assigned[i] == "":
 				var as_hero: Array[NarratorCharacter] = [NarratorCharacter.new()]
 				as_hero[0].character_name = hero
 				Narrator.speak("[%s]%s[/%s]" % [hero, NarratorVoices.sample_line(_lang), hero], as_hero, _lang)
@@ -84,7 +101,27 @@ func _build() -> void:
 				Narrator.speak_voice(_assigned[i], NarratorVoices.sample_line(_lang))
 		)
 		row.add_child(play)
+
+		if ChatterboxEngine.is_installed():
+			var record := Button.new()
+			record.tooltip_text = tr("Record a voice for this hero (optional)")
+			record.pressed.connect(_on_record_pressed.bind(i))
+			row.add_child(record)
+			_record_buttons.append(record)
 		add_child(row)
+	_refresh()
+
+
+func _on_record_pressed(hero_index: int) -> void:
+	var hero := HeroCatalog.HERO_NAMES[hero_index]
+	var dialog := VoiceRecordDialog.new()
+	add_child(dialog)
+	var recording: String = await dialog.ask(hero, _assigned[hero_index], str(_recordings.get(hero, "")))
+	dialog.queue_free()
+	if recording == "":
+		_recordings.erase(hero)
+	else:
+		_recordings[hero] = recording
 	_refresh()
 
 
@@ -107,3 +144,5 @@ func _refresh() -> void:
 				option.select(index)
 		if _assigned[i] == "":
 			option.select(0)
+	for i in _record_buttons.size():
+		_record_buttons[i].text = tr("Your voice ✓") if _recordings.has(HeroCatalog.HERO_NAMES[i]) else tr("Record...")

@@ -272,7 +272,7 @@ func _close_setup_page() -> void:
 		_setup_page = null
 
 
-func _on_setup_confirmed(save_name: String, hero_voices: Dictionary, language: String, difficulty: int, track_positions: bool) -> void:
+func _on_setup_confirmed(save_name: String, hero_voices: Dictionary, language: String, difficulty: int, track_positions: bool, hero_recordings: Dictionary = {}) -> void:
 	_close_setup_page()
 	if _begin(_folder, save_name, language):
 		_state.difficulty = Difficulty.clamped(difficulty)
@@ -281,6 +281,7 @@ func _on_setup_confirmed(save_name: String, hero_voices: Dictionary, language: S
 			PlayerSettings.mission_difficulty = _state.difficulty
 			PlayerSettings.save_settings()
 		_state.set_hero_voices_for(language if language != "" else NarratorVoices.reading_language(), hero_voices)
+		_state.hero_recordings = hero_recordings
 		_save()
 		if _campaign.intro != "":
 			await _announce(_campaign.intro, _campaign.campaign_name, _campaign.intro)
@@ -511,6 +512,7 @@ func _ensure_hero_voices() -> void:
 	var dialog := HeroVoicesDialog.new()
 	add_child(dialog)
 	_state.set_hero_voices_for(lang, await dialog.ask({}, lang))
+	_state.hero_recordings.merge(dialog.recordings, true)
 	dialog.queue_free()
 	_save()
 
@@ -540,6 +542,7 @@ func _use(campaign: Campaign, state: CampaignState) -> void:
 	_show_page(_play_page)
 	_hud.set_playtest_tools(GameState.campaign_from_editor)
 	_hud.set_feedback_available(_campaign.safe_feedback_url() != "")
+	ExpressivePrerender.queue_campaign(_campaign, _state)  # expressive voices: render ahead what this save game can read aloud
 
 
 func _save() -> void:

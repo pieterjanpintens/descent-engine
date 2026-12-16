@@ -25,6 +25,7 @@ extends Resource
 @export var current_round: int = 1
 @export var current_checkpoint: int = 0  ## RoundCheckpoint.Checkpoint, stored as a plain int
 @export var player_roster: Array[int] = []
+@export var hero_numbers: Array[int] = []  ## MissionRuntime.hero_numbers ([hero1], [hero2]... in texts); empty in older saves
 @export var player_weapons: Dictionary = {}  ## hero slot -> Array[Weapon]
 @export var player_trinkets: Dictionary = {}  ## hero slot -> {"id": base trinket id, "upgraded": bool} (one trinket per hero, equipped at embark)
 @export var runtime_variables: Dictionary = {}  ## MissionRuntime.get_variables_state()
