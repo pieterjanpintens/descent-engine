@@ -1,4 +1,8 @@
-﻿## v0.0.107 - 2026-12-16
+﻿## v0.0.108 - 2026-12-16
+- Mission texts: [other_hero] is a hero who is not the one who did the action, for a reply to the acting hero.
+- A hero list can also hold hero numbers: [hero3/hero2/hero1] is the first of them who is playing, so a line for a third hero falls back to hero 2 or hero 1 with fewer heroes.
+
+## v0.0.107 - 2026-12-16
 - Narration (experimental): optional expressive voices (Chatterbox) that read the story with more feeling. Install them in Options > Voice. They need a fast NVIDIA graphics card and about 9 GB of disk space. Sentences are prepared in the background; until then the normal voices read.
 - Options > Voice: choose what happens with lines that are not prepared yet. The normal voice can read the whole text, the normal voice can read only those lines, or they can be prepared on the spot with a short wait.
 - With the expressive voices installed, players can record their own voice for a hero on the campaign setup page. The predefined voices stay available.
