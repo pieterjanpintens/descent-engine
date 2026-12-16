@@ -27,6 +27,10 @@ var forced_answer: int = Effect.BotAnswer.RANDOM
 var forced_option: int = -1
 
 
+func ask_message(text_source: Variant, _log_title: Variant = "", _narrate: bool = false) -> void:
+	await ask_ok(text_source)
+
+
 func ask_yes_no(text: String) -> bool:
 	var yes := rng.randf() < yes_chance
 	if forced_answer != Effect.BotAnswer.RANDOM:
@@ -37,7 +41,7 @@ func ask_yes_no(text: String) -> bool:
 
 
 ## Only Tests ask for a count: with dice the roll of two black dice, else all or nothing (so the pass and the fail branch both get played).
-func ask_count(text: String, min_value: int = 0, max_value: int = 99, _left_image: Texture2D = null, _right_image: Texture2D = null) -> int:
+func ask_count(text: String, min_value: int = 0, max_value: int = 99, _left_image: Texture2D = null, _right_image: Texture2D = null, _allow_cancel: bool = false) -> int:
 	if use_dice:
 		var rolled := clampi(Dice.successes(Dice.roll(Dice.TEST_POOL, rng), 0, use_advantage), min_value, max_value)
 		_tell("test", text, "%d successes" % rolled)

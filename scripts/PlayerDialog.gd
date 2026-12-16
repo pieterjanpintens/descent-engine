@@ -99,6 +99,7 @@ func _build_ui() -> void:
 	# the game's story card look (StoryCard): dark body in the ring-cornered frame, light text, orange buttons
 	var card := StoryCard.build(8)
 	var background: Control = card["root"]
+	_card_root = background
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	panel.add_child(background)
 
@@ -229,6 +230,41 @@ func ask_ok(text_source: Variant, dim: bool = true, large: bool = false, log_tit
 	_set_images(null, null)
 	if large:
 		_apply_panel_layout(false)
+
+
+## A story text (the Show Message effect): when it is too long for a dialog of at most a third of the screen's height it is split into pages
+## (MessagePages: between paragraphs, else after sentences) shown with Back / Next, so nobody has to scroll. Logged whole, like ask_ok().
+func ask_message(text_source: Variant, log_title: Variant = "", narrate: bool = false) -> void:
+	var text: String = text_source.call() if text_source is Callable else str(text_source)
+	_apply_panel_layout(false)
+	var pages := MessagePages.split(text, _fits_small_dialog)
+	if pages.size() <= 1:
+		await ask_ok(text_source, true, false, log_title, null, null, narrate)
+		return
+	var log_pages: Array = []
+	if journal != null and (log_title is Callable or str(log_title) != ""):
+		var builder: Callable = text_source if text_source is Callable else func() -> String: return text
+		var speakers := characters
+		log_pages = [func() -> String: return NarrationMarkup.plain(builder.call(), speakers)]
+	await ask_narrative(pages, log_title, true, Callable(), narrate, log_pages)
+
+
+var _card_root: Control  ## the story card frame around the dialog's content (its margins are what a page has around its text)
+const MESSAGE_SCREEN_SHARE := 1.0 / 3.0  ## a paged message's dialog stays below this share of the screen height
+
+
+## Whether `page` (raw text, voice tags allowed) fits a normal dialog that is at most MESSAGE_SCREEN_SHARE of the screen high.
+func _fits_small_dialog(page: String) -> bool:
+	var font: Font = _label.get_theme_font("font")
+	var font_size: int = _label.get_theme_font_size("font_size")
+	var frame := Vector2(48, 48)
+	if _card_root != null and _card_root.has_theme_stylebox("panel"):
+		frame = _card_root.get_theme_stylebox("panel").get_minimum_size()
+	var width: float = PANEL_WIDTH - frame.x - 8.0
+	var chrome: float = frame.y + StoryCard.BUTTON_HEIGHT + 28.0  # the frame, the button row, the gaps
+	var room: float = maxf(get_viewport_rect().size.y * MESSAGE_SCREEN_SHARE - chrome, font_size * 3.0)
+	var height := font.get_multiline_string_size(NarrationMarkup.plain(page, characters), HORIZONTAL_ALIGNMENT_LEFT, width, font_size).y
+	return height <= room
 
 
 ## dim = false is the "placement" look: no scrim AND the rest of the screen
@@ -440,19 +476,25 @@ func ask_yes_no(text: String) -> bool:
 	return result
 
 
-func ask_count(text: String, min_value: int = 0, max_value: int = 99, left_image: Texture2D = null, right_image: Texture2D = null) -> int:
+## With `allow_cancel` a Cancel button is added too; pressing it (or saying "cancel") returns -1.
+func ask_count(text: String, min_value: int = 0, max_value: int = 99, left_image: Texture2D = null, right_image: Texture2D = null, allow_cancel: bool = false) -> int:
 	_set_images(left_image, right_image)
 	_label.text = text
 	_count_input.min_value = min_value
 	_count_input.max_value = max_value
 	_count_input.value = min_value
 	_count_input.visible = true
-	_set_buttons([{"text": "OK", "result": null}])  # actual answer is read from _count_input below
+	var buttons: Array = [{"text": "OK", "result": null}]  # actual answer is read from _count_input below
+	if allow_cancel:
+		buttons.append({"text": "Cancel", "result": -1})
+	_set_buttons(buttons)
 	_set_voice_context("count")
 	visible = true
-	await _closed
+	var result: Variant = await _closed
 	visible = false
 	_set_images(null, null)
+	if typeof(result) == TYPE_INT and result == -1:
+		return -1
 	return int(_count_input.value)
 
 
@@ -727,6 +769,8 @@ func try_voice_answer(text: String) -> bool:
 				return _press(0)
 			_show_voice_hint("Didn't catch that")
 		"count":
+			if VoiceAnswerParser.is_cancel(text) and _press_text("Cancel"):
+				return true
 			var number := VoiceAnswerParser.parse_number(text)
 			if number < int(_count_input.min_value) or number > int(_count_input.max_value):
 				_show_voice_hint("Didn't catch a number in range")

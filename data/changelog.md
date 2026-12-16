@@ -1,4 +1,8 @@
-﻿## v0.0.105 - 2026-12-16
+﻿## v0.0.106 - 2026-12-16
+- A Test's "how many successes" dialog has a Cancel button. Cancelling means the test did not happen: nothing is counted and the effects after it do not run. A prop action cancelled this way is not used up.
+- A long message from a Show Message effect is split into pages with Back and Next instead of scrolling. Pages break between paragraphs or after sentences, and the dialog stays below a third of the screen height.
+
+## v0.0.105 - 2026-12-16
 - Mission editor: turning a piece keeps it in place. Square pieces turn on the spot; pieces with one even and one odd side shift half a square back and forth.
 - Turning or placing a piece no longer deletes the pieces next to it, and the freeze that could follow is gone. Two props can now share a spot (a ladder on a token).
 - Mission editor: File > "Import from mission…" copies pieces from another mission file, for example an older backup, back to the same place. Variables and monster groups they use come along.

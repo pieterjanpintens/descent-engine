@@ -774,7 +774,8 @@ func _fire_tracked(action: PropAction, hero_name: String, entry: InteractableEnt
 	var objective := await mission_runtime.fire_prop_action(action, hero_name, entry)
 	if feat_tracker != null:
 		feat_tracker.end_action()
-		feat_tracker.on_interaction(slot, entry)
+		if not mission_runtime.last_action_cancelled:
+			feat_tracker.on_interaction(slot, entry)
 	return objective
 
 
@@ -840,7 +841,7 @@ func _offer_actions(hero_name: String, entry: InteractableEntry) -> void:
 	objectives_progressed.emit()
 	if objective != null:
 		game_over_requested.emit(objective)
-	else:
+	elif not mission_runtime.last_action_cancelled:
 		await mission_runtime.interaction_boon(hero_name)  # Mage-Sight Goggles
 	print("%s used '%s' on '%s' (%s)" % [hero_name, action.description, label, entry.mesh_item_name])
 

@@ -1543,7 +1543,8 @@ func apply_effect(effect: Effect, hero_name: String = "") -> void:
 			push_warning("SHOW_MESSAGE effect fired but MissionRuntime.dialog isn't wired - skipped")
 			return
 		await _flush_world()  # a Show Stage / spawn listed before this message is set up first
-		await dialog.ask_ok(func() -> String: return _format_message(effect.message, effect.message_variables), true, false, "Message", null, null, true)
+		# a long message is split over pages (Back / Next) instead of scrolling
+		await dialog.ask_message(func() -> String: return _format_message(effect.message, effect.message_variables), "Message", true)
 		return
 	if BUILTIN_TYPES.has(effect.variable_name) and not WRITABLE_BUILTINS.has(effect.variable_name):
 		push_warning("Effect cannot write built-in variable '%s' - skipped" % effect.variable_name)
@@ -1655,8 +1656,17 @@ static func loot_summary(materials: Dictionary, cards: Array, recipes: Array) ->
 
 
 func apply_effects(effects: Array[Effect], hero_name: String = "") -> void:
+	if _effect_depth == 0:
+		last_chain_cancelled = false
+	_effect_depth += 1
 	for effect in effects:
+		if _test_cancelled:
+			break  # a Test was cancelled: the rest of this chain does not happen
 		await apply_effect(effect, hero_name)
+	_effect_depth -= 1
+	if _effect_depth == 0:
+		last_chain_cancelled = _test_cancelled
+		_test_cancelled = false
 
 
 ## Effect.Type.SHOW_MESSAGE's own text-substitution mechanism (new
@@ -1707,13 +1717,25 @@ func _format_message(template: String, variable_names: Array[String]) -> String:
 ## branch can itself contain another RUN_TEST). A Test with both
 ## pass_effects and fail_effects empty skips the comparison entirely -
 ## purely accumulate-only.
+## Cancelling a Test (the Cancel button of its "how many successes" dialog): the test is not done - nothing is counted, neither branch runs,
+## and the rest of the effects that were running stop (_test_cancelled, checked by apply_effects()). Effects that already ran stay. A prop
+## action that was cancelled this way is not used up (single shot) and does not fire its event (fire_prop_action() reads last_chain_cancelled).
+var _test_cancelled := false
+var _effect_depth := 0
+var last_chain_cancelled := false
+var last_action_cancelled := false  ## the last fire_prop_action() was cancelled at a Test (callers skip feat counting / boons)
+
+
 func _run_test(effect: Effect, hero_name: String) -> void:
 	if dialog == null:
 		push_warning("RUN_TEST effect fired but MissionRuntime.dialog isn't wired - skipped")
 		return
 	var attribute_label := PlayerAttribute.attribute_name(effect.test_attribute)
 	var prompt := tr("%s: perform a %s test - how many successes?") % [hero_name, attribute_label] if hero_name != "" else tr("Perform a %s test - how many successes?") % attribute_label
-	var successes: int = await dialog.ask_count(prompt, 0, 99)
+	var successes: int = await dialog.ask_count(prompt, 0, 99, null, null, true)
+	if successes < 0:
+		_test_cancelled = true
+		return
 	if log_evaluations:
 		print("MissionRuntime._run_test: %s -> %d successes" % [attribute_label, successes])
 	# Lucky Charm: after the hero enters the result, 0-2 (0-3 on the "+" side) more successes are added.
@@ -2119,6 +2141,10 @@ func fire_prop_action(action: PropAction, hero_name: String, owner: Interactable
 	_self_object_id = owner.id if owner != null else ""
 	await apply_effects(action.effects, hero_name)
 	_self_object_id = previous_self
+	last_action_cancelled = last_chain_cancelled
+	if last_chain_cancelled:
+		last_chain_cancelled = false
+		return null  # the table cancelled a Test: the action did not happen
 	if action.single_shot:
 		# Mutating the loaded PropAction resource instance directly is
 		# safe, same reasoning as MissionTrigger.already_fired -
