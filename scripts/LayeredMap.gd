@@ -524,40 +524,20 @@ func get_tile_square_world_corners(cell: Vector3i) -> Array[Vector3]:
 ## always defaulting to the mission root - ignored entirely on a repaint,
 ## which always carries the OLD entry's parent_id forward instead.
 func sync_prop_cell(origin: Vector3i, new_parent_id: String = "") -> void:
-	# Clear any existing entry at this origin first, using ITS stored
-	# footprint - never guess from the new state. Keep a reference to it
-	# (rather than just erasing) so its identity/authoring survives a
-	# repaint of the same cell - see the field-carry-over note below.
+	# Kept for old callers (DebugSync): reads what is painted on the BASE prop layer at `origin`. Editing code uses add_prop() /
+	# delete_prop() / place_prop() instead - with prop layers a cell no longer names one prop.
 	var existing := _find_interactable(origin)
-	if existing != null:
-		FootprintRegistry.clear_occupied(mission, origin, existing.footprint)
-		mission.interactables.erase(existing)
-
 	var item_id := prop_grid.get_cell_item(origin)
-	if item_id == GridMap.INVALID_CELL_ITEM:
-		mission_objects_changed.emit()
-		return  # cell was erased, nothing further to register
-
-	var mesh_name := prop_grid.mesh_library.get_item_name(item_id)
-	var orientation := prop_grid.get_cell_item_orientation(origin)
-	var basis := prop_grid.get_cell_item_basis(origin)
-	var footprint := FootprintRegistry.rotate_footprint(FootprintRegistry.get_footprint(mesh_name), basis)
-
-	FootprintRegistry.mark_occupied(mission, origin, footprint)
-
-	var entry := InteractableEntry.new()
-	entry.mesh_item_name = mesh_name
-	entry.origin_cell = origin
-	entry.footprint = footprint
-	entry.orientation = orientation
-	# This function always erases-then-recreates rather than updating in
-	# place, so a repaint of an already-placed cell (correcting its mesh
-	# or orientation) would otherwise silently orphan its outline-tree
-	# identity, group membership, and any authored reference_name/
-	# visible/props/actions. Carry those over from the entry that was
-	# just here; otherwise mint a fresh id for a genuinely new placement.
 	if existing != null:
+		delete_prop(existing)
+	if item_id == GridMap.INVALID_CELL_ITEM:
+		return
+	var entry := add_prop(prop_grid.mesh_library.get_item_name(plain_item(item_id)), origin, prop_grid.get_cell_item_orientation(origin), new_parent_id)
+	if existing != null and entry != null:
+		var new_id := entry.id
+		FootprintRegistry.clear_occupied(mission, entry)
 		entry.id = existing.id
+		FootprintRegistry.mark_occupied(mission, entry)
 		entry.parent_id = existing.parent_id
 		entry.reference_name = existing.reference_name
 		entry.visible = existing.visible
@@ -565,10 +545,148 @@ func sync_prop_cell(origin: Vector3i, new_parent_id: String = "") -> void:
 		entry.actions = existing.actions
 		entry.macros = existing.macros
 		entry.description_texts = existing.description_texts
-	else:
-		entry.id = mission.allocate_object_id()
-		entry.parent_id = new_parent_id
+		if new_id != entry.id:
+			mission_objects_changed.emit()
+
+
+# ---------------------------------------------------------------- props: data first, painted on prop layers
+
+## The board grid holds ONE item per cell, but two props may need the same anchor cell (a 1x1 piece turned next to another one, a hidden
+## ladder on a token). So props are painted on LAYERS: prop_grid is layer 0, and a prop whose cell is taken there goes on the first layer
+## where it is free (extra GridMaps, same library / cell size / position, made when first needed). The mission data is the truth; these maps
+## say which layer and cell each prop is painted on.
+var _prop_layers: Array[GridMap] = []
+var _painted_layer: Dictionary = {}  # InteractableEntry -> the GridMap it is painted on
+var _painted_at: Dictionary = {}  # Vector4i(cell.x, cell.y, cell.z, layer index) -> InteractableEntry
+
+
+## Every prop layer (prop_grid first).
+func prop_layers() -> Array[GridMap]:
+	if _prop_layers.is_empty():
+		_prop_layers.append(prop_grid)
+	return _prop_layers
+
+
+func is_prop_layer(grid: Object) -> bool:
+	return grid is GridMap and prop_layers().has(grid)
+
+
+func _prop_layer(index: int) -> GridMap:
+	var layers := prop_layers()
+	while layers.size() <= index:
+		var extra := GridMap.new()
+		extra.name = "PropGridMap%d" % (layers.size() + 1)
+		extra.mesh_library = prop_grid.mesh_library
+		extra.cell_size = prop_grid.cell_size
+		extra.cell_center_x = prop_grid.cell_center_x
+		extra.cell_center_y = prop_grid.cell_center_y
+		extra.cell_center_z = prop_grid.cell_center_z
+		extra.cell_scale = prop_grid.cell_scale
+		extra.collision_layer = prop_grid.collision_layer
+		extra.collision_mask = prop_grid.collision_mask
+		extra.transform = prop_grid.transform
+		add_child(extra)
+		layers.append(extra)
+	return layers[index]
+
+
+## The layer `entry` is painted on, or null when it is not painted (hidden stage, not revealed, held back).
+func prop_grid_of(entry: InteractableEntry) -> GridMap:
+	return _painted_layer.get(entry, null)
+
+
+## The prop painted on `grid` at `cell` (its anchor), or null.
+func prop_painted_at(grid: GridMap, cell: Vector3i) -> InteractableEntry:
+	var index := prop_layers().find(grid)
+	if index == -1:
+		return null
+	return _painted_at.get(Vector4i(cell.x, cell.y, cell.z, index), null)
+
+
+## Paints `entry` (again) on the first prop layer whose anchor cell is free; returns that layer, or null without a library item.
+func paint_prop(entry: InteractableEntry) -> GridMap:
+	unpaint_prop(entry)
+	var item_id := find_item_id(prop_grid, entry.mesh_item_name)
+	if item_id == -1:
+		push_warning("No MeshLibrary item named '%s' - skipping prop at %s" % [entry.mesh_item_name, entry.origin_cell])
+		return null
+	var cell := entry.origin_cell
+	var index := 0
+	while _prop_layer(index).get_cell_item(cell) != GridMap.INVALID_CELL_ITEM:
+		index += 1
+	var grid := _prop_layer(index)
+	grid.set_cell_item(cell, item_id, entry.orientation)
+	_painted_layer[entry] = grid
+	_painted_at[Vector4i(cell.x, cell.y, cell.z, index)] = entry
+	return grid
+
+
+func unpaint_prop(entry: InteractableEntry) -> void:
+	var grid: GridMap = _painted_layer.get(entry, null)
+	if grid == null:
+		return
+	var index := prop_layers().find(grid)
+	var key := Vector4i(entry.origin_cell.x, entry.origin_cell.y, entry.origin_cell.z, index)
+	if _painted_at.get(key, null) == entry:
+		_painted_at.erase(key)
+		grid.set_cell_item(entry.origin_cell, GridMap.INVALID_CELL_ITEM)
+	else:  # its origin changed while painted: find where it really is
+		for painted_key: Vector4i in _painted_at.keys():
+			if _painted_at[painted_key] == entry:
+				_painted_at.erase(painted_key)
+				prop_layers()[painted_key.w].set_cell_item(Vector3i(painted_key.x, painted_key.y, painted_key.z), GridMap.INVALID_CELL_ITEM)
+				break
+	_painted_layer.erase(entry)
+
+
+func _clear_props() -> void:
+	for grid in prop_layers():
+		grid.clear()
+	_painted_layer.clear()
+	_painted_at.clear()
+
+
+## Creates a prop in the mission (and paints it unless its stage is hidden): footprint from the mesh and turn, occupancy marked, a fresh id,
+## `parent_id` as its group. Returns it, or null when the library has no such mesh.
+func add_prop(mesh_name: String, origin: Vector3i, orientation: int, parent_id: String = "") -> InteractableEntry:
+	if find_item_id(prop_grid, mesh_name) == -1:
+		push_warning("No MeshLibrary item named '%s'" % mesh_name)
+		return null
+	var entry := InteractableEntry.new()
+	entry.mesh_item_name = mesh_name
+	entry.origin_cell = origin
+	entry.orientation = orientation
+	entry.footprint = FootprintRegistry.rotate_footprint(FootprintRegistry.get_footprint(mesh_name), prop_grid.get_basis_with_orthogonal_index(orientation))
+	entry.id = mission.allocate_object_id()
+	entry.parent_id = parent_id
+	FootprintRegistry.mark_occupied(mission, entry)
 	mission.interactables.append(entry)
+	if not left_unpainted(entry):
+		paint_prop(entry)
+	_update_raised()
+	mission_objects_changed.emit()
+	return entry
+
+
+## Removes a prop from the mission and the board.
+func delete_prop(entry: InteractableEntry) -> void:
+	FootprintRegistry.clear_occupied(mission, entry)
+	unpaint_prop(entry)
+	mission.interactables.erase(entry)
+	mission_objects_changed.emit()
+
+
+## Puts an existing prop at `origin` with turn `orientation` (the footprint follows), keeping it the same object (id, group, actions...).
+func place_prop(entry: InteractableEntry, origin: Vector3i, orientation: int) -> void:
+	FootprintRegistry.clear_occupied(mission, entry)
+	unpaint_prop(entry)
+	entry.origin_cell = origin
+	entry.orientation = orientation
+	entry.footprint = FootprintRegistry.rotate_footprint(FootprintRegistry.get_footprint(entry.mesh_item_name), prop_grid.get_basis_with_orthogonal_index(orientation))
+	FootprintRegistry.mark_occupied(mission, entry)
+	if not left_unpainted(entry):
+		paint_prop(entry)
+	_update_raised()
 	mission_objects_changed.emit()
 
 
@@ -586,13 +704,14 @@ func swap_prop_mesh(id: String, new_mesh: String) -> bool:
 	var item_id := find_item_id(prop_grid, new_mesh)
 	if item_id == -1:
 		return false
-	FootprintRegistry.clear_occupied(mission, entry.origin_cell, entry.footprint)
+	FootprintRegistry.clear_occupied(mission, entry)
 	entry.mesh_item_name = new_mesh
 	entry.footprint = FootprintRegistry.rotate_footprint(FootprintRegistry.get_footprint(new_mesh), prop_grid.get_basis_with_orthogonal_index(entry.orientation))
-	FootprintRegistry.mark_occupied(mission, entry.origin_cell, entry.footprint)
+	FootprintRegistry.mark_occupied(mission, entry)
 	# a piece in a stage hidden with the eye is not painted - only repaint what is on the map
-	if prop_grid.get_cell_item(entry.origin_cell) != GridMap.INVALID_CELL_ITEM:
-		prop_grid.set_cell_item(entry.origin_cell, item_id, entry.orientation)
+	if prop_grid_of(entry) != null:
+		paint_prop(entry)
+		_update_raised()
 	mission_objects_changed.emit()
 	return true
 
@@ -616,9 +735,7 @@ func remove_node(id: String) -> void:
 	if node == null:
 		return
 	if node is InteractableEntry:
-		var entry := node as InteractableEntry
-		prop_grid.set_cell_item(entry.origin_cell, GridMap.INVALID_CELL_ITEM)
-		sync_prop_cell(entry.origin_cell)
+		delete_prop(node as InteractableEntry)
 	elif node is TilePlacement:
 		var placement := node as TilePlacement
 		var grid := floor_grid if placement.layer == TilePlacement.Layer.FLOOR else underlay_grid
@@ -668,18 +785,10 @@ func move_node(id: String, new_origin: Vector3i) -> bool:
 		var old_origin := entry.origin_cell
 		if old_origin == new_origin:
 			return false
-		if prop_grid.get_cell_item(new_origin) != GridMap.INVALID_CELL_ITEM or _find_interactable(new_origin) != null:
+		if find_item_id(prop_grid, entry.mesh_item_name) == -1:
 			return false
-		var item_id := find_item_id(prop_grid, entry.mesh_item_name)
-		if item_id == -1:
-			return false
-		FootprintRegistry.clear_occupied(mission, old_origin, entry.footprint)
-		prop_grid.set_cell_item(old_origin, GridMap.INVALID_CELL_ITEM)
-		if not left_unpainted(entry):  # a piece of a stage that is not revealed stays unseen
-			prop_grid.set_cell_item(new_origin, item_id, entry.orientation)
-		entry.origin_cell = new_origin
-		FootprintRegistry.mark_occupied(mission, new_origin, entry.footprint)
-		mission_objects_changed.emit()
+		# no "is the cell taken" refusal any more: props are painted on layers, so a prop may share its anchor cell with another one
+		place_prop(entry, new_origin, entry.orientation)  # a piece of a stage that is not revealed stays unseen (place_prop checks)
 		return true
 
 	if node is TilePlacement:
@@ -748,10 +857,10 @@ func move_floor_tile(id: String, offset: Vector3i) -> Dictionary:
 				break
 		if on_tile:
 			riders.append(entry)
-			rider_origins[entry.origin_cell] = true
+			rider_origins[entry.id] = true
 	for entry in riders:
 		for footprint_offset in entry.footprint:
-			for owner: Vector3i in mission.prop_owners_at(entry.origin_cell + footprint_offset + fine_offset):
+			for owner: String in mission.prop_owners_at(entry.origin_cell + footprint_offset + fine_offset):
 				if not rider_origins.has(owner):
 					return {}  # a prop that stays is in the way
 	var squares: Array[Vector3i] = []
@@ -768,18 +877,17 @@ func move_floor_tile(id: String, offset: Vector3i) -> Dictionary:
 		floor_grid.set_cell_item(origin + fine_offset, floor_item, placement.orientation)
 	placement.origin_cell = origin + fine_offset
 	# the props: lift them all off first, so riders can take each other's cells
-	var items: Array[int] = []
+	var painted: Array[bool] = []
 	for entry in riders:
-		items.append(prop_grid.get_cell_item(entry.origin_cell))
-		FootprintRegistry.clear_occupied(mission, entry.origin_cell, entry.footprint)
-		if items[items.size() - 1] != GridMap.INVALID_CELL_ITEM:
-			prop_grid.set_cell_item(entry.origin_cell, GridMap.INVALID_CELL_ITEM)
+		painted.append(prop_grid_of(entry) != null)
+		FootprintRegistry.clear_occupied(mission, entry)
+		unpaint_prop(entry)
 	for index in riders.size():
 		var entry := riders[index]
 		entry.origin_cell += fine_offset
-		FootprintRegistry.mark_occupied(mission, entry.origin_cell, entry.footprint)
-		if items[index] != GridMap.INVALID_CELL_ITEM:
-			prop_grid.set_cell_item(entry.origin_cell, items[index], entry.orientation)
+		FootprintRegistry.mark_occupied(mission, entry)
+		if painted[index]:
+			paint_prop(entry)
 	rebuild_floor_tiles()  # emits mission_objects_changed; it makes a NEW TilePlacement object that carries the old one's id
 	var moved: Array[OutlineNode] = [mission.find_node_by_id(id)]
 	moved.append_array(riders)
@@ -1076,7 +1184,7 @@ func _repaint_for_editor_hidden() -> void:
 		return
 	floor_grid.clear()
 	underlay_grid.clear()
-	prop_grid.clear()
+	_clear_props()
 	_paint_all()
 	_painted_hidden = _hidden_ids()
 	if _monster_overlay != null:
@@ -1107,10 +1215,11 @@ var held_back: Dictionary = {}
 ## repaint_visible_entries() below for how a group gets revealed later.
 func apply_mission(mission_to_apply: MissionData, respect_visibility: bool = false) -> void:
 	floor_grid.clear()
-	prop_grid.clear()
+	_clear_props()
 	underlay_grid.clear()
 
 	mission = mission_to_apply
+	mission.rebuild_prop_occupancy()
 	_respect_visibility = respect_visibility
 	_paint_all()
 	_painted_hidden = _hidden_ids()
@@ -1173,11 +1282,7 @@ func _paint_all() -> void:
 			continue
 		if _respect_visibility and (held_back.has(entry) or not mission.is_effectively_visible(entry)):
 			continue
-		var item_id := find_item_id(prop_grid, entry.mesh_item_name)
-		if item_id == -1:
-			push_warning("No MeshLibrary item named '%s' - skipping prop at %s" % [entry.mesh_item_name, entry.origin_cell])
-			continue
-		prop_grid.set_cell_item(entry.origin_cell, item_id, entry.orientation)
+		paint_prop(entry)
 	_update_raised()
 
 
@@ -1239,7 +1344,7 @@ func _update_raised() -> void:
 				for cell in placement.cells():
 					under[cell] = true
 		for entry in mission.interactables:
-			if BuildRules.TERRAIN_FLOORS.has(entry.mesh_item_name) and _is_painted(prop_grid, entry.origin_cell):
+			if BuildRules.TERRAIN_FLOORS.has(entry.mesh_item_name) and prop_grid_of(entry) != null:
 				var covered: Array[Vector3i] = []
 				for offset in entry.footprint:
 					covered.append(entry.origin_cell + offset)
@@ -1265,7 +1370,9 @@ func _update_raised() -> void:
 			if not _raised_cells.has(entry.origin_cell + offset):
 				on_raised = false
 				break
-		_set_raised(prop_grid, entry.origin_cell, on_raised)
+		var layer := prop_grid_of(entry)
+		if layer != null:
+			_set_raised(layer, entry.origin_cell, on_raised)
 
 
 func _is_painted(grid: GridMap, cell: Vector3i) -> bool:
@@ -1293,7 +1400,7 @@ func repaint_visible_entries() -> void:
 	# Cleared first so a piece that was held back AFTER being painted disappears again.
 	floor_grid.clear()
 	underlay_grid.clear()
-	prop_grid.clear()
+	_clear_props()
 	_paint_all()
 	refresh_blocker_lines()
 

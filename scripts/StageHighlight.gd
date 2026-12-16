@@ -106,7 +106,11 @@ func _cells_of(pieces: Array) -> Dictionary:
 	for node: TilePlacement in by_kind["floor"].values():
 		result[node] = node.cells()
 	_collect(result, by_kind["underlay"], mission.underlay_occupied_cells)
-	_collect(result, by_kind["prop"], mission.occupied_cells)
+	for node in by_kind["prop"].values():
+		var cells: Array[Vector3i] = []
+		for offset in (node as InteractableEntry).footprint:
+			cells.append(node.origin_cell + offset)
+		result[node] = cells
 	return result
 
 

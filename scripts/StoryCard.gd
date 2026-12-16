@@ -2,14 +2,14 @@ class_name StoryCard
 extends RefCounted
 
 ## The look of the game's quest / story cards (never instantiated, static helpers): a near-black panel in the game's ring-cornered
-## frame (`9Slice_1`, through OfficialAssetMap; models/ui/card_frame.png is the placeholder) with black ornament lines, a white Cinzel
+## frame (`9Slice_1`, through OfficialAssetMap; models/ui/story_card_frame.png is the placeholder) with black ornament lines, a white Cinzel
 ## title, an orange subtitle and the orange button of the monster turn screen. Used by PlayerDialog (every in-game text box) and the
 ## campaign map's chapter / side quest card (QuestCard).
 ##
 ## The frame art is ONE white picture (body and ornament lines alike); frame_texture() splits it at run time: the big connected body
 ## (what survives eroding away the thin lines) becomes the dark fill, everything else the (black) lines.
 
-const FRAME_ART := "res://models/ui/card_frame.png"
+const FRAME_ART := "res://models/ui/story_card_frame.png"
 const GLOW_ART := "res://models/ui/card_frame_glow.png"  ## 9Slice_1_Glow: the halo behind the frame (5 px bigger on every side)
 const GLOW_COLOR := Color(1, 1, 1, 0.9)
 const BUTTON_ART := "res://models/ui/turn_button.png"  ## Button1_Small (white, 9-slice), the monster turn screen's button

@@ -726,7 +726,7 @@ func _apply_object_move(move: Dictionary) -> void:
 	var grid: GridMap = layered_map.prop_grid
 	if node is TilePlacement:
 		grid = layered_map.floor_grid if (node as TilePlacement).layer == TilePlacement.Layer.FLOOR else layered_map.underlay_grid
-	var shift := FootprintRegistry.origin_shift_1x1(mesh_name, grid.get_cell_item_basis(origin))
+	var shift := FootprintRegistry.origin_shift_1x1(mesh_name, grid.get_basis_with_orthogonal_index(int(node.get("orientation"))))
 	if layered_map.move_node(move["id"], target - shift):
 		_runtime.world_log.append(MissionProgress.move_entry(node))
 
@@ -1647,17 +1647,18 @@ func _add_bounding_box() -> void:
 	for placement in mission.underlay_placements:
 		if mission.table_of(placement) == mission.active_table_id:
 			table_origins[placement.origin_cell] = true
+	var table_props := {}
 	for entry in mission.interactables:
 		if mission.table_of(entry) == mission.active_table_id:
-			table_origins[entry.origin_cell] = true
+			table_props[entry.id] = true
 	var cells: Array = []
 	for occupied in [mission.floor_occupied_cells, mission.underlay_occupied_cells]:
 		for cell: Vector3i in occupied:
 			if table_origins.has(occupied[cell]):
 				cells.append(cell)
 	for cell: Vector3i in mission.occupied_cells:
-		for owner: Vector3i in mission.prop_owners_at(cell):
-			if table_origins.has(owner):
+		for owner: String in mission.prop_owners_at(cell):
+			if table_props.has(owner):
 				cells.append(cell)
 				break
 	if cells.is_empty():

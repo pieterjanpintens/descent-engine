@@ -150,14 +150,17 @@ static func stair_tops(map: LayeredMap, mission: MissionData) -> Dictionary:
 		if item >= 0 and grid.mesh_library.get_item_mesh(item) != null:
 			meshes[item] = [grid.mesh_library.get_item_mesh(item).get_faces(), grid.mesh_library.get_item_mesh_transform(item)]
 	for entry in mission.interactables:
-		var id := LayeredMap.plain_item(grid.get_cell_item(entry.origin_cell))
+		var layer := map.prop_grid_of(entry)
+		if layer == null:
+			continue
+		var id := LayeredMap.plain_item(layer.get_cell_item(entry.origin_cell))
 		if not (entry.mesh_item_name == "stair" or BuildRules.is_bridge(entry.mesh_item_name)) or not meshes.has(id):
 			continue
 		var faces: PackedVector3Array = meshes[id][0]
 		var mesh_transform: Transform3D = meshes[id][1]
 		if map.held_back.has(entry) or not mission.is_effectively_visible(entry):
 			continue
-		var placed := grid.global_transform * Transform3D(grid.get_cell_item_basis(entry.origin_cell), grid.map_to_local(entry.origin_cell)) * mesh_transform
+		var placed := layer.global_transform * Transform3D(layer.get_cell_item_basis(entry.origin_cell), layer.map_to_local(entry.origin_cell)) * mesh_transform
 		var world := PackedVector3Array()
 		world.resize(faces.size())
 		for i in faces.size():
@@ -554,10 +557,11 @@ func see_through(camera: Camera3D, path: Array[Vector3i], size: int) -> void:
 						var fine := Vector3i(square.x * cpt + dx, level, square.z * cpt + dz)
 						if level == square.y and mission.floor_occupied_cells.has(fine):
 							done["%d:%s" % [layered_map.floor_grid.get_instance_id(), mission.floor_occupied_cells[fine]]] = true
-						for owner: Vector3i in mission.prop_owners_at(fine):
-							var walked_on := layered_map.prop_grid.get_cell_item(owner)
-							if walked_on != GridMap.INVALID_CELL_ITEM and WALKED_ON_PROPS.has(layered_map.prop_grid.mesh_library.get_item_name(walked_on)):
-								done["%d:%s" % [layered_map.prop_grid.get_instance_id(), owner]] = true
+						for owner: String in mission.prop_owners_at(fine):
+							var walked := mission.find_interactable(owner)
+							var walked_layer := layered_map.prop_grid_of(walked) if walked != null else null
+							if walked_layer != null and WALKED_ON_PROPS.has(walked.mesh_item_name):
+								done["%d:%s" % [walked_layer.get_instance_id(), walked.origin_cell]] = true
 	for target in targets:
 		var start := from
 		for hit_number in SEE_THROUGH_MAX_HITS:
@@ -570,10 +574,17 @@ func see_through(camera: Camera3D, path: Array[Vector3i], size: int) -> void:
 			var grid = result.collider
 			var direction := (target - start).normalized()
 			start = (result.position as Vector3) + direction * 0.05
-			if not (grid is GridMap) or (grid != layered_map.prop_grid and grid != layered_map.floor_grid):
+			if not (grid is GridMap) or (not layered_map.is_prop_layer(grid) and grid != layered_map.floor_grid):
 				continue
 			var inside: Vector3 = result.position - result.normal * 0.01
-			var origin := _origin_of(grid, grid.local_to_map(grid.to_local(inside)))
+			var hit_cell: Vector3i = grid.local_to_map(grid.to_local(inside))
+			var origin := _origin_of(grid, hit_cell)
+			if layered_map.is_prop_layer(grid):  # the prop that was hit, on whichever layer it is painted
+				var hit_prop := _prop_hit(hit_cell)
+				if hit_prop == null or layered_map.prop_grid_of(hit_prop) == null:
+					continue
+				grid = layered_map.prop_grid_of(hit_prop)
+				origin = hit_prop.origin_cell
 			var key := "%d:%s" % [grid.get_instance_id(), origin]
 			if done.has(key):
 				continue
@@ -596,20 +607,23 @@ func restore_see_through() -> void:
 	_see_through.clear()
 
 
+## The prop a see-through ray hit at `cell` (any cell it covers; a piece taller than a cell is found by its column).
+func _prop_hit(cell: Vector3i) -> InteractableEntry:
+	var owners := mission.prop_owners_at(cell)
+	if owners.is_empty():
+		var best := -1000000
+		for key in mission.occupied_cells.keys():
+			if key.x == cell.x and key.z == cell.z and key.y <= cell.y and key.y > best:
+				best = key.y
+				owners = mission.prop_owners_at(key)
+	return mission.find_interactable(mission.resolve_prop_priority(owners)) if not owners.is_empty() else null
+
+
 ## The cell a piece covering `cell` is painted at (GridMap only stores a piece at its origin): the occupancy dictionaries, with a fallback
 ## on the column for pieces taller than a cell.
 func _origin_of(grid: GridMap, cell: Vector3i) -> Vector3i:
 	if grid.get_cell_item(cell) != GridMap.INVALID_CELL_ITEM:
 		return cell
-	if grid == layered_map.prop_grid:
-		var owners := mission.prop_owners_at(cell)
-		if owners.is_empty():
-			var best := -1000000
-			for key in mission.occupied_cells.keys():
-				if key.x == cell.x and key.z == cell.z and key.y <= cell.y and key.y > best:
-					best = key.y
-					owners = mission.prop_owners_at(key)
-		return mission.resolve_prop_priority(owners) if not owners.is_empty() else cell
 	if mission.floor_occupied_cells.has(cell):
 		return mission.floor_occupied_cells[cell]
 	return cell

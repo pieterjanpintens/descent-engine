@@ -33,9 +33,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _clear_everything() -> void:
-	layered_map.floor_grid.clear()
-	layered_map.prop_grid.clear()
-	layered_map.underlay_grid.clear()
 	layered_map.mission.tiles.clear()
 	layered_map.mission.floor_placements.clear()
 	layered_map.mission.floor_occupied_cells.clear()
@@ -43,17 +40,16 @@ func _clear_everything() -> void:
 	layered_map.mission.underlay_placements.clear()
 	layered_map.mission.underlay_occupied_cells.clear()
 	layered_map.mission.interactables.clear()
-	print("Cleared all four GridMap layers and MissionData.")
+	layered_map.apply_mission(layered_map.mission)  # repaints the (now empty) grids, prop layers included
+	print("Cleared all GridMap layers and MissionData.")
 
 
 func _run_debug_sync() -> void:
 	layered_map.rebuild_floor_tiles()
 	layered_map.rebuild_underlay_tiles()
 
-	# Sync every painted prop cell - walks all used cells in PropGridMap
-	# and re-registers each one's footprint into MissionData.
-	for cell in layered_map.prop_grid.get_used_cells():
-		layered_map.sync_prop_cell(cell)
+	# Props are data first (LayeredMap.add_prop()): only the occupancy index is rebuilt from them.
+	layered_map.mission.rebuild_prop_occupancy()
 
 	_print_mission_dump(layered_map.mission)
 

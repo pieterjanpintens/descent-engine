@@ -59,6 +59,7 @@ func _on_id_pressed(id: int) -> void:
 		_ViewAction.TILE_LABELS:
 			creator_controller.set_tile_labels(not creator_controller.show_tile_labels)
 		_ViewAction.TABLE_AREA:
+			CreatorSettings.load_settings()  # another running copy may have changed the other settings (autosave) meanwhile
 			CreatorSettings.table_overlay = not CreatorSettings.table_overlay
 			CreatorSettings.save_settings()
 

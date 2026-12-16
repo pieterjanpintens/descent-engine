@@ -39,6 +39,7 @@ static func load_mission(path: String) -> MissionData:
 		return null
 
 	(loaded as MissionData).upgrade_legacy_starts()
+	(loaded as MissionData).rebuild_prop_occupancy()
 	print("Loaded mission from %s" % path)
 	return loaded
 
@@ -77,5 +78,6 @@ static func load_game(path: String) -> SaveGame:
 
 	if (loaded as SaveGame).mission != null:
 		(loaded as SaveGame).mission.upgrade_legacy_starts()
+		(loaded as SaveGame).mission.rebuild_prop_occupancy()
 	print("Loaded game from %s" % path)
 	return loaded

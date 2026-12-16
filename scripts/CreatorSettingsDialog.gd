@@ -8,8 +8,10 @@ extends Window
 ## CreatorSettings values into the form on open, writes them back (and
 ## calls CreatorSettings.save_settings(), which persists to disk and emits
 ## settings_changed - CreatorAutosave.gd is the one thing currently
-## listening) on Save. Closing via the window's own X button (not Save)
-## discards whatever was typed, same as any other unsaved form.
+## listening) on Save. Closing the window with its X saves too (2026-12-16:
+## the autosave tick kept "going off" - ticking it and closing with X threw
+## it away). open() reads the file again first, so a value saved by another
+## running copy of the app is what the form shows.
 
 var _enabled_check: CheckBox
 var _location_edit: LineEdit
@@ -28,7 +30,7 @@ func _ready() -> void:
 	title = "Editor Settings"
 	size = Vector2i(440, 540)
 	unresizable = true
-	close_requested.connect(hide)
+	close_requested.connect(_on_save_pressed)
 	visible = false
 
 	var root := VBoxContainer.new()
@@ -99,7 +101,7 @@ func _ready() -> void:
 	_square_spin.step = 0.1
 
 	var save_button := Button.new()
-	save_button.text = "Save"
+	save_button.text = "Save and close"
 	save_button.pressed.connect(_on_save_pressed)
 	root.add_child(save_button)
 
@@ -120,6 +122,7 @@ func _add_spin_row(parent: VBoxContainer, label_text: String) -> SpinBox:
 
 ## Public - CreatorSaveLoad.gd calls this from its "Settings…" menu item.
 func open() -> void:
+	CreatorSettings.load_settings()
 	_enabled_check.button_pressed = CreatorSettings.enabled
 	_location_edit.text = CreatorSettings.backup_location
 	_copies_spin.value = CreatorSettings.copies
