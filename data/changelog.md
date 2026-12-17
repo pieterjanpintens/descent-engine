@@ -1,4 +1,7 @@
-﻿## v0.0.109 - 2026-12-17
+﻿## v0.0.110 - 2026-12-17
+- Ask Question effects no longer show voice tags such as [Chance]...[/Chance] in the question; the question is read aloud like a message, and prepared ahead with the expressive voices.
+
+## v0.0.109 - 2026-12-17
 - Dialogs and logs show who is speaking: a spoken line starts with the hero's or character's name, for players who cannot hear the voices well. Switch it off in Options > General.
 - Expressive voices sound more natural: each voice is first read once with feeling, and that reading is what the voice is copied from. Lines prepared before are made again.
 - Expressive voices: what you will see first is prepared first. A short "Preparing the voices" screen waits for the first lines when a mission starts or a campaign opens; it can be skipped. The rest follows by distance from the start.
