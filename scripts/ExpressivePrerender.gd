@@ -138,7 +138,7 @@ static func mission_order(mission: MissionData) -> Array:
 				for optional in child.optional_objectives:
 					_scored(mission, walk, optional.effects, depth[child] * OBJECTIVE_STEP, rest, rest)
 	for effect in mission.all_effects():
-		if effect.type == Effect.Type.SHOW_MESSAGE:
+		if effect.type == Effect.Type.SHOW_MESSAGE or effect.type == Effect.Type.ASK_QUESTION:
 			_push(rest, FAR + 1, _hero_variables_as_tags(effect))
 	var first_texts := _sorted_texts(first, [])
 	return [first_texts, _sorted_texts(rest, first_texts)]
@@ -148,11 +148,11 @@ const FAR := 100000
 const OBJECTIVE_STEP := 6  ## squares counted per step down the objective graph (about a room)
 
 
-## The Show Message texts in `effects` (also nested) at `distance`; the defeat messages of monsters an effect spawns go in `later`
+## The Show Message and Ask Question texts in `effects` (also nested) at `distance`; the defeat messages of monsters an effect spawns go in `later`
 ## at the spawn area.
 static func _scored(mission: MissionData, walk: Dictionary, effects: Array, distance: int, into: Array, later: Array) -> void:
 	for effect: Effect in effects:
-		if effect.type == Effect.Type.SHOW_MESSAGE:
+		if effect.type == Effect.Type.SHOW_MESSAGE or effect.type == Effect.Type.ASK_QUESTION:
 			_push(into, distance, _hero_variables_as_tags(effect))
 		elif effect.type == Effect.Type.SPAWN_MONSTERS or effect.type == Effect.Type.SPAWN_RANDOM_MONSTERS:
 			var area := mission.find_node_by_id(effect.target_object_id) as MonsterSpawn

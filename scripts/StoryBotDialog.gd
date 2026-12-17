@@ -31,7 +31,7 @@ func ask_message(text_source: Variant, _log_title: Variant = "", _narrate: bool 
 	await ask_ok(text_source)
 
 
-func ask_yes_no(text: String) -> bool:
+func ask_yes_no(text: String, _narrate: bool = false) -> bool:
 	var yes := rng.randf() < yes_chance
 	if forced_answer != Effect.BotAnswer.RANDOM:
 		yes = forced_answer == Effect.BotAnswer.YES

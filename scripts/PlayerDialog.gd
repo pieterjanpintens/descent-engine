@@ -465,11 +465,13 @@ var _combat_saved_hint: Label
 var _combat: CombatView
 
 
-func ask_yes_no(text: String) -> bool:
-	_label.text = text
+func ask_yes_no(text: String, narrate: bool = false) -> bool:
+	_label.text = NarrationMarkup.plain(text, characters)
 	_count_input.visible = false
 	_set_buttons([{"text": "Yes", "result": true}, {"text": "No", "result": false}])
 	_set_voice_context("yes_no")
+	if narrate:
+		Narrator.speak(text, characters)
 	visible = true
 	var result: bool = await _closed
 	visible = false

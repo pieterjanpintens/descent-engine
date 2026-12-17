@@ -1825,7 +1825,7 @@ func _run_question(effect: Effect, hero_name: String) -> void:
 		return
 	if dialog is StoryBotDialog:  # the author's fixed answer for the story bot (Effect.bot_answer)
 		(dialog as StoryBotDialog).forced_answer = effect.bot_answer
-	var yes: bool = await dialog.ask_yes_no(text)
+	var yes: bool = await dialog.ask_yes_no(text, true)
 	if log_evaluations:
 		print("MissionRuntime._run_question: '%s' -> %s" % [text, "yes" if yes else "no"])
 	if yes:
@@ -1843,7 +1843,7 @@ func _run_options(effect: Effect, text: String, hero_name: String) -> void:
 		if dialog is StoryBotDialog and effect.answers[index].bot_default:
 			(dialog as StoryBotDialog).forced_option = index
 	var none_disabled: Array[bool] = []
-	var picked: int = await dialog.ask_choice(text, labels, none_disabled, false)
+	var picked: int = await dialog.ask_choice(text, labels, none_disabled, false, true)
 	if picked < 0 or picked >= effect.answers.size():
 		return
 	if log_evaluations:
