@@ -1,0 +1,16 @@
+1063|Nagraj głos dla tego bohatera (opcjonalnie)
+1064|Nagraj...
+1065|Pokazuj, kto mówi
+1066|Wypowiedzi zaczynają się od imienia bohatera lub postaci, która je wypowiada, dzięki czemu możesz je śledzić bez słyszenia głosów.
+1067|Twój głos ✓
+1068|%s:
+1069|Gotowe zdania: %d z %d
+1070|Kontynuuj bez czekania
+1071|Przygotowywanie głosów
+1072|Pierwsze zdania są generowane, aby historia była czytana z uczuciem. Reszta jest generowana w trakcie gry.
+1073|Wszystkie zdania tej kampanii, które można przygotować, są gotowe.
+1074|Zbieranie zdań kampanii...
+1075|Przygotuj wszystkie głosy
+1076|Generuje w tle ekspresyjne głosy dla każdej misji tej kampanii, aby były gotowe, gdy do nich dotrzesz.
+1077|Ekspresyjne głosy nie są zainstalowane lub są wyłączone (Opcje > Głos).
+P10|%d zdanie jest generowane w tle. Trwa to podczas gry; Opcje > Głos pokazują, ile zostało.|%d zdania są generowane w tle. Trwa to podczas gry; Opcje > Głos pokazują, ile zostało.|%d zdań jest generowanych w tle. Trwa to podczas gry; Opcje > Głos pokazują, ile zostało.

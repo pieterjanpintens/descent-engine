@@ -2982,10 +2982,60 @@ msgstr "%s: mueve su figura a donde está ahora su ficha."
 msgid "%s: move its figure."
 msgstr "%s: mueve su figura."
 
+msgid "Record a voice for this hero (optional)"
+msgstr "Grabar una voz para este héroe (opcional)"
+
+msgid "Record..."
+msgstr "Grabar..."
+
+msgid "Show who is speaking"
+msgstr "Mostrar quién habla"
+
+msgid "Spoken lines start with the name of the hero or character who says them, so you can follow along without hearing the voices."
+msgstr "Las frases habladas empiezan con el nombre del héroe o personaje que las dice, para que puedas seguirlas sin oír las voces."
+
+msgid "Your voice ✓"
+msgstr "Tu voz ✓"
+
+msgid "%s:"
+msgstr "%s:"
+
+msgid "%d of %d lines ready"
+msgstr "%d de %d frases listas"
+
+msgid "Continue without waiting"
+msgstr "Continuar sin esperar"
+
+msgid "Preparing the voices"
+msgstr "Preparando las voces"
+
+msgid "The first lines are being rendered so the story can be read with feeling. The rest is rendered while you play."
+msgstr "Se están generando las primeras frases para que la historia se lea con emoción. El resto se genera mientras juegas."
+
+msgid "Every line of this campaign that can be prepared is ready."
+msgstr "Todas las frases de esta campaña que se pueden preparar están listas."
+
+msgid "Listing the lines of the campaign..."
+msgstr "Reuniendo las frases de la campaña..."
+
+msgid "Prepare all voices"
+msgstr "Preparar todas las voces"
+
+msgid "Render the expressive voices for every mission of this campaign in the background, so they are ready when you get there."
+msgstr "Genera en segundo plano las voces expresivas de todas las misiones de esta campaña, para que estén listas cuando llegues."
+
+msgid "The expressive voices are not installed or switched off (Options > Voice)."
+msgstr "Las voces expresivas no están instaladas o están desactivadas (Opciones > Voz)."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d para %d jugador)"
 msgstr[1] " (%d para %d jugadores)"
+
+msgid "%d line is being rendered in the background. It keeps going while you play; Options > Voice shows how many are left."
+msgid_plural "%d lines are being rendered in the background. They keep going while you play; Options > Voice shows how many are left."
+msgstr[0] "Se está generando %d frase en segundo plano. Sigue mientras juegas; Opciones > Voz muestra cuántas quedan."
+msgstr[1] "Se están generando %d frases en segundo plano. Siguen mientras juegas; Opciones > Voz muestra cuántas quedan."
 
 msgid "+%d success"
 msgid_plural "+%d successes"

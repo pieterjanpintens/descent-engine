@@ -1,4 +1,13 @@
-﻿## v0.0.108 - 2026-12-16
+﻿## v0.0.109 - 2026-12-17
+- Dialogs and logs show who is speaking: a spoken line starts with the hero's or character's name, for players who cannot hear the voices well. Switch it off in Options > General.
+- Expressive voices sound more natural: each voice is first read once with feeling, and that reading is what the voice is copied from. Lines prepared before are made again.
+- Expressive voices: what you will see first is prepared first. A short "Preparing the voices" screen waits for the first lines when a mission starts or a campaign opens; it can be skipped. The rest follows by distance from the start.
+- New in the campaign's Gear menu: "Prepare all voices" prepares every mission of the campaign in the background, also while you play.
+- Only the sentences that contain a variable ($1) are left to be read by the normal voice; the rest of such a text is prepared ahead.
+- New read-only variables active_hero and other_hero, for conditions and for $1 in texts.
+- Fixed: a hero tag used as a name before a spoken line of the same hero made the narration speak in that hero's voice.
+
+## v0.0.108 - 2026-12-16
 - Mission texts: [other_hero] is a hero who is not the one who did the action, for a reply to the acting hero.
 - A hero list can also hold hero numbers: [hero3/hero2/hero1] is the first of them who is playing, so a line for a third hero falls back to hero 2 or hero 1 with fewer heroes.
 

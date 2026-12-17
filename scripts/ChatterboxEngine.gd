@@ -9,7 +9,7 @@ extends Node
 ## Rendering is never waited for: clips (ExpressiveNarration) are queued - `request(clips, urgent)` - and rendered in the background
 ## one by one into the cache; the narrator plays a text from the cache once all its clips are there and reads it with Piper until
 ## then. Chatterbox copies a voice from a short sample, so each Piper voice keeps its sound: before the first clip of a voice a
-## reference clip is made with Piper (ExpressiveNarration.ref_path()). Optional and experimental: it needs about 9 GB and,
+## it makes a reference clip, a relay sample made from a Piper reading (ExpressiveNarration.ref_path()). Optional and experimental: it needs about 9 GB and,
 ## to be fast enough, a graphics card (an NVIDIA one on Windows / Linux).
 
 signal status_changed
@@ -35,6 +35,8 @@ var last_error := ""
 
 var _queue: Array = []  # clips waiting, urgent ones in front
 var _queued := {}  # key -> true
+var _bake: Array = []  ## clips of "Prepare all voices" (prepare_all()): rendered after what the screen queued, kept when screens change
+var _urgent_keys := {}  # keys of clips a text being read right now asked for - set_background() keeps them
 var _working := false
 var _pid := -1
 var _port := 0
@@ -75,6 +77,8 @@ func request(clips: Array, urgent: bool = false) -> void:
 		return
 	var fresh: Array = []
 	for clip in clips:
+		if urgent:
+			_urgent_keys[clip["key"]] = true
 		if FileAccess.file_exists(clip["path"]):
 			continue
 		if _queued.has(clip["key"]):
@@ -96,10 +100,92 @@ func request(clips: Array, urgent: bool = false) -> void:
 		_work()
 
 
+## Replaces everything a pre-render queued (ExpressivePrerender, when a screen opens) with `parts`: clip lists in priority order, the
+## nearest first. What is being read right now (urgent) stays in front. Within each part, the first clip of every voice that has no
+## relay sample yet comes first, so the slow sample (ChatterboxEngine._make_ref()) is made before that voice is needed.
+func set_background(parts: Array) -> void:
+	if not is_active():
+		return
+	var kept: Array = []
+	for clip in _queue:
+		if _urgent_keys.has(clip["key"]):
+			kept.append(clip)
+		else:
+			_queued.erase(clip["key"])
+	var ordered: Array = []
+	for part in parts:
+		var lead: Array = []
+		var rest: Array = []
+		var voices := {}
+		for clip in part:
+			if FileAccess.file_exists(clip["path"]) or _queued.has(clip["key"]):
+				continue
+			_queued[clip["key"]] = true
+			var voice := "%s|%s" % [clip["voice_id"], clip["lang"]]
+			if not voices.has(voice) and not FileAccess.file_exists(ExpressiveNarration.ref_path(clip["voice_id"], clip["lang"])):
+				voices[voice] = true
+				lead.append(clip)
+			else:
+				rest.append(clip)
+		ordered.append_array(lead)
+		ordered.append_array(rest)
+	ordered.append_array(_bake_left(true))
+	_queue = kept + ordered
+	_failures = 0
+	status_changed.emit()
+	if not _working and not _queue.is_empty():
+		_work()
+
+
+## "Prepare all voices": `clips` are rendered after whatever the current screen queued, and stay queued when another screen replaces the
+## background (set_background()) - until they are all cached or the game closes. Returns how many still had to be rendered.
+func prepare_all(clips: Array) -> int:
+	if not is_active():
+		return 0
+	_bake = clips
+	var added := _bake_left(true)
+	_queue.append_array(added)
+	_failures = 0
+	status_changed.emit()
+	if not _working and not _queue.is_empty():
+		_work()
+	return prepare_all_left()
+
+
+## How many clips of "Prepare all voices" are not rendered yet.
+func prepare_all_left() -> int:
+	var count := 0
+	var seen := {}
+	for clip in _bake:
+		if not seen.has(clip["key"]) and not FileAccess.file_exists(clip["path"]):
+			seen[clip["key"]] = true
+			count += 1
+	return count
+
+
+## The "Prepare all voices" clips not cached yet; `claim` = only those not queued yet, marked queued.
+func _bake_left(claim: bool) -> Array:
+	var left: Array = []
+	var still: Array = []
+	for clip in _bake:
+		if FileAccess.file_exists(clip["path"]):
+			continue
+		still.append(clip)
+		if claim and _queued.has(clip["key"]):
+			continue
+		if claim:
+			_queued[clip["key"]] = true
+		left.append(clip)
+	_bake = still
+	return left
+
+
 ## Drop everything queued (the player switched it off).
 func clear_queue() -> void:
 	_queue.clear()
 	_queued.clear()
+	_urgent_keys.clear()
+	_bake.clear()
 	status_changed.emit()
 
 
@@ -127,6 +213,7 @@ func _work() -> void:
 		if not _queue.is_empty() and _queue[0] == clip:
 			_queue.pop_front()
 		_queued.erase(clip["key"])
+		_urgent_keys.erase(clip["key"])
 		if ok:
 			_failures = 0
 			last_error = ""
@@ -159,18 +246,29 @@ func _render(clip: Dictionary) -> bool:
 	return FileAccess.file_exists(clip["path"])
 
 
-## The Piper voice the clip copies, read by Piper (in a thread - it takes a second).
+## The relay sample of the Piper voice the clip copies (ExpressiveNarration.ref_path()): Piper reads ref_text() (in a thread - it takes
+## a second), then Chatterbox reads relay_text() copying that reading.
 func _make_ref(clip: Dictionary, ref: String) -> bool:
 	if not NarratorVoices.model_installed(clip["model"]):
 		return false
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(ExpressiveNarration.REF_DIR))
-	_ref_thread = Thread.new()
-	_ref_thread.start(Narrator.render_with_piper.bind(clip["model"], clip["speaker"], ExpressiveNarration.ref_text(clip["lang"]), ProjectSettings.globalize_path(ref)))
-	while _ref_thread.is_alive():
-		await get_tree().process_frame
-	var made: bool = _ref_thread.wait_to_finish()
-	_ref_thread = null
-	return made and FileAccess.file_exists(ref)
+	var piper_ref := ExpressiveNarration.piper_ref_path(clip["voice_id"], clip["lang"])
+	if not FileAccess.file_exists(piper_ref):
+		_ref_thread = Thread.new()
+		_ref_thread.start(Narrator.render_with_piper.bind(clip["model"], clip["speaker"], ExpressiveNarration.ref_text(clip["lang"]),
+				ProjectSettings.globalize_path(piper_ref)))
+		while _ref_thread.is_alive():
+			await get_tree().process_frame
+		var made: bool = _ref_thread.wait_to_finish()
+		_ref_thread = null
+		if not made or not FileAccess.file_exists(piper_ref):
+			return false
+	var body := {
+		"text": ExpressiveNarration.relay_text(clip["lang"]), "lang": clip["lang"], "ref": ProjectSettings.globalize_path(piper_ref),
+		"exaggeration": ExpressiveNarration.RELAY_EXAGGERATION, "cfg": ExpressiveNarration.RELAY_CFG, "out": ProjectSettings.globalize_path(ref),
+	}
+	var answer := await _call(HTTPClient.METHOD_POST, "/render", body, 0.0)
+	return answer.get("ok", false) and FileAccess.file_exists(ref)
 
 
 func _ensure_server() -> bool:

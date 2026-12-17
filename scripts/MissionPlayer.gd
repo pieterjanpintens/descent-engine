@@ -322,7 +322,7 @@ func _ready() -> void:
 		_runtime.hero_numbers = resume_save.hero_numbers.duplicate()
 	else:
 		_runtime.assign_hero_numbers(player_roster)  # [hero1], [hero2]... in the texts (HeroTags)
-	ExpressivePrerender.queue(ExpressivePrerender.mission_texts(mission), dialog.characters, dialog.fits_small_dialog, _runtime.hero_text.bind(""))
+	var voice_first := ExpressivePrerender.queue_mission(mission, dialog.characters, dialog.fits_small_dialog, _runtime.hero_text, _runtime.hero_order())
 	interaction_dock.monster_display = monster_display
 	interaction_dock.monster_sidebar = hud.monster_sidebar
 	hud.monster_sidebar.covered_provider = _map_covered
@@ -465,6 +465,8 @@ func _ready() -> void:
 	interaction_dock.objectives_progressed.connect(_on_objectives_progressed)
 	_refresh_objective_label()
 
+	if not DebugSession.skipping():
+		await VoicePrepScreen.wait_for(dialog.get_parent(), voice_first)  # expressive voices: the first stage's lines rendered before it starts
 	if resume_save == null:
 		# Before players are placed, tell the table what physical pieces the
 		# starting room needs and reveal it - see show_stage(). Whichever

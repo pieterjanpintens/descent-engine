@@ -314,6 +314,7 @@ func _build_play_page() -> Control:
 	_hud.options_pressed.connect(_open_options)
 	_hud.rules_pressed.connect(func(): OS.shell_open(PlayerHud.RULES_REFERENCE_URL))
 	_hud.feedback_pressed.connect(_open_feedback)
+	_hud.prepare_voices_pressed.connect(_prepare_all_voices)
 	page.add_child(_hud)
 	return page
 
@@ -531,6 +532,9 @@ func _open_save(folder: String, key: String) -> bool:
 	return true
 
 
+## The "Preparing the voices" screen while the opening lines of the save game render (null when there is nothing to wait for).
+var _voice_prep: VoicePrepScreen
+
 func _use(campaign: Campaign, state: CampaignState) -> void:
 	_campaign = campaign
 	_state = state
@@ -542,8 +546,26 @@ func _use(campaign: Campaign, state: CampaignState) -> void:
 	_show_page(_play_page)
 	_hud.set_playtest_tools(GameState.campaign_from_editor)
 	_hud.set_feedback_available(_campaign.safe_feedback_url() != "")
-	ExpressivePrerender.queue_campaign(_campaign, _state)  # expressive voices: render ahead what this save game can read aloud
+	# expressive voices: render ahead what this save game can read aloud, the opening lines first - a short loading screen waits for them
+	if is_instance_valid(_voice_prep):
+		_voice_prep.queue_free()
+	_voice_prep = VoicePrepScreen.show_on(self, ExpressivePrerender.queue_campaign(_campaign, _state))
 
+
+## Gear menu > "Prepare all voices": every mission and story text of the campaign queued for the expressive voices (after what this
+## screen needs, kept while missions are played - ExpressivePrerender.prepare_campaign()).
+func _prepare_all_voices() -> void:
+	if not ExpressivePrerender.active():
+		await _announce(tr("The expressive voices are not installed or switched off (Options > Voice)."), "Prepare all voices")
+		return
+	_hud.set_status(tr("Listing the lines of the campaign..."))
+	var count: int = await ExpressivePrerender.prepare_campaign(_campaign, _state)
+	_refresh_view()  # the XP / gold line back
+	if count == 0:
+		await _announce(tr("Every line of this campaign that can be prepared is ready."), "Prepare all voices")
+	else:
+		await _announce(tr_n("%d line is being rendered in the background. It keeps going while you play; Options > Voice shows how many are left.",
+				"%d lines are being rendered in the background. They keep going while you play; Options > Voice shows how many are left.", count) % count, "Prepare all voices")
 
 func _save() -> void:
 	if _state != null:
@@ -1134,6 +1156,8 @@ func _button(text: String, on_pressed: Callable) -> Button:
 ## A notice that waits until it is closed (so several can follow each other).
 ## `narrate` (optional): the story text read aloud while the notice is open (the narrator, when it is set up and switched on).
 func _announce(message: String, title: String = "Notice", narrate: String = "") -> void:
+	if is_instance_valid(_voice_prep) and not _voice_prep.is_queued_for_deletion():
+		await _voice_prep.finished  # the opening lines are being rendered (VoicePrepScreen)
 	_say(message, title)
 	if narrate != "":
 		_speak(narrate)

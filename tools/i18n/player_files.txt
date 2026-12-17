@@ -74,3 +74,4 @@ Difficulty tr
 SetupAssistant
 HeroGrowthDialog
 MonsterTurnView
+VoicePrepScreen

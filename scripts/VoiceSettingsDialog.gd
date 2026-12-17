@@ -211,6 +211,14 @@ func _build() -> void:
 		if is_instance_valid(fullscreen_check):
 			fullscreen_check.set_pressed_no_signal(on))
 	general.add_child(fullscreen_check)
+	var speaker_check := CheckBox.new()
+	speaker_check.text = "Show who is speaking"
+	speaker_check.tooltip_text = "Spoken lines start with the name of the hero or character who says them, so you can follow along without hearing the voices."
+	speaker_check.button_pressed = PlayerSettings.show_speaker_names
+	speaker_check.toggled.connect(func(pressed: bool):
+		PlayerSettings.show_speaker_names = pressed
+		PlayerSettings.save_settings())
+	general.add_child(speaker_check)
 
 	var gameplay_title := Label.new()
 	gameplay_title.text = "Gameplay"

@@ -1,0 +1,16 @@
+1063|Nahrát hlas pro tohoto hrdinu (volitelné)
+1064|Nahrát...
+1065|Zobrazit, kdo mluví
+1066|Mluvené repliky začínají jménem hrdiny nebo postavy, která je říká, takže je můžeš sledovat i bez poslechu hlasů.
+1067|Tvůj hlas ✓
+1068|%s:
+1069|Hotové věty: %d z %d
+1070|Pokračovat bez čekání
+1071|Příprava hlasů
+1072|První věty se vytvářejí, aby byl příběh čten s citem. Zbytek se vytváří během hraní.
+1073|Všechny věty této kampaně, které lze připravit, jsou hotové.
+1074|Shromažďování vět kampaně...
+1075|Připravit všechny hlasy
+1076|Na pozadí vytvoří expresivní hlasy pro každou misi této kampaně, aby byly připravené, až se k nim dostaneš.
+1077|Expresivní hlasy nejsou nainstalované nebo jsou vypnuté (Možnosti > Hlas).
+P10|%d věta se vytváří na pozadí. Pokračuje to během hraní; Možnosti > Hlas ukazují, kolik zbývá.|%d věty se vytvářejí na pozadí. Pokračuje to během hraní; Možnosti > Hlas ukazují, kolik zbývá.|%d vět se vytváří na pozadí. Pokračuje to během hraní; Možnosti > Hlas ukazují, kolik zbývá.

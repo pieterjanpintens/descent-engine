@@ -47,6 +47,8 @@ const BUILTIN_TYPES := {
 	"difficulty": MissionVariable.Type.INT,  ## 1-4 (Difficulty), read-only: the player chooses it
 	"monsters_on_the_map": MissionVariable.Type.INT,  ## how many monsters are on the board right now, read-only (kept in step with `monsters`)
 	"party_wounds": MissionVariable.Type.INT,  ## the wounds of all heroes together, read-only (kept in step with `hero_wounds`); a hero is lost at 3 wounds
+	"active_hero": MissionVariable.Type.STRING,  ## the hero whose action's effects are running (nobody: hero 1), read-only - for conditions and $1 in texts
+	"other_hero": MissionVariable.Type.STRING,  ## a hero who is not the active hero (HeroTags: the first in hero-number order; nobody acting: hero 2), read-only
 	"ai_bot": MissionVariable.Type.BOOL,  ## true only while the editors' story bot plays (StoryBot): lets a mission make puzzles easier for it; read-only, false in real play
 }
 
@@ -102,6 +104,8 @@ func _init(p_mission: MissionData) -> void:
 	_variables["monsters_on_the_map"] = 0
 	_variables["party_wounds"] = 0
 	_variables["ai_bot"] = false
+	_variables["active_hero"] = ""
+	_variables["other_hero"] = ""
 	monsters_changed.connect(_sync_monster_count)  # every spawn, defeat, restore and clear goes through this signal
 	for variable in mission.custom_variables:
 		var coerced: Variant = _coerce(variable.default_value, variable.type)
@@ -179,6 +183,7 @@ func load_variables_state(state: Dictionary) -> void:
 		_variables["ai_bot"] = false
 	_sync_monster_count()
 	sync_wound_count()
+	_sync_hero_variables()
 
 
 ## Puts saved variable values onto a mission that may have been edited since (a debug snapshot, see MissionProgress): a
@@ -1608,6 +1613,15 @@ var _acting_hero := ""  ## the hero whose action's effects are running ([active_
 func assign_hero_numbers(roster: Array[int]) -> void:
 	hero_numbers = roster.duplicate()
 	hero_numbers.shuffle()
+	_sync_hero_variables()
+
+
+## The read-only variables active_hero / other_hero from the acting hero and the party (the same heroes [active_hero] / [other_hero]
+## stand for in texts). Kept in step when effects start and end (apply_effects()); with nobody acting active_hero is hero 1.
+func _sync_hero_variables() -> void:
+	var party := hero_order()
+	_variables["active_hero"] = HeroTags.name_for(HeroTags.ACTIVE, party, _acting_hero)
+	_variables["other_hero"] = HeroTags.name_for(HeroTags.OTHER, party, _acting_hero)
 
 
 ## The party's names in hero-number order (hero 1 first); the roster order when no numbers were given out.
@@ -1687,11 +1701,13 @@ func apply_effects(effects: Array[Effect], hero_name: String = "") -> void:
 	var previous_actor := _acting_hero
 	if hero_name != "":
 		_acting_hero = hero_name  # [active_hero] in the texts of these effects (HeroTags)
+	_sync_hero_variables()
 	for effect in effects:
 		if _test_cancelled:
 			break  # a Test was cancelled: the rest of this chain does not happen
 		await apply_effect(effect, hero_name)
 	_acting_hero = previous_actor
+	_sync_hero_variables()
 	_effect_depth -= 1
 	if _effect_depth == 0:
 		last_chain_cancelled = _test_cancelled

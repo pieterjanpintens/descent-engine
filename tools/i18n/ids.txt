@@ -1060,6 +1060,21 @@
 1060|%s: move its figure to a highlighted square.
 1061|%s: move its figure to where its token is now.
 1062|%s: move its figure.
+1063|Record a voice for this hero (optional)
+1064|Record...
+1065|Show who is speaking
+1066|Spoken lines start with the name of the hero or character who says them, so you can follow along without hearing the voices.
+1067|Your voice ✓
+1068|%s:
+1069|%d of %d lines ready
+1070|Continue without waiting
+1071|Preparing the voices
+1072|The first lines are being rendered so the story can be read with feeling. The rest is rendered while you play.
+1073|Every line of this campaign that can be prepared is ready.
+1074|Listing the lines of the campaign...
+1075|Prepare all voices
+1076|Render the expressive voices for every mission of this campaign in the background, so they are ready when you get there.
+1077|The expressive voices are not installed or switched off (Options > Voice).
 P1| (%d for %d player)| (%d for %d players)
 P2|+%d success|+%d successes
 P3|lost %d status, %d damage|lost %d statuses, %d damage
@@ -1069,3 +1084,4 @@ P6|You have %d save game of an older version of this campaign. Move it to the ne
 P7|Fire / barricade: the app adds %d success - do not add it yourself.|Fire / barricade: the app adds %d successes - do not add them yourself.
 P8|Fire / barricade: +%d success|Fire / barricade: +%d successes
 P9|%s: move its figure %d square.|%s: move its figure %d squares.
+P10|%d line is being rendered in the background. It keeps going while you play; Options > Voice shows how many are left.|%d lines are being rendered in the background. They keep going while you play; Options > Voice shows how many are left.

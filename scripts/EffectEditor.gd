@@ -189,7 +189,7 @@ func _known_variable_names() -> Array[String]:
 		for variable in campaign_variables:
 			campaign_names.append(variable.name)
 		return campaign_names
-	var names: Array[String] = ["round_number", "player_count", "affliction_damage", "difficulty", "monsters_on_the_map", "party_wounds", "ai_bot"]
+	var names: Array[String] = ["round_number", "player_count", "affliction_damage", "difficulty", "monsters_on_the_map", "party_wounds", "ai_bot", "active_hero", "other_hero"]
 	for variable in mission.custom_variables:
 		names.append(variable.name)
 	return names

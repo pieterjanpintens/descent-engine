@@ -1,0 +1,16 @@
+1063|Hang felvétele ehhez a hőshöz (nem kötelező)
+1064|Felvétel...
+1065|Mutassa, ki beszél
+1066|A kimondott sorok annak a hősnek vagy szereplőnek a nevével kezdődnek, aki mondja őket, így a hangok hallása nélkül is követheted.
+1067|A te hangod ✓
+1068|%s:
+1069|%d / %d mondat kész
+1070|Folytatás várakozás nélkül
+1071|A hangok előkészítése
+1072|Az első mondatok elkészülnek, hogy a történetet átéléssel lehessen felolvasni. A többi játék közben készül el.
+1073|A kampány minden előkészíthető mondata kész.
+1074|A kampány mondatainak összegyűjtése...
+1075|Minden hang előkészítése
+1076|A háttérben elkészíti a kampány minden küldetésének kifejező hangjait, hogy készen álljanak, mire odaérsz.
+1077|A kifejező hangok nincsenek telepítve vagy ki vannak kapcsolva (Beállítások > Hang).
+P10|%d mondat készül a háttérben. Játék közben is folytatódik; a Beállítások > Hang mutatja, mennyi van hátra.|%d mondat készül a háttérben. Játék közben is folytatódik; a Beállítások > Hang mutatja, mennyi van hátra.

@@ -2982,9 +2982,58 @@ msgstr "%s: 미니어처를 지금 토큰이 있는 곳으로 옮기세요."
 msgid "%s: move its figure."
 msgstr "%s: 미니어처를 옮기세요."
 
+msgid "Record a voice for this hero (optional)"
+msgstr "이 영웅의 목소리 녹음 (선택 사항)"
+
+msgid "Record..."
+msgstr "녹음..."
+
+msgid "Show who is speaking"
+msgstr "말하는 사람 표시"
+
+msgid "Spoken lines start with the name of the hero or character who says them, so you can follow along without hearing the voices."
+msgstr "대사 앞에 그 말을 하는 영웅이나 등장인물의 이름이 붙어, 목소리를 듣지 않아도 따라갈 수 있습니다."
+
+msgid "Your voice ✓"
+msgstr "내 목소리 ✓"
+
+msgid "%s:"
+msgstr "%s:"
+
+msgid "%d of %d lines ready"
+msgstr "%d / %d 문장 준비됨"
+
+msgid "Continue without waiting"
+msgstr "기다리지 않고 계속"
+
+msgid "Preparing the voices"
+msgstr "목소리 준비 중"
+
+msgid "The first lines are being rendered so the story can be read with feeling. The rest is rendered while you play."
+msgstr "이야기를 감정을 담아 읽을 수 있도록 첫 문장들을 만들고 있습니다. 나머지는 플레이하는 동안 만들어집니다."
+
+msgid "Every line of this campaign that can be prepared is ready."
+msgstr "이 캠페인에서 준비할 수 있는 모든 대사가 준비되었습니다."
+
+msgid "Listing the lines of the campaign..."
+msgstr "캠페인의 대사를 모으는 중..."
+
+msgid "Prepare all voices"
+msgstr "모든 목소리 준비"
+
+msgid "Render the expressive voices for every mission of this campaign in the background, so they are ready when you get there."
+msgstr "이 캠페인의 모든 미션에 대한 표현력 있는 목소리를 백그라운드에서 만들어, 도착했을 때 준비되어 있게 합니다."
+
+msgid "The expressive voices are not installed or switched off (Options > Voice)."
+msgstr "표현력 있는 목소리가 설치되지 않았거나 꺼져 있습니다 (옵션 > 음성)."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d, 플레이어 %d명일 때)"
+
+msgid "%d line is being rendered in the background. It keeps going while you play; Options > Voice shows how many are left."
+msgid_plural "%d lines are being rendered in the background. They keep going while you play; Options > Voice shows how many are left."
+msgstr[0] "대사 %d개를 백그라운드에서 만들고 있습니다. 플레이하는 동안 계속되며, 옵션 > 음성에서 남은 수를 볼 수 있습니다."
 
 msgid "+%d success"
 msgid_plural "+%d successes"

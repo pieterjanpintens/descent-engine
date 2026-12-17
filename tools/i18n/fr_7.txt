@@ -1,0 +1,16 @@
+1063|Enregistrer une voix pour ce héros (facultatif)
+1064|Enregistrer...
+1065|Afficher qui parle
+1066|Les répliques commencent par le nom du héros ou du personnage qui les prononce, pour suivre sans entendre les voix.
+1067|Votre voix ✓
+1068|%s :
+1069|%d phrases prêtes sur %d
+1070|Continuer sans attendre
+1071|Préparation des voix
+1072|Les premières phrases sont générées pour que l'histoire soit lue avec émotion. Le reste est généré pendant que vous jouez.
+1073|Toutes les phrases de cette campagne qui peuvent être préparées sont prêtes.
+1074|Recensement des phrases de la campagne...
+1075|Préparer toutes les voix
+1076|Génère en arrière-plan les voix expressives de toutes les missions de cette campagne, pour qu'elles soient prêtes quand vous y arrivez.
+1077|Les voix expressives ne sont pas installées ou sont désactivées (Options > Voix).
+P10|%d phrase est générée en arrière-plan. Cela continue pendant que vous jouez ; Options > Voix indique combien il en reste.|%d phrases sont générées en arrière-plan. Cela continue pendant que vous jouez ; Options > Voix indique combien il en reste.

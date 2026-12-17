@@ -2982,11 +2982,62 @@ msgstr "%s: переставьте фигурку туда, где теперь 
 msgid "%s: move its figure."
 msgstr "%s: переместите фигурку."
 
+msgid "Record a voice for this hero (optional)"
+msgstr "Записать голос для этого героя (необязательно)"
+
+msgid "Record..."
+msgstr "Записать..."
+
+msgid "Show who is speaking"
+msgstr "Показывать, кто говорит"
+
+msgid "Spoken lines start with the name of the hero or character who says them, so you can follow along without hearing the voices."
+msgstr "Реплики начинаются с имени героя или персонажа, который их произносит, чтобы можно было следить, не слыша голосов."
+
+msgid "Your voice ✓"
+msgstr "Ваш голос ✓"
+
+msgid "%s:"
+msgstr "%s:"
+
+msgid "%d of %d lines ready"
+msgstr "Готово фраз: %d из %d"
+
+msgid "Continue without waiting"
+msgstr "Продолжить без ожидания"
+
+msgid "Preparing the voices"
+msgstr "Подготовка голосов"
+
+msgid "The first lines are being rendered so the story can be read with feeling. The rest is rendered while you play."
+msgstr "Первые фразы озвучиваются, чтобы история читалась с выражением. Остальное озвучивается во время игры."
+
+msgid "Every line of this campaign that can be prepared is ready."
+msgstr "Все фразы этой кампании, которые можно подготовить, готовы."
+
+msgid "Listing the lines of the campaign..."
+msgstr "Сбор фраз кампании..."
+
+msgid "Prepare all voices"
+msgstr "Подготовить все голоса"
+
+msgid "Render the expressive voices for every mission of this campaign in the background, so they are ready when you get there."
+msgstr "Озвучивает в фоне выразительными голосами все миссии этой кампании, чтобы всё было готово, когда вы до них дойдёте."
+
+msgid "The expressive voices are not installed or switched off (Options > Voice)."
+msgstr "Выразительные голоса не установлены или выключены (Настройки > Голос)."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d для %d игрока)"
 msgstr[1] " (%d для %d игроков)"
 msgstr[2] " (%d для %d игроков)"
+
+msgid "%d line is being rendered in the background. It keeps going while you play; Options > Voice shows how many are left."
+msgid_plural "%d lines are being rendered in the background. They keep going while you play; Options > Voice shows how many are left."
+msgstr[0] "%d фраза озвучивается в фоне. Это продолжается во время игры; в разделе Настройки > Голос видно, сколько осталось."
+msgstr[1] "%d фразы озвучиваются в фоне. Это продолжается во время игры; в разделе Настройки > Голос видно, сколько осталось."
+msgstr[2] "%d фраз озвучивается в фоне. Это продолжается во время игры; в разделе Настройки > Голос видно, сколько осталось."
 
 msgid "+%d success"
 msgid_plural "+%d successes"

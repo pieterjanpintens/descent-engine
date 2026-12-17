@@ -1,0 +1,16 @@
+1063|Een stem opnemen voor deze held (optioneel)
+1064|Opnemen...
+1065|Tonen wie er spreekt
+1066|Gesproken zinnen beginnen met de naam van de held of het personage dat ze zegt, zodat je kunt meevolgen zonder de stemmen te horen.
+1067|Jouw stem ✓
+1068|%s:
+1069|%d van %d zinnen klaar
+1070|Doorgaan zonder te wachten
+1071|De stemmen worden voorbereid
+1072|De eerste zinnen worden gemaakt zodat het verhaal met gevoel kan worden voorgelezen. De rest wordt gemaakt terwijl je speelt.
+1073|Elke zin van deze campagne die kan worden voorbereid is klaar.
+1074|De zinnen van de campagne worden verzameld...
+1075|Alle stemmen voorbereiden
+1076|Maakt op de achtergrond de expressieve stemmen voor elke missie van deze campagne, zodat ze klaar zijn als je er aankomt.
+1077|De expressieve stemmen zijn niet geïnstalleerd of staan uit (Opties > Stem).
+P10|%d zin wordt op de achtergrond gemaakt. Dat gaat door terwijl je speelt; Opties > Stem toont hoeveel er nog over zijn.|%d zinnen worden op de achtergrond gemaakt. Dat gaat door terwijl je speelt; Opties > Stem toont hoeveel er nog over zijn.

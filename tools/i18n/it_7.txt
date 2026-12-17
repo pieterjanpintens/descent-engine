@@ -1,0 +1,16 @@
+1063|Registra una voce per questo eroe (facoltativo)
+1064|Registra...
+1065|Mostra chi parla
+1066|Le battute iniziano con il nome dell'eroe o del personaggio che le pronuncia, così puoi seguire anche senza sentire le voci.
+1067|La tua voce ✓
+1068|%s:
+1069|%d frasi pronte su %d
+1070|Continua senza aspettare
+1071|Preparazione delle voci
+1072|Le prime frasi vengono generate perché la storia sia letta con espressione. Il resto viene generato mentre giochi.
+1073|Tutte le frasi di questa campagna che si possono preparare sono pronte.
+1074|Raccolta delle frasi della campagna...
+1075|Prepara tutte le voci
+1076|Genera in background le voci espressive di tutte le missioni di questa campagna, così sono pronte quando ci arrivi.
+1077|Le voci espressive non sono installate o sono disattivate (Opzioni > Voce).
+P10|%d frase viene generata in background. Continua mentre giochi; Opzioni > Voce mostra quante ne restano.|%d frasi vengono generate in background. Continua mentre giochi; Opzioni > Voce mostra quante ne restano.

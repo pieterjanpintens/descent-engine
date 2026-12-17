@@ -19,13 +19,16 @@ extends RefCounted
 const ACTIVE := "active_hero"
 const OTHER := "other_hero"
 const TAG := "\\[([^\\[\\]\\n/][^\\[\\]\\n]*)\\]"  ## an opening tag; group 1 = the name
+## The words of a pair up to its closing tag, never across another opening of the same tag: in "[active_hero] falls.\n\n
+## [active_hero]Ouch.[/active_hero]" the first one is a name on its own and only the second starts the spoken part.
+const PAIR_BODY := "((?:(?!\\[\\1\\])[\\s\\S])*?)\\[/\\1\\]"
 
 
 ## `party` = hero names in hero-number order (hero1 first); `actor` = the acting hero's name ("" = nobody).
 static func resolve(text: String, party: Array[String], actor: String) -> String:
 	if not text.contains("["):
 		return text
-	var pair := RegEx.create_from_string(TAG + "([\\s\\S]*?)\\[/\\1\\]")
+	var pair := RegEx.create_from_string(TAG + PAIR_BODY)
 	var out := ""
 	var last := 0
 	for found in pair.search_all(text):
@@ -115,6 +118,12 @@ static func hero_name_for(written: String) -> String:
 				return ""  # two heroes are that close: do not guess
 			close = hero
 	return close
+
+
+## The hero a placeholder stands for ("active_hero", "other_hero", "hero2", a list) - also the value of the read-only variables
+## active_hero / other_hero (MissionRuntime).
+static func name_for(placeholder: String, party: Array[String], actor: String) -> String:
+	return _hero_for(placeholder, party, actor)
 
 
 static func _hero_for(name: String, party: Array[String], actor: String) -> String:

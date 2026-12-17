@@ -16,7 +16,7 @@ const CACHE_DIR := "user://narration_cache/chatterbox/"
 const REF_DIR := "user://narration_cache/chatterbox/refs/"
 ## Voices recorded by players (VoiceRecordDialog): "rec_..." ids, used instead of a Piper sample. Never packaged or shared.
 const RECORDED_DIR := "user://narration_cache/recorded/"
-const KEY_VERSION := "cb1"  ## bump when the rendering changes in a way the cached audio should not survive
+const KEY_VERSION := "cb2"  ## bump when the rendering changes in a way the cached audio should not survive
 const SENTENCE_GAP := 0.55
 const PARAGRAPH_GAP := 0.9
 const LONG_SENTENCE := 300  ## longer sentences are cut at commas / semicolons, the model drifts on very long input
@@ -91,11 +91,18 @@ static func all_cached(planned: Array) -> bool:
 	return not clips(planned).is_empty()
 
 
-## The wav of a voice for Chatterbox to copy: a player's recording, or for a Piper voice a sample read by Piper (ChatterboxEngine makes
-## it before the first clip of that voice).
+## The wav of a voice for Chatterbox to copy: a player's recording, or for a Piper voice a RELAY sample (ChatterboxEngine makes it before
+## the first clip of that voice): Piper reads ref_text() (piper_ref_path()), then Chatterbox reads relay_text() copying that, and its
+## reading is what every clip copies - it keeps the voice's sound but takes Chatterbox's livelier delivery instead of Piper's flat one
+## (compared by ear 2026-12-17: clearly better than copying the Piper sample, or a longer Piper sample, directly).
 static func ref_path(voice_id: String, lang: String) -> String:
 	if is_recording(voice_id):
 		return RECORDED_DIR + voice_id.validate_filename() + ".wav"
+	return REF_DIR + "%s_%s_relay.wav" % [lang, voice_id.validate_filename()]
+
+
+## The plain Piper reading of ref_text() for a Piper voice, the first step of its relay sample.
+static func piper_ref_path(voice_id: String, lang: String) -> String:
 	return REF_DIR + "%s_%s.wav" % [lang, voice_id.validate_filename()]
 
 
@@ -111,6 +118,23 @@ static func reading_text(lang: String) -> String:
 ## What the reference clip says: a few calm sentences, long enough (about 8-10 s) for the voice to be copied well.
 static func ref_text(lang: String) -> String:
 	return NarratorVoices.teller_sample_line(lang) + " " + NarratorVoices.sample_line(lang) + " " + NarratorVoices.teller_sample_line(lang)
+
+
+## What Chatterbox reads (copying the Piper sample) to make the relay sample: about 20 s, with questions, an exclamation and a change of
+## mood, so the copied delivery is not flat.
+const RELAY_TEXTS := {
+	"en": "Listen closely, because I will only say this once. The road north was quiet, far too quiet, and nobody in the village would tell us why. Did they truly not know? Or were they afraid? I think they were afraid. And honestly, after what we found in that cellar, so am I. But we keep going. We always keep going!",
+	"es": "Escuchad bien, porque solo lo diré una vez. El camino hacia el norte estaba tranquilo, demasiado tranquilo, y nadie en el pueblo quiso decirnos por qué. ¿De verdad no lo sabían? ¿O tenían miedo? Creo que tenían miedo. Y sinceramente, después de lo que encontramos en aquella bodega, yo también. Pero seguimos adelante. ¡Siempre seguimos adelante!",
+	"nl": "Luister goed, want ik zeg dit maar één keer. De weg naar het noorden was stil, veel te stil, en niemand in het dorp wilde ons vertellen waarom. Wisten ze het echt niet? Of waren ze bang? Ik denk dat ze bang waren. En eerlijk gezegd, na wat we in die kelder vonden, ben ik het ook. Maar we gaan door. We gaan altijd door!",
+	"de": "Hört gut zu, denn ich sage das nur einmal. Die Straße nach Norden war ruhig, viel zu ruhig, und niemand im Dorf wollte uns sagen, warum. Wussten sie es wirklich nicht? Oder hatten sie Angst? Ich glaube, sie hatten Angst. Und ehrlich gesagt, nach dem, was wir in diesem Keller gefunden haben, habe ich sie auch. Aber wir machen weiter. Wir machen immer weiter!",
+	"fr": "Écoutez bien, car je ne le dirai qu'une fois. La route du nord était calme, bien trop calme, et personne au village n'a voulu nous dire pourquoi. Ne savaient-ils vraiment rien ? Ou avaient-ils peur ? Je crois qu'ils avaient peur. Et honnêtement, après ce que nous avons trouvé dans cette cave, moi aussi. Mais nous continuons. Nous continuons toujours !",
+}
+const RELAY_EXAGGERATION := 0.6
+const RELAY_CFG := 0.4
+
+
+static func relay_text(lang: String) -> String:
+	return str(RELAY_TEXTS.get(lang, ref_text(lang)))
 
 
 static func _add_silence(result: Array, seconds: float) -> void:

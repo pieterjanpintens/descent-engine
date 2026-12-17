@@ -533,7 +533,7 @@ func ask_choice(text: String, option_labels: Array[String], option_disabled: Arr
 	var names: Array[String] = []
 	for label in option_labels:
 		# the table says an option's name (an action id like "open_door" is spoken "open door")
-		names.append(VoiceAnswerParser.option_name(NarrationMarkup.plain(label, characters)).replace("_", " "))
+		names.append(VoiceAnswerParser.option_name(NarrationMarkup.plain(label, characters, false)).replace("_", " "))
 	_set_voice_context("choice", names)
 	if narrate:
 		Narrator.speak(text, characters)

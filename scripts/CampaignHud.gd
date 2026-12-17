@@ -16,6 +16,7 @@ signal log_pressed
 signal inventory_pressed
 signal heroes_pressed
 signal feedback_pressed
+signal prepare_voices_pressed
 
 const MARGIN := 12.0
 const TOGGLE_SIZE := 48.0
@@ -25,6 +26,7 @@ const MENU_WIDTH := 180.0
 var back_to_menu_button: Button
 var back_to_editor_button: Button
 var feedback_button: Button
+var prepare_voices_button: Button  ## only when the expressive voices are installed
 
 var _heading_panel: PanelContainer
 var _title_label: Label
@@ -148,6 +150,9 @@ func _build_bottom_left() -> void:
 	back_to_menu_button = _menu_item(_gear_menu, "Back to Menu", func(): back_to_menu_pressed.emit())
 	_menu_item(_gear_menu, "Options", func(): options_pressed.emit())
 	_menu_item(_gear_menu, "Rules Reference", func(): rules_pressed.emit())
+	prepare_voices_button = _menu_item(_gear_menu, "Prepare all voices", func(): prepare_voices_pressed.emit())
+	prepare_voices_button.tooltip_text = "Render the expressive voices for every mission of this campaign in the background, so they are ready when you get there."
+	prepare_voices_button.visible = ChatterboxEngine.is_installed()
 	feedback_button = _menu_item(_gear_menu, "Send feedback", func(): feedback_pressed.emit())
 	feedback_button.visible = false
 	_party_menu = _popup_menu()

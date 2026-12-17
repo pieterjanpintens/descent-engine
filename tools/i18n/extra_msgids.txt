@@ -52,3 +52,4 @@ fatigue
 actions
 health
 advantage
+%s:

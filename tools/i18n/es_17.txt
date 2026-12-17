@@ -1,0 +1,16 @@
+1063|Grabar una voz para este héroe (opcional)
+1064|Grabar...
+1065|Mostrar quién habla
+1066|Las frases habladas empiezan con el nombre del héroe o personaje que las dice, para que puedas seguirlas sin oír las voces.
+1067|Tu voz ✓
+1068|%s:
+1069|%d de %d frases listas
+1070|Continuar sin esperar
+1071|Preparando las voces
+1072|Se están generando las primeras frases para que la historia se lea con emoción. El resto se genera mientras juegas.
+1073|Todas las frases de esta campaña que se pueden preparar están listas.
+1074|Reuniendo las frases de la campaña...
+1075|Preparar todas las voces
+1076|Genera en segundo plano las voces expresivas de todas las misiones de esta campaña, para que estén listas cuando llegues.
+1077|Las voces expresivas no están instaladas o están desactivadas (Opciones > Voz).
+P10|Se está generando %d frase en segundo plano. Sigue mientras juegas; Opciones > Voz muestra cuántas quedan.|Se están generando %d frases en segundo plano. Siguen mientras juegas; Opciones > Voz muestra cuántas quedan.

@@ -2982,9 +2982,58 @@ msgstr "%s：將其模型移到其標記現在所在的位置。"
 msgid "%s: move its figure."
 msgstr "%s：移動其模型。"
 
+msgid "Record a voice for this hero (optional)"
+msgstr "為該英雄錄製聲音（可選）"
+
+msgid "Record..."
+msgstr "錄製..."
+
+msgid "Show who is speaking"
+msgstr "顯示說話者"
+
+msgid "Spoken lines start with the name of the hero or character who says them, so you can follow along without hearing the voices."
+msgstr "台詞前會顯示說出它的英雄或角色的名字，即使聽不清聲音也能跟上。"
+
+msgid "Your voice ✓"
+msgstr "你的聲音 ✓"
+
+msgid "%s:"
+msgstr "%s："
+
+msgid "%d of %d lines ready"
+msgstr "已準備 %d / %d 句"
+
+msgid "Continue without waiting"
+msgstr "不等待，繼續"
+
+msgid "Preparing the voices"
+msgstr "正在準備語音"
+
+msgid "The first lines are being rendered so the story can be read with feeling. The rest is rendered while you play."
+msgstr "正在生成開頭的台詞，讓故事能被富有感情地朗讀。其餘部分會在遊戲過程中生成。"
+
+msgid "Every line of this campaign that can be prepared is ready."
+msgstr "本戰役所有可準備的台詞都已就緒。"
+
+msgid "Listing the lines of the campaign..."
+msgstr "正在整理戰役的台詞..."
+
+msgid "Prepare all voices"
+msgstr "準備所有語音"
+
+msgid "Render the expressive voices for every mission of this campaign in the background, so they are ready when you get there."
+msgstr "在背景為本戰役的每個任務生成富有表現力的語音，等你到達時即可使用。"
+
+msgid "The expressive voices are not installed or switched off (Options > Voice)."
+msgstr "富有表現力的語音未安裝或已關閉（選項 > 語音）。"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] "（%d，%d 名玩家時）"
+
+msgid "%d line is being rendered in the background. It keeps going while you play; Options > Voice shows how many are left."
+msgid_plural "%d lines are being rendered in the background. They keep going while you play; Options > Voice shows how many are left."
+msgstr[0] "正在背景生成 %d 句台詞。遊戲期間會繼續進行；在 選項 > 語音 中可以看到剩餘數量。"
 
 msgid "+%d success"
 msgid_plural "+%d successes"

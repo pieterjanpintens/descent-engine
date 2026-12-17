@@ -1,0 +1,16 @@
+1063|Eine Stimme für diesen Helden aufnehmen (optional)
+1064|Aufnehmen...
+1065|Anzeigen, wer spricht
+1066|Gesprochene Zeilen beginnen mit dem Namen des Helden oder der Figur, die sie sagt, damit du auch ohne die Stimmen folgen kannst.
+1067|Deine Stimme ✓
+1068|%s:
+1069|%d von %d Sätzen bereit
+1070|Weiter ohne zu warten
+1071|Die Stimmen werden vorbereitet
+1072|Die ersten Sätze werden erzeugt, damit die Geschichte mit Gefühl vorgelesen werden kann. Der Rest wird erzeugt, während du spielst.
+1073|Alle Sätze dieser Kampagne, die vorbereitet werden können, sind fertig.
+1074|Die Sätze der Kampagne werden gesammelt...
+1075|Alle Stimmen vorbereiten
+1076|Erzeugt im Hintergrund die ausdrucksstarken Stimmen für jede Mission dieser Kampagne, damit sie bereit sind, wenn du dort ankommst.
+1077|Die ausdrucksstarken Stimmen sind nicht installiert oder ausgeschaltet (Optionen > Stimme).
+P10|%d Satz wird im Hintergrund erzeugt. Das läuft weiter, während du spielst; Optionen > Stimme zeigt, wie viele noch übrig sind.|%d Sätze werden im Hintergrund erzeugt. Das läuft weiter, während du spielst; Optionen > Stimme zeigt, wie viele noch übrig sind.

@@ -2982,11 +2982,62 @@ msgstr "%s: přesuňte figurku tam, kde teď leží její žeton."
 msgid "%s: move its figure."
 msgstr "%s: přesuňte figurku."
 
+msgid "Record a voice for this hero (optional)"
+msgstr "Nahrát hlas pro tohoto hrdinu (volitelné)"
+
+msgid "Record..."
+msgstr "Nahrát..."
+
+msgid "Show who is speaking"
+msgstr "Zobrazit, kdo mluví"
+
+msgid "Spoken lines start with the name of the hero or character who says them, so you can follow along without hearing the voices."
+msgstr "Mluvené repliky začínají jménem hrdiny nebo postavy, která je říká, takže je můžeš sledovat i bez poslechu hlasů."
+
+msgid "Your voice ✓"
+msgstr "Tvůj hlas ✓"
+
+msgid "%s:"
+msgstr "%s:"
+
+msgid "%d of %d lines ready"
+msgstr "Hotové věty: %d z %d"
+
+msgid "Continue without waiting"
+msgstr "Pokračovat bez čekání"
+
+msgid "Preparing the voices"
+msgstr "Příprava hlasů"
+
+msgid "The first lines are being rendered so the story can be read with feeling. The rest is rendered while you play."
+msgstr "První věty se vytvářejí, aby byl příběh čten s citem. Zbytek se vytváří během hraní."
+
+msgid "Every line of this campaign that can be prepared is ready."
+msgstr "Všechny věty této kampaně, které lze připravit, jsou hotové."
+
+msgid "Listing the lines of the campaign..."
+msgstr "Shromažďování vět kampaně..."
+
+msgid "Prepare all voices"
+msgstr "Připravit všechny hlasy"
+
+msgid "Render the expressive voices for every mission of this campaign in the background, so they are ready when you get there."
+msgstr "Na pozadí vytvoří expresivní hlasy pro každou misi této kampaně, aby byly připravené, až se k nim dostaneš."
+
+msgid "The expressive voices are not installed or switched off (Options > Voice)."
+msgstr "Expresivní hlasy nejsou nainstalované nebo jsou vypnuté (Možnosti > Hlas)."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d pro %d hráče)"
 msgstr[1] " (%d pro %d hráče)"
 msgstr[2] " (%d pro %d hráčů)"
+
+msgid "%d line is being rendered in the background. It keeps going while you play; Options > Voice shows how many are left."
+msgid_plural "%d lines are being rendered in the background. They keep going while you play; Options > Voice shows how many are left."
+msgstr[0] "%d věta se vytváří na pozadí. Pokračuje to během hraní; Možnosti > Hlas ukazují, kolik zbývá."
+msgstr[1] "%d věty se vytvářejí na pozadí. Pokračuje to během hraní; Možnosti > Hlas ukazují, kolik zbývá."
+msgstr[2] "%d vět se vytváří na pozadí. Pokračuje to během hraní; Možnosti > Hlas ukazují, kolik zbývá."
 
 msgid "+%d success"
 msgid_plural "+%d successes"

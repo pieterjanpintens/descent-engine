@@ -2982,10 +2982,60 @@ msgstr "%s: verplaats de figuur naar waar het fiche nu staat."
 msgid "%s: move its figure."
 msgstr "%s: verplaats de figuur."
 
+msgid "Record a voice for this hero (optional)"
+msgstr "Een stem opnemen voor deze held (optioneel)"
+
+msgid "Record..."
+msgstr "Opnemen..."
+
+msgid "Show who is speaking"
+msgstr "Tonen wie er spreekt"
+
+msgid "Spoken lines start with the name of the hero or character who says them, so you can follow along without hearing the voices."
+msgstr "Gesproken zinnen beginnen met de naam van de held of het personage dat ze zegt, zodat je kunt meevolgen zonder de stemmen te horen."
+
+msgid "Your voice ✓"
+msgstr "Jouw stem ✓"
+
+msgid "%s:"
+msgstr "%s:"
+
+msgid "%d of %d lines ready"
+msgstr "%d van %d zinnen klaar"
+
+msgid "Continue without waiting"
+msgstr "Doorgaan zonder te wachten"
+
+msgid "Preparing the voices"
+msgstr "De stemmen worden voorbereid"
+
+msgid "The first lines are being rendered so the story can be read with feeling. The rest is rendered while you play."
+msgstr "De eerste zinnen worden gemaakt zodat het verhaal met gevoel kan worden voorgelezen. De rest wordt gemaakt terwijl je speelt."
+
+msgid "Every line of this campaign that can be prepared is ready."
+msgstr "Elke zin van deze campagne die kan worden voorbereid is klaar."
+
+msgid "Listing the lines of the campaign..."
+msgstr "De zinnen van de campagne worden verzameld..."
+
+msgid "Prepare all voices"
+msgstr "Alle stemmen voorbereiden"
+
+msgid "Render the expressive voices for every mission of this campaign in the background, so they are ready when you get there."
+msgstr "Maakt op de achtergrond de expressieve stemmen voor elke missie van deze campagne, zodat ze klaar zijn als je er aankomt."
+
+msgid "The expressive voices are not installed or switched off (Options > Voice)."
+msgstr "De expressieve stemmen zijn niet geïnstalleerd of staan uit (Opties > Stem)."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d voor %d speler)"
 msgstr[1] " (%d voor %d spelers)"
+
+msgid "%d line is being rendered in the background. It keeps going while you play; Options > Voice shows how many are left."
+msgid_plural "%d lines are being rendered in the background. They keep going while you play; Options > Voice shows how many are left."
+msgstr[0] "%d zin wordt op de achtergrond gemaakt. Dat gaat door terwijl je speelt; Opties > Stem toont hoeveel er nog over zijn."
+msgstr[1] "%d zinnen worden op de achtergrond gemaakt. Dat gaat door terwijl je speelt; Opties > Stem toont hoeveel er nog over zijn."
 
 msgid "+%d success"
 msgid_plural "+%d successes"
