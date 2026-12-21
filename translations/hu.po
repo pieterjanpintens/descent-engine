@@ -3027,6 +3027,12 @@ msgstr "A háttérben elkészíti a kampány minden küldetésének kifejező ha
 msgid "The expressive voices are not installed or switched off (Options > Voice)."
 msgstr "A kifejező hangok nincsenek telepítve vagy ki vannak kapcsolva (Beállítások > Hang)."
 
+msgid "Chosen: %s"
+msgstr "Választás: %s"
+
+msgid "Encounter"
+msgstr "Találkozás"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d, %d játékos esetén)"

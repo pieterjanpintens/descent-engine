@@ -3027,6 +3027,12 @@ msgstr "Generuje w tle ekspresyjne głosy dla każdej misji tej kampanii, aby by
 msgid "The expressive voices are not installed or switched off (Options > Voice)."
 msgstr "Ekspresyjne głosy nie są zainstalowane lub są wyłączone (Opcje > Głos)."
 
+msgid "Chosen: %s"
+msgstr "Wybrano: %s"
+
+msgid "Encounter"
+msgstr "Spotkanie"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d dla %d gracza)"

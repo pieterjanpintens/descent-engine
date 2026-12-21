@@ -57,7 +57,7 @@ func _commit_field(label: String, mutate: Callable) -> void:
 ## Closes the small nested editors (Edit Test, Conditions, Variables, Monsters, Loot) - they hold effects of the old
 ## mission, so they must go when an undo/redo replaces the mission under them.
 func hide_nested() -> void:
-	for window: Window in [_test_editor, _effect_conditions_editor, _message_variables_editor, _spawn_monsters_editor, _loot_editor, _defeat_editor, _surprise_editor, _question_editor, _branch_editor]:
+	for window: Window in [_test_editor, _effect_conditions_editor, _message_variables_editor, _spawn_monsters_editor, _loot_editor, _defeat_editor, _surprise_editor, _question_editor, _branch_editor, _encounter_window]:
 		if window != null:
 			window.hide()
 	_branch_stack.clear()
@@ -383,7 +383,7 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 			["Math", Effect.Type.MATH], ["Spawn Monsters", Effect.Type.SPAWN_MONSTERS], ["Spawn Random Monsters", Effect.Type.SPAWN_RANDOM_MONSTERS], ["Loot", Effect.Type.LOOT],
 			["Show Object", Effect.Type.SHOW_OBJECT], ["Hide Object", Effect.Type.HIDE_OBJECT], ["Wake Monsters", Effect.Type.WAKE_MONSTERS], ["Ask Question", Effect.Type.ASK_QUESTION], ["If / Else", Effect.Type.IF_ELSE], ["Repeat", Effect.Type.REPEAT], ["Switch Table", Effect.Type.SWITCH_TABLE], ["Highlight Area", Effect.Type.HIGHLIGHT_AREA],
 			["Condition on Monsters", Effect.Type.CONDITION_MONSTERS], ["Damage Monsters", Effect.Type.DAMAGE_MONSTERS], ["Monster Boon", Effect.Type.MONSTER_BOON], ["Monster Target", Effect.Type.MONSTER_TARGET], ["Move Monsters", Effect.Type.MOVE_MONSTERS],
-			["Move Floor Tile", Effect.Type.MOVE_FLOOR_TILE], ["Monster Escapes", Effect.Type.MONSTER_ESCAPES]]:
+			["Move Floor Tile", Effect.Type.MOVE_FLOOR_TILE], ["Monster Escapes", Effect.Type.MONSTER_ESCAPES], ["Encounter", Effect.Type.ENCOUNTER]]:
 		if entry[1] == Effect.Type.MONSTER_ESCAPES and not is_same(effects_list, _defeat_list) and effect.type != entry[1]:
 			continue  # only a monster's own "When defeated" list can use it
 		if allowed_effect_types.is_empty() or allowed_effect_types.has(entry[1]):
@@ -491,6 +491,51 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 	question_button.tooltip_text = "The answers the table can give (Yes / No, or your own list of options) and what each one does"
 	question_button.pressed.connect(func(): _open_question_editor(effect))
 	row.add_child(question_button)
+
+	## ENCOUNTER: a title, the background picture and the story (pages and choices) in the full-screen story editor.
+	var encounter_box := HBoxContainer.new()
+	var encounter_title := LineEdit.new()
+	encounter_title.placeholder_text = "Title (optional)"
+	encounter_title.custom_minimum_size.x = 170
+	encounter_title.text = effect.encounter_title
+	var commit_title := func(_typed: String = ""):
+		if encounter_title.text != effect.encounter_title:
+			var typed := encounter_title.text
+			_commit_field("Edit encounter title", func(): effect.encounter_title = typed)
+	encounter_title.text_submitted.connect(commit_title)
+	encounter_title.focus_exited.connect(commit_title)
+	encounter_box.add_child(encounter_title)
+	var thumbnail := TextureRect.new()
+	thumbnail.custom_minimum_size = Vector2(64, 36)
+	thumbnail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	thumbnail.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	thumbnail.tooltip_text = "The background picture"
+	encounter_box.add_child(thumbnail)
+	var picture_button := Button.new()
+	picture_button.text = "Picture…"
+	picture_button.tooltip_text = "Choose the background picture (PNG, JPG or WEBP; it is stored in the mission, scaled down to at most 1920x1080)"
+	encounter_box.add_child(picture_button)
+	var clear_picture := Button.new()
+	clear_picture.text = "×"
+	clear_picture.tooltip_text = "Remove the picture (a dark background)"
+	encounter_box.add_child(clear_picture)
+	var story_button := Button.new()
+	story_button.tooltip_text = "The pages and choices of the encounter, in the full-screen story editor"
+	encounter_box.add_child(story_button)
+	var refresh_encounter := func():
+		if not is_instance_valid(story_button):
+			return
+		story_button.text = "Edit story… (%d steps)" % effect.encounter_steps.size()
+		thumbnail.texture = effect.encounter_texture() if not effect.encounter_image.is_empty() else null
+		clear_picture.disabled = effect.encounter_image.is_empty()
+	refresh_encounter.call()
+	picture_button.pressed.connect(func(): _choose_encounter_picture(effect, refresh_encounter))
+	clear_picture.pressed.connect(func():
+		_commit_field("Remove encounter picture", func(): effect.encounter_image = PackedByteArray())
+		refresh_encounter.call()
+	)
+	story_button.pressed.connect(func(): _open_encounter_editor(effect, refresh_encounter))
+	row.add_child(encounter_box)
 
 	## IF_ELSE / REPEAT: the condition, the "then" / "else" lists and the loop settings live in their own small Window.
 	## MONSTER_ESCAPES - the chance; what happens when it escapes is the branch window's single list.
@@ -979,8 +1024,9 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 		message_edit.visible = type == Effect.Type.SHOW_MESSAGE or type == Effect.Type.ASK_QUESTION or type == Effect.Type.HIGHLIGHT_AREA or type == Effect.Type.MOVE_MONSTERS
 		message_edit.placeholder_text = "Optional, shown above the list. Without position tracking the app only knows the distance, so say which way: \"A gust pushes them towards the gate.\"" \
 				if type == Effect.Type.MOVE_MONSTERS else "Message shown to the table, e.g. \"$1 gave you the key.\""
-		message_variables_button.visible = type == Effect.Type.SHOW_MESSAGE or type == Effect.Type.ASK_QUESTION or type == Effect.Type.HIGHLIGHT_AREA or type == Effect.Type.MOVE_MONSTERS
+		message_variables_button.visible = type == Effect.Type.SHOW_MESSAGE or type == Effect.Type.ASK_QUESTION or type == Effect.Type.HIGHLIGHT_AREA or type == Effect.Type.MOVE_MONSTERS or type == Effect.Type.ENCOUNTER
 		question_button.visible = type == Effect.Type.ASK_QUESTION
+		encounter_box.visible = type == Effect.Type.ENCOUNTER
 		branch_button.visible = type == Effect.Type.IF_ELSE or type == Effect.Type.REPEAT or type == Effect.Type.MONSTER_ESCAPES
 		escape_box.visible = type == Effect.Type.MONSTER_ESCAPES
 		refresh_branch_button.call()
@@ -1919,6 +1965,82 @@ func _open_question_editor(effect: Effect) -> void:
 
 	if not _question_editor.visible:
 		_question_editor.popup_centered_clamped(Vector2i(560, 420), 0.9)
+
+
+## ---- Encounter: the picture and the story ----
+var _encounter_window: NarrativeWindow
+var _encounter_after: Callable
+var _picture_dialog: FileDialog
+var _picture_effect: Effect
+var _picture_after: Callable
+
+
+func _choose_encounter_picture(effect: Effect, after: Callable) -> void:
+	if _picture_dialog == null:
+		_picture_dialog = FileDialog.new()
+		_picture_dialog.title = "Choose the encounter's background picture"
+		_picture_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+		_picture_dialog.access = FileDialog.ACCESS_FILESYSTEM
+		_picture_dialog.filters = PackedStringArray(["*.png, *.jpg, *.jpeg, *.webp ; Images"])
+		_picture_dialog.file_selected.connect(func(path: String):
+			var bytes := Effect.encounter_picture_from_file(path)
+			if bytes.is_empty():
+				OS.alert("That picture could not be read (or is larger than 8192 pixels).", "Encounter picture")
+				return
+			var target := _picture_effect
+			_commit_field("Set encounter picture", func(): target.encounter_image = bytes)
+			if _picture_after.is_valid():
+				_picture_after.call()
+		)
+		host.add_child(_picture_dialog)
+	_picture_effect = effect
+	_picture_after = after
+	_picture_dialog.popup_centered_ratio(0.6)
+
+
+## The encounter's pages and choices in the campaign's full-screen story editor (NarrativeWindow), every change an undo step.
+func _open_encounter_editor(effect: Effect, after: Callable) -> void:
+	if _encounter_window == null:
+		_encounter_window = NarrativeWindow.new()
+		host.add_child(_encounter_window)
+		_encounter_window.visibility_changed.connect(func():
+			if not _encounter_window.visible and _encounter_after.is_valid():
+				_encounter_after.call())
+	_encounter_after = after
+	_encounter_window.commit = _commit
+	_encounter_window.characters = _characters()
+	_encounter_window.context_name = _mission_name()
+	_encounter_window.open_for(EncounterStory.new(effect), null, Callable(), _encounter_conditions_section, _encounter_effects_section)
+
+
+func _encounter_conditions_section(heading: String, conditions: Array[Condition], parent: Container, rebuild: Callable) -> void:
+	if heading != "":
+		parent.add_child(_label(heading))
+	for condition in conditions:
+		parent.add_child(build_condition_row(conditions, condition, rebuild))
+	var add := Button.new()
+	add.text = "Add condition"
+	add.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	add.pressed.connect(func():
+		_commit_field("Add condition", func(): conditions.append(Condition.new()))
+		rebuild.call()
+	)
+	parent.add_child(add)
+
+
+func _encounter_effects_section(heading: String, effects: Array[Effect], parent: Container, rebuild: Callable) -> void:
+	if heading != "":
+		parent.add_child(_label(heading))
+	for effect in effects:
+		parent.add_child(build_effect_row(effects, effect, rebuild))
+	var add := Button.new()
+	add.text = "Add effect"
+	add.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	add.pressed.connect(func():
+		_commit_field("Add effect", func(): effects.append(Effect.new()))
+		rebuild.call()
+	)
+	parent.add_child(add)
 
 
 ## ---- Nested "If / Else" and "Repeat" editor ----

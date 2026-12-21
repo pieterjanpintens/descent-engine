@@ -14,3 +14,5 @@
 1076|Génère en arrière-plan les voix expressives de toutes les missions de cette campagne, pour qu'elles soient prêtes quand vous y arrivez.
 1077|Les voix expressives ne sont pas installées ou sont désactivées (Options > Voix).
 P10|%d phrase est générée en arrière-plan. Cela continue pendant que vous jouez ; Options > Voix indique combien il en reste.|%d phrases sont générées en arrière-plan. Cela continue pendant que vous jouez ; Options > Voix indique combien il en reste.
+1078|Choix : %s
+1079|Rencontre

@@ -140,6 +140,9 @@ static func mission_order(mission: MissionData) -> Array:
 	for effect in mission.all_effects():
 		if effect.type == Effect.Type.SHOW_MESSAGE or effect.type == Effect.Type.ASK_QUESTION:
 			_push(rest, FAR + 1, _hero_variables_as_tags(effect))
+		elif effect.type == Effect.Type.ENCOUNTER:
+			for text in _encounter_texts(effect):
+				_push(rest, FAR + 1, text)
 	var first_texts := _sorted_texts(first, [])
 	return [first_texts, _sorted_texts(rest, first_texts)]
 
@@ -154,6 +157,9 @@ static func _scored(mission: MissionData, walk: Dictionary, effects: Array, dist
 	for effect: Effect in effects:
 		if effect.type == Effect.Type.SHOW_MESSAGE or effect.type == Effect.Type.ASK_QUESTION:
 			_push(into, distance, _hero_variables_as_tags(effect))
+		elif effect.type == Effect.Type.ENCOUNTER:
+			for text in _encounter_texts(effect):
+				_push(into, distance, text)
 		elif effect.type == Effect.Type.SPAWN_MONSTERS or effect.type == Effect.Type.SPAWN_RANDOM_MONSTERS:
 			var area := mission.find_node_by_id(effect.target_object_id) as MonsterSpawn
 			var at := distance
@@ -184,6 +190,21 @@ static func _hero_variables_as_tags(effect: Effect) -> String:
 		out += "[%s]" % effect.message_variables[index] if index >= 0 and index < effect.message_variables.size() else ""
 		last = found.get_end()
 	return out + text.substr(last)
+
+
+## What an encounter reads aloud: every step's text and question, every reply, and the answers with voice tags (those are spoken when chosen).
+static func _encounter_texts(effect: Effect) -> Array[String]:
+	var texts: Array[String] = []
+	for step in effect.encounter_steps:
+		for text in [step.text, step.question]:
+			if str(text).strip_edges() != "":
+				texts.append(str(text))
+		for answer in step.answers:
+			if answer.reply.strip_edges() != "":
+				texts.append(answer.reply)
+			if not NarrationMarkup.tag_names(answer.text).is_empty():
+				texts.append(answer.text)
+	return texts
 
 
 static func _push(into: Array, distance: int, text: String) -> void:

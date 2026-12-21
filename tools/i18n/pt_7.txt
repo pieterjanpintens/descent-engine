@@ -14,3 +14,5 @@
 1076|Gera em segundo plano as vozes expressivas de todas as missões desta campanha, para que estejam prontas quando você chegar.
 1077|As vozes expressivas não estão instaladas ou estão desativadas (Opções > Voz).
 P10|%d fala está sendo gerada em segundo plano. Continua enquanto você joga; Opções > Voz mostra quantas faltam.|%d falas estão sendo geradas em segundo plano. Continua enquanto você joga; Opções > Voz mostra quantas faltam.
+1078|Escolhido: %s
+1079|Encontro

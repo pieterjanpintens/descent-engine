@@ -220,6 +220,7 @@ static func validate_mission(mission: MissionData, mission_path: String = "") ->
 	_check_objectives(mission, result)
 	_check_spawn_targets(mission, result)
 	_check_blank_conditions(mission, result)
+	_check_encounters(mission, result)
 	_check_highlight_targets(mission, result)
 	_check_floor_moves(mission, result)
 	_check_object_moves(mission, result)
@@ -437,6 +438,24 @@ static func _floor_move_problem(mission: MissionData, tile: TilePlacement, offse
 
 ## A condition with no variable chosen (what "Add condition" creates) can never hold, so whatever it guards - an action, a trigger, an
 ## effect, an objective - silently never happens. Every place a condition can hang is listed here, with a name for the message.
+## An Encounter effect needs a story, and an answer's "go to step" must point at a step that still exists.
+static func _check_encounters(mission: MissionData, result: Dictionary) -> void:
+	for effect in mission.all_effects():
+		if effect.type != Effect.Type.ENCOUNTER:
+			continue
+		var name := "\"%s\"" % effect.encounter_title if effect.encounter_title != "" else "(untitled)"
+		if effect.encounter_steps.is_empty():
+			_add(result, "warning", "empty_encounter", -1, "The encounter %s has no steps, so nothing is shown. Open it with \"Edit story…\" and add a step." % name)
+			continue
+		var ids := {}
+		for step in effect.encounter_steps:
+			ids[step.id] = true
+		for step in effect.encounter_steps:
+			for answer in step.answers:
+				if answer.goto_step_id != "" and not answer.ends_narrative and not ids.has(answer.goto_step_id):
+					_add(result, "warning", "broken_encounter_goto", -1, "An answer in the encounter %s goes to a step that no longer exists; it continues with the next step instead." % name)
+
+
 static func _check_blank_conditions(mission: MissionData, result: Dictionary) -> void:
 	var piece_of: Dictionary = {}  # InteractableEntry id -> index in result["pieces"], so the problem can jump to the prop
 	var pieces: Array = result["pieces"]
@@ -466,6 +485,10 @@ static func _check_blank_conditions(mission: MissionData, result: Dictionary) ->
 		var what := "An effect" if effect.type == Effect.Type.SET_VARIABLE else "An effect (%s)" % Effect.Type.keys()[effect.type].capitalize().replace("_", " ")
 		_flag_blank(result, effect.conditions, what, -1)
 		_flag_blank(result, effect.branch_conditions, what, -1)
+		for step in effect.encounter_steps:
+			_flag_blank(result, step.conditions, what + " (a step)", -1)
+			for answer in step.answers:
+				_flag_blank(result, answer.conditions, what + " (an answer)", -1)
 	for template in mission.collect_monster_templates():
 		_flag_blank(result, template.conditions, "The spawn conditions of monster \"%s\"" % template.full_name(), -1)
 

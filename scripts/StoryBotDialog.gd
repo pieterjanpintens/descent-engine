@@ -72,6 +72,29 @@ func ask_narrative(pages: Array[String], _log_title: Variant = "", _dim: bool = 
 		_tell("message", page, "")
 
 
+func encounter_begin(_texture: Texture2D, title: String) -> void:
+	_tell("message", "Encounter: %s" % title, "")
+
+
+## An encounter page: read, and one of its choices at random.
+func encounter_page(text: String, question: String, choices: Array[String], _picture: Texture2D = null) -> int:
+	var shown := text if question == "" else text + "\n" + question
+	if choices.is_empty():
+		_tell("message", shown, "")
+		return 0
+	var picked := rng.randi() % choices.size()
+	_tell("choice", shown, choices[picked])
+	return picked
+
+
+func encounter_answer_chosen(_text: String) -> void:
+	pass
+
+
+func encounter_end(_title: String, _log_pages: Array) -> void:
+	pass
+
+
 func _text(source: Variant) -> String:
 	return str(source.call()) if source is Callable else str(source)
 

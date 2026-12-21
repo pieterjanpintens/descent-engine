@@ -14,3 +14,5 @@
 1076|Genera in background le voci espressive di tutte le missioni di questa campagna, così sono pronte quando ci arrivi.
 1077|Le voci espressive non sono installate o sono disattivate (Opzioni > Voce).
 P10|%d frase viene generata in background. Continua mentre giochi; Opzioni > Voce mostra quante ne restano.|%d frasi vengono generate in background. Continua mentre giochi; Opzioni > Voce mostra quante ne restano.
+1078|Scelta: %s
+1079|Incontro

@@ -14,3 +14,5 @@
 1076|Erzeugt im Hintergrund die ausdrucksstarken Stimmen für jede Mission dieser Kampagne, damit sie bereit sind, wenn du dort ankommst.
 1077|Die ausdrucksstarken Stimmen sind nicht installiert oder ausgeschaltet (Optionen > Stimme).
 P10|%d Satz wird im Hintergrund erzeugt. Das läuft weiter, während du spielst; Optionen > Stimme zeigt, wie viele noch übrig sind.|%d Sätze werden im Hintergrund erzeugt. Das läuft weiter, während du spielst; Optionen > Stimme zeigt, wie viele noch übrig sind.
+1078|Gewählt: %s
+1079|Begegnung

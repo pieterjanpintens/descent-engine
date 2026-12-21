@@ -3027,6 +3027,12 @@ msgstr "이 캠페인의 모든 미션에 대한 표현력 있는 목소리를 �
 msgid "The expressive voices are not installed or switched off (Options > Voice)."
 msgstr "표현력 있는 목소리가 설치되지 않았거나 꺼져 있습니다 (옵션 > 음성)."
 
+msgid "Chosen: %s"
+msgstr "선택: %s"
+
+msgid "Encounter"
+msgstr "조우"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d, 플레이어 %d명일 때)"

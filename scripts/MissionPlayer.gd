@@ -462,6 +462,7 @@ func _ready() -> void:
 
 	voice_listener.start()
 	interaction_dock.game_over_requested.connect(_on_game_over_requested)
+	dialog.encounter_shown_changed.connect(_on_encounter_shown_changed)
 	interaction_dock.objectives_progressed.connect(_on_objectives_progressed)
 	_refresh_objective_label()
 
@@ -1421,7 +1422,27 @@ func _show_table_setup(automatic: bool) -> void:
 ## The Heroes / feats screen of a campaign mission (full screen; the monster cards hide while it is open).
 var _growth_dialog: HeroGrowthDialog
 
+## An encounter (Effect.Type.ENCOUNTER) is full screen like combat: the hero portraits, the monster cards and the rest of the HUD go
+## away while it is up and come back as they were.
+var _hidden_for_encounter: Array[CanvasItem] = []
+
+
+func _on_encounter_shown_changed(shown: bool) -> void:
+	if shown:
+		for item: CanvasItem in [interaction_dock, hud, end_phase_button]:
+			if item != null and item.visible and not _hidden_for_encounter.has(item):
+				item.visible = false
+				_hidden_for_encounter.append(item)
+	else:
+		for item in _hidden_for_encounter:
+			if is_instance_valid(item):
+				item.visible = true
+		_hidden_for_encounter.clear()
+
+
 func _map_covered() -> bool:
+	if dialog.encounter_shown():
+		return true
 	if dialog.combat_view_shown():
 		return true
 	if _growth_dialog != null and _growth_dialog.visible:

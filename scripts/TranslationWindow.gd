@@ -50,6 +50,8 @@ var _target_edit: TextEdit
 var _status: Label
 var _translate_button: Button
 var _translate_all_button: Button
+var _retranslate_button: Button
+var _retranslate_confirm: ConfirmationDialog
 var _cancel_button: Button
 var _commit_timer: Timer
 var _client: AiClient
@@ -115,6 +117,8 @@ func _ready() -> void:
 	header.add_child(_progress_label)
 	_translate_all_button = _button("Translate all missing with AI…", _on_translate_all_pressed)
 	header.add_child(_translate_all_button)
+	_retranslate_button = _button("Retranslate all with AI…", _on_retranslate_pressed)
+	header.add_child(_retranslate_button)
 	_cancel_button = _button("Stop", _on_stop_pressed)
 	_cancel_button.visible = false
 	header.add_child(_cancel_button)
@@ -241,7 +245,7 @@ func _apply_mode() -> void:
 	title = "All texts" if _all_mode else "Translate"
 	_heading.text = title
 	_from_label.text = "Language" if _all_mode else "from"
-	for node: Control in [_to_label, _target_picker, _only_missing, _translate_all_button]:
+	for node: Control in [_to_label, _target_picker, _only_missing, _translate_all_button, _retranslate_button]:
 		node.visible = not _all_mode
 	for node: Control in [_translation_label, _target_edit, _copy_button, _translate_button, _next_button]:
 		node.visible = translating
@@ -447,9 +451,12 @@ func _update_ai_buttons() -> void:
 	var can_translate := AiClient.is_configured() and not read_only and _source != _target
 	_translate_button.disabled = not can_translate
 	_translate_all_button.disabled = not can_translate or _batch_running
+	_retranslate_button.disabled = not can_translate or _batch_running
 	var tip := "" if AiClient.is_configured() else "Switch on AI help in Options > AI first."
 	_translate_button.tooltip_text = tip
 	_translate_all_button.tooltip_text = tip
+	_retranslate_button.tooltip_text = tip if tip != "" else \
+		"Translate the texts again with the AI, also the ones that already have a translation (they are replaced). With a search, only the matching texts."
 
 
 func _on_translate_pressed() -> void:
@@ -494,19 +501,62 @@ func _translate(original: String, where: String, client: AiClient = null) -> Dic
 
 
 func _on_translate_all_pressed() -> void:
+	_run_batch(false)
+
+
+## "Retranslate all": every text with an original (only those matching the search, when there is one), also the ones already translated;
+## asks first because the existing translations are replaced (one undo step).
+func _on_retranslate_pressed() -> void:
 	if _batch_running or _client.is_busy():
 		return
 	_commit_current()
+	var count := _batch_todo(true).size()
+	if count == 0:
+		_status.text = "Nothing to translate."
+		return
+	if _retranslate_confirm == null:
+		_retranslate_confirm = ConfirmationDialog.new()
+		_retranslate_confirm.title = "Retranslate with AI"
+		_retranslate_confirm.ok_button_text = "Retranslate"
+		_retranslate_confirm.confirmed.connect(func(): _run_batch(true))
+		add_child(_retranslate_confirm)
+	var scope := "matching the search" if _search.text.strip_edges() != "" else "of this %s" % ("campaign" if _is_campaign() else "mission")
+	_retranslate_confirm.dialog_text = "Translate all %d texts %s from %s into %s again with the AI?\n\nExisting %s translations are replaced by the new drafts (one undo step). Texts whose character tags the AI changes keep their old translation." % [
+		count, scope, CampaignInfo.language_name(_source), CampaignInfo.language_name(_target), CampaignInfo.language_name(_target)]
+	_retranslate_confirm.popup_centered_clamped(Vector2i(460, 160), 0.9)
+
+
+func _is_campaign() -> bool:
+	return root_provider.is_valid() and root_provider.call() is Campaign
+
+
+## The texts a batch sends: with an original; only the untranslated ones unless `force`; with `force` and a search, only the matching ones.
+func _batch_todo(force: bool) -> Array[Dictionary]:
 	var todo: Array[Dictionary] = []
+	var words := _search.text.strip_edges().to_lower().split(" ", false)
 	for entry in _entries:
-		if str(entry["map"].get(_target, "")) == "" and str(entry["map"].get(_source, "")) != "":
-			todo.append({"path": entry["path"], "label": entry["label"], "text": str(entry["map"][_source])})
+		if str(entry["map"].get(_source, "")) == "":
+			continue
+		if not force and str(entry["map"].get(_target, "")) != "":
+			continue
+		if force and not _matches(entry, words):
+			continue
+		todo.append({"path": entry["path"], "label": entry["label"], "text": str(entry["map"][_source])})
+	return todo
+
+
+func _run_batch(force: bool) -> void:
+	if _batch_running or _client.is_busy():
+		return
+	_commit_current()
+	var todo := _batch_todo(force)
 	if todo.is_empty():
-		_status.text = "Nothing missing."
+		_status.text = "Nothing to translate." if force else "Nothing missing."
 		return
 	_batch_running = true
 	_batch_cancelled = false
 	_translate_all_button.disabled = true
+	_retranslate_button.disabled = true
 	_cancel_button.visible = true
 	# Several workers, each with its own client, take the next text from the shared queue (a dictionary: lambdas and coroutines see plain variables by value).
 	var state := {"next": 0, "finished": 0, "active": 0, "stop": false, "results": {}, "failed": 0, "warned": 0, "error": ""}
@@ -531,9 +581,9 @@ func _on_translate_all_pressed() -> void:
 	_cancel_button.visible = false
 	if not results.is_empty():
 		var target := _target
-		commit.call("Translate with AI", func():
+		commit.call("Retranslate with AI" if force else "Translate with AI", func():
 			for entry in TextWalker.collect(root_provider.call()):
-				if results.has(entry["path"]) and str(entry["map"].get(target, "")) == "":
+				if results.has(entry["path"]) and (force or str(entry["map"].get(target, "")) == ""):
 					LText.put_in(entry["map"], target, str(results[entry["path"]])))
 	_update_ai_buttons()
 	_reload(false)  # reselects an item, which clears the status line: say the result after it

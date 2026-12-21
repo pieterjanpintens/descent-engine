@@ -3027,6 +3027,12 @@ msgstr "Na pozadí vytvoří expresivní hlasy pro každou misi této kampaně, 
 msgid "The expressive voices are not installed or switched off (Options > Voice)."
 msgstr "Expresivní hlasy nejsou nainstalované nebo jsou vypnuté (Možnosti > Hlas)."
 
+msgid "Chosen: %s"
+msgstr "Zvoleno: %s"
+
+msgid "Encounter"
+msgstr "Setkání"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d pro %d hráče)"

@@ -465,6 +465,106 @@ var _combat_saved_hint: Label
 var _combat: CombatView
 
 
+# ---------------------------------------------------------------- encounters (Effect.Type.ENCOUNTER)
+
+var _encounter: EncounterView
+## The encounter screen came up (true) or went away (false): the owner hides the hero portraits, the monster cards and the HUD meanwhile.
+signal encounter_shown_changed(shown: bool)
+
+
+## Puts up the full-screen encounter screen (EncounterView) under this dialog: the picture (null = darkness) and the title. It stays
+## up between the pages (also while a message a choice causes is shown over it) until encounter_end().
+func encounter_begin(texture: Texture2D, title: String) -> void:
+	if _encounter == null:
+		_encounter = EncounterView.new()
+		_encounter.picked.connect(func(index: int): _on_button_pressed(index))
+		var parent := get_parent()
+		if parent != null:
+			parent.add_child(_encounter)
+			parent.move_child(_encounter, get_index())  # right under this dialog
+	_encounter.begin(texture, title)
+	encounter_shown_changed.emit(true)
+
+
+## One page of the encounter: its text, and - when there are choices - the question and one line per choice. Returns the index of the
+## chosen line (0 for "Continue" on a page without choices). Read aloud when narration is on; answerable by voice (a choice's name, or
+## "ok" / "continue"). `picture` (not null) crossfades the background to a new picture first. A text too long for the text area is split
+## over several screens like a long message (MessagePages: at paragraphs, else after sentences; voice tags carried over), each with
+## Continue, so nobody scrolls; the question and the choices come on the last one.
+func encounter_page(text: String, question: String, choices: Array[String], picture: Texture2D = null) -> int:
+	if _encounter == null:
+		encounter_begin(null, "")
+	if picture != null:
+		_encounter.set_picture(picture)
+	var pages := MessagePages.split(text, func(page: String) -> bool: return _encounter.fits_text(NarrationMarkup.plain(page, characters)))
+	var none: Array[String] = []
+	for index in pages.size() - 1:
+		await _encounter_screen(pages[index], "", none)
+	return await _encounter_screen(pages[-1] if not pages.is_empty() else "", question, choices)
+
+
+func _encounter_screen(text: String, question: String, choices: Array[String]) -> int:
+	var shown_choices: Array[String] = []
+	for choice in choices:
+		shown_choices.append(NarrationMarkup.plain(choice, characters))
+	_encounter.show_page(NarrationMarkup.plain(text, characters), NarrationMarkup.plain(question, characters), shown_choices)
+	_scrim.visible = false
+	_panel.visible = false
+	mouse_filter = Control.MOUSE_FILTER_IGNORE  # the encounter screen under this one takes the clicks
+	var saved_hint := _hint_label
+	_hint_label = _encounter.hint_label
+	if choices.is_empty():
+		_buttons = [_encounter.continue_button]
+		_set_voice_context("ok")
+	else:
+		_buttons = _encounter.buttons.duplicate()
+		var names: Array[String] = []
+		for choice in choices:
+			names.append(VoiceAnswerParser.option_name(NarrationMarkup.plain(choice, characters, false)).replace("_", " "))
+		_set_voice_context("choice", names)
+	var spoken := text if question == "" else text + "\n\n" + question
+	if spoken.strip_edges() != "":
+		Narrator.speak(spoken, characters)
+	visible = true
+	var result: int = await _closed
+	visible = false
+	_hint_label = saved_hint
+	_panel.visible = true
+	_scrim.visible = true
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	_encounter_last_pick = maxi(result, 0)
+	return _encounter_last_pick
+
+
+## After a choice: it lights up, and a choice with voice tags ([Brynn]...[/Brynn]) is spoken before the story goes on.
+func encounter_answer_chosen(text: String) -> void:
+	if _encounter != null:
+		_encounter.mark_chosen(_encounter_last_pick)
+	if not NarrationMarkup.tag_names(text).is_empty() and Narrator.is_enabled():
+		Narrator.speak(text, characters)
+		while Narrator.speaking:
+			await Narrator.speaking_changed
+	elif is_inside_tree():
+		await get_tree().create_timer(0.35).timeout
+
+
+var _encounter_last_pick := -1  ## the line picked on the last encounter page
+
+
+## Closes the encounter screen and writes what was read and chosen to the quest log (one entry).
+func encounter_end(title: String, log_pages: Array) -> void:
+	if _encounter != null:
+		_encounter.finish()
+		encounter_shown_changed.emit(false)
+	if journal != null and not log_pages.is_empty():
+		journal.add(title, log_pages)
+
+
+## True while an encounter screen is up.
+func encounter_shown() -> bool:
+	return _encounter != null and _encounter.visible
+
+
 func ask_yes_no(text: String, narrate: bool = false) -> bool:
 	_label.text = NarrationMarkup.plain(text, characters)
 	_count_input.visible = false

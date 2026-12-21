@@ -14,3 +14,5 @@
 1076|Generuje w tle ekspresyjne głosy dla każdej misji tej kampanii, aby były gotowe, gdy do nich dotrzesz.
 1077|Ekspresyjne głosy nie są zainstalowane lub są wyłączone (Opcje > Głos).
 P10|%d zdanie jest generowane w tle. Trwa to podczas gry; Opcje > Głos pokazują, ile zostało.|%d zdania są generowane w tle. Trwa to podczas gry; Opcje > Głos pokazują, ile zostało.|%d zdań jest generowanych w tle. Trwa to podczas gry; Opcje > Głos pokazują, ile zostało.
+1078|Wybrano: %s
+1079|Spotkanie

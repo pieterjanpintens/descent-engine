@@ -3027,6 +3027,12 @@ msgstr "在背景為本戰役的每個任務生成富有表現力的語音，等
 msgid "The expressive voices are not installed or switched off (Options > Voice)."
 msgstr "富有表現力的語音未安裝或已關閉（選項 > 語音）。"
 
+msgid "Chosen: %s"
+msgstr "已選擇：%s"
+
+msgid "Encounter"
+msgstr "遭遇"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] "（%d，%d 名玩家時）"

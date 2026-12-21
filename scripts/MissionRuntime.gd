@@ -1487,6 +1487,10 @@ func apply_effect(effect: Effect, hero_name: String = "") -> void:
 		await _flush_world()
 		await _run_question(effect, hero_name)
 		return
+	if effect.type == Effect.Type.ENCOUNTER:
+		await _flush_world()
+		await _run_encounter(effect, hero_name)
+		return
 	if effect.type == Effect.Type.IF_ELSE:
 		await _run_if_else(effect, hero_name)
 		return
@@ -1834,6 +1838,85 @@ func _run_question(effect: Effect, hero_name: String) -> void:
 		await apply_effects(effect.fail_effects, hero_name)
 
 
+## The most pages one encounter shows (a "go to step" loop can never trap the table).
+const MAX_ENCOUNTER_PAGES := 200
+var _in_encounter := 0  ## > 0 while an encounter is on screen (world changes wait until it closes)
+
+
+## Effect.Type.ENCOUNTER: the full-screen narrative event. Walks the effect's steps like a campaign narrative chapter: a step whose
+## conditions do not hold is skipped; its text (and question) is shown with the answers whose conditions hold (none = a page to read on);
+## a chosen answer's effects run AT ONCE (so later steps and answers see the variables it set), then its reply is shown, then the story goes
+## on with the next step, the answer's "go to step" or ends. Board changes the choices cause wait until the encounter closes.
+func _run_encounter(effect: Effect, hero_name: String) -> void:
+	if dialog == null:
+		push_warning("ENCOUNTER effect fired but MissionRuntime.dialog isn't wired - skipped")
+		return
+	var steps := effect.encounter_steps
+	if steps.is_empty():
+		return
+	var title := _format_message(effect.encounter_title, effect.message_variables)
+	var actor := _acting_hero
+	var log_pages: Array = []
+	_in_encounter += 1
+	dialog.encounter_begin(effect.encounter_texture(), title)
+	var index := 0
+	var shown := 0
+	while index < steps.size() and shown < MAX_ENCOUNTER_PAGES:
+		var step: NarrativeStep = steps[index]
+		if not evaluate_conditions(step.conditions):
+			index += 1
+			continue
+		shown += 1
+		var text := _format_message(step.text, effect.message_variables)
+		var offered: Array[NarrativeAnswer] = []
+		var labels: Array[String] = []
+		for answer in step.answers:
+			if evaluate_conditions(answer.conditions):
+				offered.append(answer)
+				var label := _format_message(answer.text, effect.message_variables)
+				labels.append(label if label != "" else str(labels.size() + 1))
+		var question := _format_message(step.question, effect.message_variables) if not offered.is_empty() else ""
+		log_pages.append(LogText.of(func() -> String: return _encounter_log_text(step.text, step.question if not offered.is_empty() else "", effect, actor)))
+		var picture: Texture2D = null
+		if not step.picture.is_empty():
+			var image := Effect.decode_picture(step.picture)
+			picture = ImageTexture.create_from_image(image) if image != null else null
+		var picked: int = await dialog.encounter_page(text, question, labels, picture)
+		if offered.is_empty():
+			index += 1
+			continue
+		var answer: NarrativeAnswer = offered[clampi(picked, 0, offered.size() - 1)]
+		var chosen_text := labels[offered.find(answer)]
+		log_pages.append(LogText.of(func() -> String:
+			return TranslationServer.translate("Chosen: %s") % NarrationMarkup.plain(_format_message(answer.text, effect.message_variables, actor), dialog.characters)))
+		if log_evaluations:
+			print("MissionRuntime._run_encounter: '%s' -> %s" % [title, chosen_text])
+		await dialog.encounter_answer_chosen(chosen_text)
+		await apply_effects(answer.effects, hero_name)
+		var reply := _format_message(answer.reply, effect.message_variables)
+		if reply != "":
+			log_pages.append(LogText.of(func() -> String: return _encounter_log_text(answer.reply, "", effect, actor)))
+			var no_answers: Array[String] = []
+			await dialog.encounter_page(reply, "", no_answers)
+		if answer.ends_narrative:
+			break
+		var target := -1
+		if answer.goto_step_id != "":
+			for i in steps.size():
+				if steps[i].id == answer.goto_step_id:
+					target = i
+		index = target if target >= 0 else index + 1
+	_in_encounter -= 1
+	dialog.encounter_end(title if title != "" else TranslationServer.translate("Encounter"), log_pages)
+
+
+func _encounter_log_text(text: String, question: String, effect: Effect, actor: String) -> String:
+	var page := NarrationMarkup.plain(_format_message(text, effect.message_variables, actor), dialog.characters)
+	if question != "":
+		page += "\n\n" + NarrationMarkup.plain(_format_message(question, effect.message_variables, actor), dialog.characters)
+	return page
+
+
 ## The list form of an Ask Question: one button per option (no Cancel), then the picked option's effects.
 func _run_options(effect: Effect, text: String, hero_name: String) -> void:
 	var labels: Array[String] = []
@@ -2047,6 +2130,8 @@ func has_pending_world() -> bool:
 ## Lets the owner carry out the queued board changes before a dialog effect (see world_flush_requested). Does nothing
 ## without a listener (a throwaway runtime, e.g. CampaignState's) or with nothing queued.
 func _flush_world() -> void:
+	if _in_encounter > 0:
+		return  # an encounter covers the map: what its choices change on the board is set up after it closes
 	if not has_pending_world() or world_flush_requested.get_connections().is_empty():
 		return
 	_world_flushed = false

@@ -92,6 +92,10 @@ static func _count_effect(usage: Dictionary, effect: Effect) -> void:
 	_count_conditions(usage, effect.spawn_wake_conditions)
 	for name in effect.message_variables:
 		_count(usage, name, "read")
+	for step in effect.encounter_steps:
+		_count_conditions(usage, step.conditions)
+		for answer in step.answers:
+			_count_conditions(usage, answer.conditions)
 	match effect.type:
 		Effect.Type.SET_VARIABLE:
 			_count(usage, effect.variable_name, "written")
