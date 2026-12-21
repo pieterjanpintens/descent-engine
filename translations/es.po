@@ -3027,6 +3027,12 @@ msgstr "Genera en segundo plano las voces expresivas de todas las misiones de es
 msgid "The expressive voices are not installed or switched off (Options > Voice)."
 msgstr "Las voces expresivas no están instaladas o están desactivadas (Opciones > Voz)."
 
+msgid "Chosen: %s"
+msgstr "Elegido: %s"
+
+msgid "Encounter"
+msgstr "Encuentro"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d para %d jugador)"

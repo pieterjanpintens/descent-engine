@@ -14,3 +14,5 @@
 1076|Na pozadí vytvoří expresivní hlasy pro každou misi této kampaně, aby byly připravené, až se k nim dostaneš.
 1077|Expresivní hlasy nejsou nainstalované nebo jsou vypnuté (Možnosti > Hlas).
 P10|%d věta se vytváří na pozadí. Pokračuje to během hraní; Možnosti > Hlas ukazují, kolik zbývá.|%d věty se vytvářejí na pozadí. Pokračuje to během hraní; Možnosti > Hlas ukazují, kolik zbývá.|%d vět se vytváří na pozadí. Pokračuje to během hraní; Možnosti > Hlas ukazují, kolik zbývá.
+1078|Zvoleno: %s
+1079|Setkání

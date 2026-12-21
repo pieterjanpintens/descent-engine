@@ -151,6 +151,11 @@ static func condition_places(mission: MissionData, piece_of: Dictionary = {}) ->
 		var branch_what := "its Then part never runs" if effect.type == Effect.Type.IF_ELSE else "it never runs"
 		places.append({"label": what, "conditions": effect.branch_conditions, "piece": -1, "what": branch_what})
 		places.append({"label": what + " (wake-up)", "conditions": effect.spawn_wake_conditions, "piece": -1, "what": "the monsters never wake that way"})
+		for step_number in effect.encounter_steps.size():
+			var step: NarrativeStep = effect.encounter_steps[step_number]
+			places.append({"label": "%s (step %d)" % [what, step_number + 1], "conditions": step.conditions, "piece": -1, "what": "it is never shown"})
+			for answer in step.answers:
+				places.append({"label": "%s (an answer of step %d)" % [what, step_number + 1], "conditions": answer.conditions, "piece": -1, "what": "it is never offered"})
 	for template in mission.collect_monster_templates():
 		places.append({"label": "The spawn conditions of monster \"%s\"" % template.full_name(), "conditions": template.conditions, "piece": -1,
 			"what": "it never spawns"})

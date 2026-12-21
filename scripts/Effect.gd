@@ -78,7 +78,28 @@ enum Type {
 	MONSTER_BOON,
 	MOVE_OBJECT_BY,
 	MOVE_MONSTERS,
+	ENCOUNTER,
 }
+
+## ENCOUNTER (appended, 2026-12-19): an in-mission narrative event shown full screen over a background picture - a little story with
+## pages and choices (the same NarrativeStep / NarrativeAnswer data a campaign's narrative chapter uses: text, an optional question,
+## answers with a reply, conditions and "go to step" branching). Choosing an answer runs its effects at once (any effect, so a choice can
+## set a variable, give loot, spawn monsters...); world changes they cause (stages, spawns, moves) are carried out when the encounter
+## closes, so they happen on the map that is visible again. Texts take hero placeholders and the effect's $1/$2... `message_variables`.
+## See MissionRuntime._run_encounter() and EncounterView.
+@export var encounter_title_texts: Dictionary = {}
+var encounter_title: String:
+	get:
+		return LText.pick(encounter_title_texts)
+	set(value):
+		LText.put(encounter_title_texts, value)
+## The background picture: the image FILE's bytes (a JPG made by the editor when a picture is chosen, at most ENCOUNTER_MAX_SIZE), kept in
+## the mission itself so it is self-contained and travels in shared packages. Empty = a dark background.
+@export var encounter_image: PackedByteArray = PackedByteArray()
+@export var encounter_steps: Array[NarrativeStep] = []
+## Counter behind the steps' ids (encounter_new_step_id()), never reused.
+@export var encounter_next_step: int = 1
+const ENCOUNTER_MAX_SIZE := Vector2i(1920, 1080)
 
 ## MOVE_MONSTERS (appended, 2026-12-13): moves monsters on the board (a push, a trap, a teleport). Which monsters: the filter below (any /
 ## group / spawn area / type / name), and of those `monster_count` at random (blank = all). Relative (`monster_move_absolute` off): by
@@ -418,4 +439,49 @@ func nested_lists() -> Array:
 	var lists: Array = [pass_effects, fail_effects]
 	for answer in answers:
 		lists.append(answer.effects)
+	for step in encounter_steps:
+		for answer in step.answers:
+			lists.append(answer.effects)
 	return lists
+
+
+func encounter_new_step_id() -> String:
+	var step_id := "es_%d" % encounter_next_step
+	encounter_next_step += 1
+	return step_id
+
+
+## The background picture of an encounter as a texture (null when there is none or it cannot be read). Decoded each time it is asked for.
+func encounter_texture() -> Texture2D:
+	var image := decode_picture(encounter_image)
+	return ImageTexture.create_from_image(image) if image != null else null
+
+
+## A picture file's bytes (JPG, PNG or WEBP, told apart by their first bytes) as an Image; null when unreadable or larger than 8192 px.
+static func decode_picture(bytes: PackedByteArray) -> Image:
+	if bytes.size() < 12:
+		return null
+	var image := Image.new()
+	var error := ERR_FILE_UNRECOGNIZED
+	if bytes[0] == 0xFF and bytes[1] == 0xD8:
+		error = image.load_jpg_from_buffer(bytes)
+	elif bytes[0] == 0x89 and bytes[1] == 0x50:
+		error = image.load_png_from_buffer(bytes)
+	elif bytes.slice(0, 4).get_string_from_ascii() == "RIFF" and bytes.slice(8, 12).get_string_from_ascii() == "WEBP":
+		error = image.load_webp_from_buffer(bytes)
+	if error != OK or image.is_empty() or image.get_width() > 8192 or image.get_height() > 8192:
+		return null
+	return image
+
+
+## A picture file on disk made ready for an encounter: scaled down to fit ENCOUNTER_MAX_SIZE and stored as JPG bytes. Empty on failure.
+static func encounter_picture_from_file(path: String) -> PackedByteArray:
+	var image := Image.load_from_file(path)
+	if image == null or image.is_empty() or image.get_width() > 8192 or image.get_height() > 8192:
+		return PackedByteArray()
+	var factor := minf(1.0, minf(float(ENCOUNTER_MAX_SIZE.x) / image.get_width(), float(ENCOUNTER_MAX_SIZE.y) / image.get_height()))
+	if factor < 1.0:
+		image.resize(maxi(1, roundi(image.get_width() * factor)), maxi(1, roundi(image.get_height() * factor)), Image.INTERPOLATE_LANCZOS)
+	if image.detect_alpha() != Image.ALPHA_NONE:
+		image.convert(Image.FORMAT_RGB8)
+	return image.save_jpg_to_buffer(0.86)

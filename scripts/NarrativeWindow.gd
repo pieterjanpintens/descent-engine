@@ -15,9 +15,17 @@ const BANNER_ANSWER := Color(0.17, 0.42, 0.34)
 const SECTION_COLOR := Color(0.95, 0.80, 0.45)
 const HINT_COLOR := Color(0.65, 0.65, 0.7)
 
-var chapter: CampaignChapter
-var campaign: Campaign
+## A CampaignChapter, or an EncounterStory (an Encounter effect's steps): anything with `steps`, `title`, new_step_id(),
+## find_step_index() and ensure_step_ids().
+var chapter: Object
+var campaign: Campaign  ## null when editing an encounter of a mission
 var mark_dirty: Callable
+## Mission editor: every change goes through this (label, mutate) - the editor's undo history - instead of being made in place
+## and then reported with mark_dirty.
+var commit: Callable
+var characters: Array[NarratorCharacter] = []
+## Background for the AI help when there is no campaign (the mission's name).
+var context_name := ""
 var build_conditions: Callable
 var build_effects: Callable
 
@@ -50,11 +58,11 @@ func _ready() -> void:
 	_list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list_scroll.add_child(_list_box)
 	left.add_child(_button("+ Add step", func():
-		var created := NarrativeStep.new()
-		created.id = chapter.new_step_id()
-		chapter.steps.append(created)
-		_selected = chapter.steps.size() - 1
-		_changed()
+		_edit("Add encounter step", func():
+			var created := NarrativeStep.new()
+			created.id = chapter.new_step_id()
+			chapter.steps.append(created)
+			_selected = chapter.steps.size() - 1)
 		refresh()
 	))
 	left.add_child(_button("Close", hide))
@@ -77,10 +85,12 @@ func _ready() -> void:
 	detail_scroll.add_child(_detail)
 
 
-func open_for(p_chapter: CampaignChapter, p_campaign: Campaign, p_mark_dirty: Callable, p_build_conditions: Callable, p_build_effects: Callable) -> void:
+func open_for(p_chapter: Object, p_campaign: Campaign, p_mark_dirty: Callable, p_build_conditions: Callable, p_build_effects: Callable) -> void:
 	chapter = p_chapter
 	campaign = p_campaign
 	mark_dirty = p_mark_dirty
+	if campaign != null:
+		characters = characters
 	build_conditions = p_build_conditions
 	build_effects = p_build_effects
 	_selected = 0
@@ -116,7 +126,7 @@ func _screen_size() -> Vector2i:
 func refresh() -> void:
 	if chapter == null:
 		return
-	title = "Story - %s" % chapter.title
+	title = "Story - %s" % str(chapter.title)
 	_selected = clampi(_selected, 0, maxi(chapter.steps.size() - 1, 0))
 	_rebuild_list()
 	_rebuild_detail()
@@ -125,6 +135,15 @@ func refresh() -> void:
 func _changed() -> void:
 	if mark_dirty.is_valid():
 		mark_dirty.call()
+
+
+## One change to the story: through `commit` (an undo step) when there is one, else made here and reported with mark_dirty.
+func _edit(label: String, mutate: Callable) -> void:
+	if commit.is_valid():
+		commit.call(label, mutate)
+	else:
+		mutate.call()
+		_changed()
 
 
 # ---------------------------------------------------------------- the step list
@@ -136,8 +155,8 @@ func _rebuild_list() -> void:
 	if chapter.steps.is_empty():
 		_list_box.add_child(_hint("No steps yet - add one."))
 	for i in chapter.steps.size():
-		var step := chapter.steps[i]
-		var summary := NarrationMarkup.plain(step.text, campaign.characters).replace("\n", " ").strip_edges()
+		var step: NarrativeStep = chapter.steps[i]
+		var summary := NarrationMarkup.plain(step.text, characters).replace("\n", " ").strip_edges()
 		if summary.length() > 34:
 			summary = summary.substr(0, 34) + "…"
 		if summary == "":
@@ -145,13 +164,15 @@ func _rebuild_list() -> void:
 		var extra := ""
 		if not step.answers.is_empty():
 			extra = "  ?%d" % step.answers.size()
+		if not step.picture.is_empty():
+			extra += "  🖼"  # this step switches the background picture
 		var button := Button.new()
 		button.text = "%s%d. %s%s" % ["▶ " if i == _selected else "", i + 1, summary, extra]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.clip_text = true
 		button.toggle_mode = true
 		button.button_pressed = i == _selected
-		var index := i
+		var index: int = i
 		button.pressed.connect(func():
 			_selected = index
 			refresh()
@@ -172,7 +193,7 @@ func _rebuild_detail() -> void:
 		_detail.add_child(_hint("Add a step on the left to start the story."))
 		return
 	var index := _selected
-	var step := chapter.steps[index]
+	var step: NarrativeStep = chapter.steps[index]
 
 	# --- banner with the step's own actions (in the fixed header: the title gives way, the buttons never fall off)
 	var banner_row := _header
@@ -184,18 +205,23 @@ func _rebuild_detail() -> void:
 	down.disabled = index == chapter.steps.size() - 1
 	banner_row.add_child(down)
 	banner_row.add_child(_button("✕ Delete step", func():
-		_forget_goto_to(step.id)
-		chapter.steps.remove_at(index)
-		_changed()
+		_edit("Delete step", func():
+			_forget_goto_to(step.id)
+			chapter.steps.remove_at(index))
 		refresh()
 	))
+
+	# --- encounters: the step's own background picture
+	if chapter is EncounterStory:
+		_detail.add_child(_section("Background picture (optional)", "Shown from this step on, fading over the picture before. Empty = the picture that is showing stays."))
+		_detail.add_child(_picture_row(step))
 
 	# --- 1 story
 	_detail.add_child(_section("1 · Story", "What the party reads. Put words in [Name]...[/Name] to give them to a character's voice; text in (round brackets) is shown but never spoken."))
 	var text_edit := _text_edit(190, step.text, "The story the party reads...")
 	text_edit.text_changed.connect(func():
-		step.text = text_edit.text
-		_changed()
+		var typed := text_edit.text
+		_edit("Edit step text", func(): step.text = typed)
 		_rebuild_list()
 	)
 	_detail.add_child(text_edit)
@@ -204,12 +230,12 @@ func _rebuild_detail() -> void:
 	_detail.add_child(_section("2 · Question (optional)", "Shown under the story when the step has answers."))
 	var question_edit := _text_edit(80, step.question, "e.g. What do you tell the guards?")
 	question_edit.text_changed.connect(func():
-		step.question = question_edit.text
-		_changed()
+		var typed := question_edit.text
+		_edit("Edit step question", func(): step.question = typed)
 	)
 	_detail.add_child(question_edit)
 	var story_targets: Array[TextEdit] = [text_edit, question_edit]
-	_detail.add_child(NarrationHighlight.legend(story_targets, campaign.characters))
+	_detail.add_child(NarrationHighlight.legend(story_targets, characters))
 
 	# --- 3 conditions
 	_detail.add_child(_section("3 · Show this step only when…", "Empty = always shown. Counts what was answered earlier in this story."))
@@ -220,8 +246,7 @@ func _rebuild_detail() -> void:
 	for k in step.answers.size():
 		_detail.add_child(_build_answer(step, step.answers[k], k))
 	_detail.add_child(_button("+ Add answer", func():
-		step.answers.append(NarrativeAnswer.new())
-		_changed()
+		_edit("Add answer", func(): step.answers.append(NarrativeAnswer.new()))
 		refresh()
 	))
 
@@ -241,8 +266,7 @@ func _build_answer(step: NarrativeStep, answer: NarrativeAnswer, k: int) -> Cont
 	var head := HBoxContainer.new()
 	head.add_child(_banner("ANSWER %d" % (k + 1), BANNER_ANSWER, 18, true))
 	head.add_child(_button("✕ Delete answer", func():
-		step.answers.erase(answer)
-		_changed()
+		_edit("Delete answer", func(): step.answers.erase(answer))
 		refresh()
 	))
 	box.add_child(head)
@@ -250,20 +274,20 @@ func _build_answer(step: NarrativeStep, answer: NarrativeAnswer, k: int) -> Cont
 	box.add_child(_sub("What the players choose", "Voice tags make the chosen answer be spoken, e.g. [Chance](Lie) No, I have not seen that man.[/Chance]"))
 	var text_edit := _text_edit(64, answer.text, "The answer as the players read it...")
 	text_edit.text_changed.connect(func():
-		answer.text = text_edit.text
-		_changed()
+		var typed := text_edit.text
+		_edit("Edit answer text", func(): answer.text = typed)
 	)
 	box.add_child(text_edit)
 
 	box.add_child(_sub("Reply (optional)", "Shown after this answer is chosen."))
 	var reply_edit := _text_edit(90, answer.reply, "What happens / is said next...")
 	reply_edit.text_changed.connect(func():
-		answer.reply = reply_edit.text
-		_changed()
+		var typed := reply_edit.text
+		_edit("Edit answer reply", func(): answer.reply = typed)
 	)
 	box.add_child(reply_edit)
 	var targets: Array[TextEdit] = [text_edit, reply_edit]
-	box.add_child(NarrationHighlight.legend(targets, campaign.characters))
+	box.add_child(NarrationHighlight.legend(targets, characters))
 
 	box.add_child(_sub("Offered only when…", "Empty = always offered."))
 	build_conditions.call("", answer.conditions, box, refresh)
@@ -273,6 +297,51 @@ func _build_answer(step: NarrativeStep, answer: NarrativeAnswer, k: int) -> Cont
 	box.add_child(_sub("After this answer", "Branching: carry on with the next step, jump to another step, or end the story."))
 	box.add_child(_build_after_picker(answer))
 	return frame
+
+
+var _picture_dialog: FileDialog
+var _picture_step: NarrativeStep
+
+
+## Thumbnail + "Choose picture…" + "Remove" for an encounter step's picture (stored in the mission, scaled down like the encounter's own).
+func _picture_row(step: NarrativeStep) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var thumbnail := TextureRect.new()
+	thumbnail.custom_minimum_size = Vector2(160, 90)
+	thumbnail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	thumbnail.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	var image := Effect.decode_picture(step.picture)
+	thumbnail.texture = ImageTexture.create_from_image(image) if image != null else null
+	row.add_child(thumbnail)
+	if image == null:
+		row.add_child(_hint("(keeps the picture shown before)"))
+	row.add_child(_button("Choose picture…", func():
+		if _picture_dialog == null:
+			_picture_dialog = FileDialog.new()
+			_picture_dialog.title = "Choose the background picture of this step"
+			_picture_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+			_picture_dialog.access = FileDialog.ACCESS_FILESYSTEM
+			_picture_dialog.filters = PackedStringArray(["*.png, *.jpg, *.jpeg, *.webp ; Images"])
+			_picture_dialog.file_selected.connect(func(path: String):
+				var bytes := Effect.encounter_picture_from_file(path)
+				if bytes.is_empty():
+					OS.alert("That picture could not be read (or is larger than 8192 pixels).", "Step picture")
+					return
+				var target := _picture_step
+				_edit("Set step picture", func(): target.picture = bytes)
+				refresh())
+			add_child(_picture_dialog)
+		_picture_step = step
+		_picture_dialog.popup_centered_ratio(0.6)
+	))
+	var remove := _button("Remove", func():
+		_edit("Remove step picture", func(): step.picture = PackedByteArray())
+		refresh()
+	)
+	remove.disabled = image == null
+	row.add_child(remove)
+	return row
 
 
 ## Next step / Go to step… (+ which) / End the story - stored as goto_step_id and ends_narrative (never both).
@@ -288,27 +357,26 @@ func _build_after_picker(answer: NarrativeAnswer) -> Control:
 	var target := OptionButton.new()
 	target.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for i in chapter.steps.size():
-		var label := NarrationMarkup.plain(chapter.steps[i].text, campaign.characters).replace("\n", " ").strip_edges()
+		var label := NarrationMarkup.plain(chapter.steps[i].text, characters).replace("\n", " ").strip_edges()
 		if label.length() > 40:
 			label = label.substr(0, 40) + "…"
 		target.add_item("Step %d: %s" % [i + 1, label if label != "" else "(empty)"], i)
-	var target_index := chapter.find_step_index(answer.goto_step_id)
+	var target_index: int = chapter.find_step_index(answer.goto_step_id)
 	target.select(target_index)  # -1 (blank) when the step no longer exists
 	target.visible = current == 1
 	row.add_child(target)
 	mode.item_selected.connect(func(index: int):
-		answer.ends_narrative = index == 2
-		if index == 1:
-			if chapter.find_step_index(answer.goto_step_id) == -1 and not chapter.steps.is_empty():
-				answer.goto_step_id = chapter.steps[0].id
-		else:
-			answer.goto_step_id = ""
-		_changed()
+		_edit("Edit answer branching", func():
+			answer.ends_narrative = index == 2
+			if index == 1:
+				if chapter.find_step_index(answer.goto_step_id) == -1 and not chapter.steps.is_empty():
+					answer.goto_step_id = chapter.steps[0].id
+			else:
+				answer.goto_step_id = "")
 		refresh()
 	)
 	target.item_selected.connect(func(index: int):
-		answer.goto_step_id = chapter.steps[index].id
-		_changed()
+		_edit("Edit answer branching", func(): answer.goto_step_id = chapter.steps[index].id)
 	)
 	return row
 
@@ -325,11 +393,11 @@ func _move_step(index: int, delta: int) -> void:
 	var other := index + delta
 	if other < 0 or other >= chapter.steps.size():
 		return
-	var moved := chapter.steps[index]
-	chapter.steps[index] = chapter.steps[other]
-	chapter.steps[other] = moved
+	_edit("Move step", func():
+		var moved: NarrativeStep = chapter.steps[index]
+		chapter.steps[index] = chapter.steps[other]
+		chapter.steps[other] = moved)
 	_selected = other
-	_changed()
 	refresh()
 
 
@@ -405,18 +473,22 @@ func _text_edit(height: float, text: String, placeholder: String) -> TextEdit:
 	edit.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	edit.text = text
 	edit.placeholder_text = placeholder
-	NarrationHighlight.apply(edit, campaign.characters)
-	AiAssist.attach(edit, _ai_context, campaign.characters)  # only visible when the author switched AI help on in Options
-	SpeechDictation.attach(edit, campaign.characters)  # only visible when voice is set up (Options > Voice)
+	NarrationHighlight.apply(edit, characters)
+	AiAssist.attach(edit, _ai_context, characters)  # only visible when the author switched AI help on in Options
+	SpeechDictation.attach(edit, characters)  # only visible when voice is set up (Options > Voice)
 	return edit
 
 
 ## Where the text being written sits - given to the AI help as background.
 func _ai_context() -> String:
-	var lines: Array[String] = ["Campaign: " + campaign.campaign_name]
-	if campaign.intro != "":
-		lines.append("Campaign introduction: " + campaign.intro.left(600))
-	lines.append("Chapter: " + chapter.title)
+	var lines: Array[String] = []
+	if campaign != null:
+		lines.append("Campaign: " + campaign.campaign_name)
+		if campaign.intro != "":
+			lines.append("Campaign introduction: " + campaign.intro.left(600))
+	else:
+		lines.append("Mission: " + context_name)
+	lines.append(("Chapter: " if campaign != null else "Encounter: ") + str(chapter.title))
 	if _selected >= 0 and _selected < chapter.steps.size():
 		var step: NarrativeStep = chapter.steps[_selected]
 		if step.text != "":

@@ -3027,6 +3027,12 @@ msgstr "Maakt op de achtergrond de expressieve stemmen voor elke missie van deze
 msgid "The expressive voices are not installed or switched off (Options > Voice)."
 msgstr "De expressieve stemmen zijn niet geïnstalleerd of staan uit (Opties > Stem)."
 
+msgid "Chosen: %s"
+msgstr "Gekozen: %s"
+
+msgid "Encounter"
+msgstr "Ontmoeting"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d voor %d speler)"

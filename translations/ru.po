@@ -3027,6 +3027,12 @@ msgstr "Озвучивает в фоне выразительными голос
 msgid "The expressive voices are not installed or switched off (Options > Voice)."
 msgstr "Выразительные голоса не установлены или выключены (Настройки > Голос)."
 
+msgid "Chosen: %s"
+msgstr "Выбрано: %s"
+
+msgid "Encounter"
+msgstr "Встреча"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d для %d игрока)"

@@ -1075,6 +1075,8 @@
 1075|Prepare all voices
 1076|Render the expressive voices for every mission of this campaign in the background, so they are ready when you get there.
 1077|The expressive voices are not installed or switched off (Options > Voice).
+1078|Chosen: %s
+1079|Encounter
 P1| (%d for %d player)| (%d for %d players)
 P2|+%d success|+%d successes
 P3|lost %d status, %d damage|lost %d statuses, %d damage

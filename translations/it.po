@@ -3027,6 +3027,12 @@ msgstr "Genera in background le voci espressive di tutte le missioni di questa c
 msgid "The expressive voices are not installed or switched off (Options > Voice)."
 msgstr "Le voci espressive non sono installate o sono disattivate (Opzioni > Voce)."
 
+msgid "Chosen: %s"
+msgstr "Scelta: %s"
+
+msgid "Encounter"
+msgstr "Incontro"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d per %d giocatore)"

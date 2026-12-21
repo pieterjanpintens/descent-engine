@@ -14,3 +14,5 @@
 1076|A háttérben elkészíti a kampány minden küldetésének kifejező hangjait, hogy készen álljanak, mire odaérsz.
 1077|A kifejező hangok nincsenek telepítve vagy ki vannak kapcsolva (Beállítások > Hang).
 P10|%d mondat készül a háttérben. Játék közben is folytatódik; a Beállítások > Hang mutatja, mennyi van hátra.|%d mondat készül a háttérben. Játék közben is folytatódik; a Beállítások > Hang mutatja, mennyi van hátra.
+1078|Választás: %s
+1079|Találkozás

@@ -75,3 +75,4 @@ SetupAssistant
 HeroGrowthDialog
 MonsterTurnView
 VoicePrepScreen
+EncounterView

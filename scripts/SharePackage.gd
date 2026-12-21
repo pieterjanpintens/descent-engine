@@ -336,7 +336,7 @@ static func validate_resource_text(text: String, expected_class: String) -> Arra
 				if seen_header:
 					problems.append("a second file header (line %d)." % line_number)
 				seen_header = true
-				if attributes.get("type", "") != "Resource" or attributes.get("script_class", "") != expected_class or attributes.get("format", "") != "3":
+				if attributes.get("type", "") != "Resource" or attributes.get("script_class", "") != expected_class or not ["3", "4"].has(attributes.get("format", "")):  # 4 = with packed arrays in base64 (an encounter's picture)
 					problems.append("this is not a %s file." % expected_class)
 			"ext_resource":
 				if attributes.get("type", "") != "Script":

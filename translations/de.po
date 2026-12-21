@@ -3027,6 +3027,12 @@ msgstr "Erzeugt im Hintergrund die ausdrucksstarken Stimmen für jede Mission di
 msgid "The expressive voices are not installed or switched off (Options > Voice)."
 msgstr "Die ausdrucksstarken Stimmen sind nicht installiert oder ausgeschaltet (Optionen > Stimme)."
 
+msgid "Chosen: %s"
+msgstr "Gewählt: %s"
+
+msgid "Encounter"
+msgstr "Begegnung"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d für %d Spieler)"
