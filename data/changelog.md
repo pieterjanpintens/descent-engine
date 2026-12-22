@@ -1,4 +1,4 @@
-﻿## Next version
+﻿## v0.0.112 - 2026-12-22
 - New and optional: the Overlord. A player can play against the heroes with a hand of cards, one per round, chosen on their own phone where nobody else can see it (same Wi-Fi, nothing to install). Or let the app play the cards. Choose it on the party screen; the default is nobody.
 - Overlord cards are played face down and turned over later in the round. Regroup takes all played cards back; as the last card in the hand it lets the overlord play another card at once.
 - Before the mission the overlord chooses up to 7 cards. Cards cost XP: the overlord has 7 XP plus the XP of the party, so stronger cards come within reach as the heroes grow.
