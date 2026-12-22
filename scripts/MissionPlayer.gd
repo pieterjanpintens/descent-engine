@@ -259,6 +259,7 @@ func _ready() -> void:
 		player_roster.assign(remembered["roster"])
 		player_weapons = remembered["weapons"].duplicate(true)
 		player_trinkets = remembered.get("trinkets", {}).duplicate(true)
+		overlord_mode = DebugSession.overlord_mode()
 	else:
 		# Hero/weapon selection: nothing but the dialog - no ground, no view buttons.
 		_set_ground_decor_visible(false)
@@ -267,6 +268,7 @@ func _ready() -> void:
 			var campaign_state := CampaignIO.load_state(GameState.campaign_folder, GameState.campaign_save)
 			if campaign_state != null:
 				embark_dialog.restrict_to_owned = true
+				embark_dialog.overlord_mode = campaign_state.overlord_mode
 				embark_dialog.owned_attachments = campaign_state.owned_attachments.duplicate()
 				embark_dialog.owned_runes = campaign_state.owned_runes.duplicate()
 				embark_dialog.owned_weapons = campaign_state.owned_weapons.duplicate()
@@ -280,7 +282,11 @@ func _ready() -> void:
 		embark_dialog.difficulty = GameState.campaign_difficulty if GameState.campaign_folder != "" else PlayerSettings.mission_difficulty
 		embark_dialog.offer_track_positions = GameState.campaign_folder != "" or DebugSession.active()
 		embark_dialog.track_positions = DebugSession.track() if DebugSession.active() and GameState.campaign_folder == "" else GameState.campaign_track_positions
+		if DebugSession.active() and GameState.campaign_folder == "":
+			embark_dialog.overlord_mode = DebugSession.overlord_mode()
 		player_roster = await embark_dialog.ask_roster(mission)
+		overlord_mode = embark_dialog.overlord_mode
+		_store_overlord_mode(overlord_mode)
 		_store_difficulty(embark_dialog.difficulty)  # the one place to change it: at embark time, not during the mission
 		if GameState.campaign_folder != "":
 			_store_track_positions(embark_dialog.track_positions)  # the same for monster movement
@@ -468,6 +474,9 @@ func _ready() -> void:
 
 	if not DebugSession.skipping():
 		await VoicePrepScreen.wait_for(dialog.get_parent(), voice_first)  # expressive voices: the first stage's lines rendered before it starts
+	if resume_save != null and not resume_save.overlord.is_empty():
+		overlord_mode = int(resume_save.overlord.get("mode", Overlord.Mode.OFF))
+	await _start_overlord(resume_save.overlord if resume_save != null else {})
 	if resume_save == null:
 		# Before players are placed, tell the table what physical pieces the
 		# starting room needs and reveal it - see show_stage(). Whichever
@@ -555,6 +564,7 @@ func _build_save(snapshot: bool) -> SaveGame:
 		monster_dicts.append(monster.to_dict())
 	save.monsters = monster_dicts
 	save.track_positions = _runtime.track_positions
+	save.overlord = _overlord.to_dict() if _overlord != null else {}
 	save.hero_positions = _runtime.hero_positions_state()
 	save.camera_calibrations = _camera_calibrations.duplicate(true)
 	save.hero_attacks_made = _runtime.hero_attacks_made.duplicate()
@@ -1235,6 +1245,110 @@ func _store_track_positions(on: bool) -> void:
 		CampaignIO.save_state(campaign_state)
 
 
+func _store_overlord_mode(value: int) -> void:
+	var campaign_state := _live_campaign_state() if GameState.campaign_folder != "" else null
+	if campaign_state != null:
+		if campaign_state.overlord_mode != value:
+			campaign_state.overlord_mode = value
+			CampaignIO.save_state(campaign_state)
+	elif DebugSession.active():
+		DebugSession.set_overlord_mode(value)
+
+
+# ---------------------------------------------------------------- the overlord (optional, see Overlord)
+
+var overlord_mode: int = Overlord.Mode.OFF
+var _overlord: Overlord  ## null = nobody plays the overlord
+var _overlord_server: OverlordServer
+
+
+func _start_overlord(saved: Dictionary) -> void:
+	if overlord_mode == Overlord.Mode.OFF:
+		_runtime.set_variable("overlord_available", false)  # (a save may say otherwise)
+		return
+	_overlord = Overlord.new(overlord_mode, _runtime, player_roster)
+	if not saved.is_empty():
+		_overlord.load_dict(saved)
+	else:
+		_overlord.xp += mission.overlord_xp + (_campaign_state.experience if _campaign_state != null else 0)
+	if overlord_mode != Overlord.Mode.PLAYER:
+		if saved.is_empty():
+			await _overlord.prepare_hand()
+		return
+	_overlord_server = OverlordServer.new()
+	_overlord_server.overlord = _overlord
+	add_child(_overlord_server)
+	if not _overlord_server.start():
+		await dialog.ask_ok("The overlord's page could not be opened. The app plays the overlord this time.")
+		_overlord_to_app()
+		if saved.is_empty():
+			await _overlord.prepare_hand()
+		return
+	hud.overlord_button.visible = true
+	hud.open_overlord_phone = _open_overlord_phone
+	await _connect_overlord()
+	if _overlord != null and saved.is_empty():
+		await _overlord.prepare_hand()
+
+
+## Shows the address and the code until the overlord's phone is there. Whoever waits in vain can let the app play or go without.
+func _connect_overlord() -> void:
+	var close := func(): dialog.close_with(-2)
+	_overlord_server.joined.connect(close)
+	var answer := await dialog.ask_choice(_overlord_address_text(), [tr("Let the app play the overlord"), tr("Play without an overlord")], [], false)
+	_overlord_server.joined.disconnect(close)
+	if answer == 0:
+		_overlord_to_app()
+	elif answer == 1:
+		_overlord_to_app()
+		_overlord.stop()
+		_overlord = null
+
+
+func _overlord_address_text() -> String:
+	var addresses := _overlord_server.addresses()
+	var text := tr("The overlord needs a phone on the same Wi-Fi as this computer. Open this address in its browser:") + "\n\n"
+	text += ("\n" + tr("or") + " ").join(addresses) if not addresses.is_empty() else tr("(no network found)")
+	if _overlord_server.is_taken():
+		return text + "\n\n" + tr("The phone that was the overlord before goes on by itself. For another phone: Gear menu > Overlord phone.")
+	return text + "\n\n" + tr("Code: %s") % _overlord_server.code() + "\n\n" + tr("If the phone cannot open it, allow the app in this computer's firewall.")
+
+
+## The phone's part is over: the app chooses the cards from now on.
+func _overlord_to_app() -> void:
+	overlord_mode = Overlord.Mode.APP
+	_overlord.mode = Overlord.Mode.APP
+	hud.overlord_button.visible = false
+	_overlord_server.queue_free()
+	_overlord_server = null
+
+
+## Gear menu > Overlord phone: another phone, or the same one that lost its place.
+func _open_overlord_phone() -> void:
+	if dialog.visible or _overlord_server == null:
+		return
+	if await dialog.ask_yes_no(tr("Give the overlord's place to another phone? The phone that has it now is out.")):
+		_overlord_server.new_code()
+		await _connect_overlord()
+
+
+## Before the heroes move: the overlord plays a card face down (or none).
+func _overlord_turn() -> void:
+	if _overlord == null:
+		return
+	_overlord.begin_turn()
+	await _overlord.choose()
+	await _overlord.tell_regroup()
+	await _overlord_reveal(Overlord.Moment.NOW)
+
+
+## Turns the overlord's card over when this is its moment.
+func _overlord_reveal(moment: int) -> void:
+	if _overlord != null:
+		await _overlord.resolve(moment)
+		await drain_world_queues()
+
+
 ## The phase label sits right under the objective label, however many lines that has (the optional objectives made it longer than the fixed slot
 ## the label used to have, so the two overlapped).
 func _place_phase_label() -> void:
@@ -1767,6 +1881,7 @@ func _add_bounding_box() -> void:
 
 
 func _enter_player_phase() -> void:
+	await _overlord_turn()
 	if not await _advance_to(RoundCheckpoint.Checkpoint.PLAYER_PHASE):
 		return
 	_show_player_phase_ui()
@@ -1794,7 +1909,7 @@ func _show_player_phase_ui() -> void:
 	if not DebugSession.skipping():
 		phase_banner.show_phase("Player Phase", PLAYER_PHASE_COLOR, PhaseSounds.player_phase())
 	hud.set_save_enabled(true)  # redundant after _advance_to() itself, but this is resume's only path here
-	phase_label.text = "Player phase"
+	phase_label.text = tr("Player phase - the overlord has played a card") if _overlord != null and _overlord.face_down != "" else tr("Player phase")
 	darkness_overlay.visible = false
 	end_phase_button.visible = true
 	end_phase_button.disabled = false
@@ -1830,6 +1945,8 @@ func _run_darkness_and_loop() -> void:
 	if not await _advance_to(RoundCheckpoint.Checkpoint.AFTER_PLAYER_PHASE):
 		return
 
+	await _overlord_reveal(Overlord.Moment.PLAYER_END)
+
 	if not await _advance_to(RoundCheckpoint.Checkpoint.BEFORE_DARKNESS_PHASE):
 		return
 
@@ -1848,6 +1965,7 @@ func _run_darkness_and_loop() -> void:
 	await _flush_wake_notices()
 	# Start of the monster phase: Afflicted monsters take their affliction damage.
 	await _apply_affliction()
+	await _overlord_reveal(Overlord.Moment.MONSTER_START)
 	# Every live monster takes its turn (picks a target, attacks). With none alive a
 	# short pause stands in so the phase change is still visible.
 	if _runtime.monsters.is_empty():
@@ -1865,6 +1983,8 @@ func _run_darkness_and_loop() -> void:
 
 	# End of the monster phase: conditions only last a round (Doomed ones keep the rest).
 	_runtime.end_monster_phase_conditions()
+	if _overlord != null:
+		_overlord.end_round()
 
 	if not await _advance_to(RoundCheckpoint.Checkpoint.AFTER_DARKNESS_PHASE):
 		return

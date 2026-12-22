@@ -50,6 +50,7 @@ const BUILTIN_TYPES := {
 	"active_hero": MissionVariable.Type.STRING,  ## the hero whose action's effects are running (nobody: hero 1), read-only - for conditions and $1 in texts
 	"other_hero": MissionVariable.Type.STRING,  ## a hero who is not the active hero (HeroTags: the first in hero-number order; nobody acting: hero 2), read-only
 	"ai_bot": MissionVariable.Type.BOOL,  ## true only while the editors' story bot plays (StoryBot): lets a mission make puzzles easier for it; read-only, false in real play
+	"overlord_available": MissionVariable.Type.BOOL,  ## somebody (a player or the app) plays the overlord in this game (Overlord); read-only
 }
 
 ## Built-ins an Effect MAY write (the rest are runtime-owned). `affliction_damage`
@@ -104,6 +105,7 @@ func _init(p_mission: MissionData) -> void:
 	_variables["monsters_on_the_map"] = 0
 	_variables["party_wounds"] = 0
 	_variables["ai_bot"] = false
+	_variables["overlord_available"] = false
 	_variables["active_hero"] = ""
 	_variables["other_hero"] = ""
 	monsters_changed.connect(_sync_monster_count)  # every spawn, defeat, restore and clear goes through this signal
@@ -179,6 +181,8 @@ func get_variables_state() -> Dictionary:
 
 func load_variables_state(state: Dictionary) -> void:
 	_variables = state.duplicate()
+	if not _variables.has("overlord_available"):
+		_variables["overlord_available"] = false
 	if not _variables.has("ai_bot"):  # a save from before the variable existed
 		_variables["ai_bot"] = false
 	_sync_monster_count()
@@ -453,6 +457,10 @@ var monsters: Array[RuntimeMonster] = []
 var _next_monster_number: int = 1
 var _next_spawn_batch: int = 1
 signal monsters_changed
+## An Overlord Cards effect fired; the Overlord (if there is one) listens.
+signal overlord_cards_changed(added: Array[String], removed: Array[String])
+## The Overlord, when somebody plays it (weak: it holds this runtime). The read-only variable overlord_available says the same to a mission.
+var overlord_ref: WeakRef
 ## Asked right before an effect that shows a dialog (message, test, question, loot) while board changes from earlier
 ## effects of the same list are still queued (a Show Stage, a spawn...): the owner with scene access (MissionPlayer)
 ## carries them out and calls mark_world_flushed(), so the effects happen in the order they are listed.
@@ -827,13 +835,16 @@ static func selects_monster(trigger: MissionTrigger, monster: RuntimeMonster) ->
 
 ## Effect.Type.MONSTER_TARGET: the matching monsters get the effect's rule in front of their own (or lose it again when the kind is -1).
 func _set_monster_target(effect: Effect) -> void:
+	var hero_slot := effect.target_hero_slot if effect.target_hero_slot >= 0 else HeroCatalog.HERO_NAMES.find(_acting_hero)
+	if effect.target_rule_kind == TargetRule.Kind.FIXED_HERO and hero_slot < 0:
+		return  # "the acting hero" and nobody is acting
 	for monster in monsters_matching(effect):
 		if effect.target_rule_kind < 0:
 			monster.forced_target_rule = null
 		else:
 			var rule := TargetRule.new()
 			rule.kind = effect.target_rule_kind as TargetRule.Kind
-			rule.hero_slot = effect.target_hero_slot
+			rule.hero_slot = maxi(hero_slot, 0)
 			monster.forced_target_rule = rule
 
 
@@ -894,6 +905,8 @@ func _apply_to_monsters(effect: Effect) -> PackedStringArray:
 			monster.damage_round_bonus += amount
 		elif boon == Effect.MonsterBoon.SPEED:
 			monster.speed_round_bonus += amount
+		elif boon == Effect.MonsterBoon.DEFENSE:
+			monster.defense_round_bonus += amount
 		elif boon == Effect.MonsterBoon.HEAL:
 			record["healed"] = heal_monster(monster, amount)
 			record["hitpoints"] = monster.hitpoints
@@ -908,6 +921,8 @@ func _apply_to_monsters(effect: Effect) -> PackedStringArray:
 				lines.append(TranslationServer.translate("%s deals %d extra damage until the end of the round.") % [who, amount])
 			elif boon == Effect.MonsterBoon.SPEED:
 				lines.append(TranslationServer.translate("%s has %d extra speed until the end of the round.") % [who, amount])
+			elif boon == Effect.MonsterBoon.DEFENSE:
+				lines.append(TranslationServer.translate("%s has %d extra defense until the end of the round.") % [who, amount])
 			elif boon == Effect.MonsterBoon.HEAL:
 				lines.append(TranslationServer.translate("%s recovers %d hitpoints (now %d).") % [who, record["healed"], record["hitpoints"]])
 			elif not damage:
@@ -1049,6 +1064,8 @@ func mark_spawn_batch(spawned: Array[RuntimeMonster], request: Dictionary) -> vo
 		monster.spawn_batch = batch
 		monster.spawn_group_id = str(request.get("group_id", ""))
 		monster.spawn_area_id = str(request.get("spawn_id", ""))
+		if request.has("health_percent"):  # (Dark Resurrection)
+			monster.hitpoints = maxi(1, ceili(monster.max_hitpoints * int(request["health_percent"]) / 100.0))
 		monster.unaware = bool(request.get("unaware", false))
 		if monster.unaware:
 			monster.wake_on_attack = bool(request.get("wake_on_attack", true))
@@ -1536,6 +1553,22 @@ func apply_effect(effect: Effect, hero_name: String = "") -> void:
 	if effect.type == Effect.Type.MONSTER_TARGET:
 		_set_monster_target(effect)
 		return
+	if effect.type == Effect.Type.OVERLORD_NEW_HAND:
+		var preparer: Overlord = overlord_ref.get_ref() if overlord_ref != null else null
+		if preparer != null:
+			await _flush_world()
+			await preparer.new_hand()
+		return
+	if effect.type == Effect.Type.OVERLORD_PLAY:
+		var overlord: Overlord = overlord_ref.get_ref() if overlord_ref != null else null
+		if overlord != null:
+			await _flush_world()  # a stage or monsters listed before this are on the table first
+			await overlord.play_extra(effect.overlord_card_type)
+			_test_cancelled = false  # a cancelled test of the card does not stop the effects it interrupted
+		return
+	if effect.type == Effect.Type.OVERLORD_CARDS:
+		overlord_cards_changed.emit(effect.overlord_add, effect.overlord_remove)
+		return
 	if effect.type == Effect.Type.MOVE_MONSTERS:
 		await _move_monsters(effect)
 		return
@@ -1778,6 +1811,7 @@ func _fill_variables(template: String, variable_names: Array[String]) -> String:
 var _test_cancelled := false
 var _effect_depth := 0
 var last_chain_cancelled := false
+var last_test_successes := -1  ## what the last Test counted (with a Lucky Charm); Overlord's Tripwire reads it
 var last_action_cancelled := false  ## the last fire_prop_action() was cancelled at a Test (callers skip feat counting / boons)
 
 
@@ -1799,6 +1833,7 @@ func _run_test(effect: Effect, hero_name: String) -> void:
 		successes += lucky
 		await dialog.ask_ok(func() -> String: return tr_n("Lucky Charm: %d extra success is added to %s's result.", "Lucky Charm: %d extra successes are added to %s's result.", lucky) % [lucky, hero_name], true, false, "Lucky Charm")
 
+	last_test_successes = successes
 	if effect.accumulate_variable_name != "":
 		_accumulate(effect.accumulate_variable_name, successes)
 

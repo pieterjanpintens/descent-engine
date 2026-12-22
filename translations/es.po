@@ -3033,6 +3033,348 @@ msgstr "Elegido: %s"
 msgid "Encounter"
 msgstr "Encuentro"
 
+msgid "%s is caught by the tripwire and suffers %d damage."
+msgstr "%s cae en la trampa de cable y sufre %d de daño."
+
+msgid "%s jumps clear of the tripwire."
+msgstr "%s esquiva la trampa de cable de un salto."
+
+msgid "(no network found)"
+msgstr "(no se ha encontrado ninguna red)"
+
+msgid "A player, on their phone"
+msgstr "Un jugador, en su teléfono"
+
+msgid "All cards are back. You may play another card at once."
+msgstr "Has recuperado todas las cartas. Puedes jugar otra carta ahora mismo."
+
+msgid "All monsters of one type have %d extra speed this round."
+msgstr "Todos los monstruos de un tipo tienen %d de velocidad adicional esta ronda."
+
+msgid "Already played"
+msgstr "Ya jugada"
+
+msgid "Another phone is already the overlord. In the game: Gear menu > Overlord phone gives a new code."
+msgstr "Otro teléfono ya es el señor supremo. En el juego: menú de engranaje > Teléfono del señor supremo da un código nuevo."
+
+msgid "Bloodlust"
+msgstr "Sed de sangre"
+
+msgid "Choose:"
+msgstr "Elige:"
+
+msgid "Code: %s"
+msgstr "Código: %s"
+
+msgid "Creeping Dread"
+msgstr "Pavor creciente"
+
+msgid "Dark Mending"
+msgstr "Curación oscura"
+
+msgid "Enter the code on the game's screen"
+msgstr "Introduce el código que aparece en la pantalla del juego"
+
+msgid "Every hero places 1 fatigue."
+msgstr "Cada héroe coloca 1 de fatiga."
+
+msgid "Every monster deals %d extra damage this round."
+msgstr "Cada monstruo inflige %d de daño adicional esta ronda."
+
+msgid "Every wounded monster recovers %d%% of its health."
+msgstr "Cada monstruo herido recupera el %d%% de su salud."
+
+msgid "Face down:"
+msgstr "Boca abajo:"
+
+msgid "Forced March"
+msgstr "Marcha forzada"
+
+msgid "Give the overlord's place to another phone? The phone that has it now is out."
+msgstr "¿Dar el puesto del señor supremo a otro teléfono? El teléfono que lo tiene ahora lo pierde."
+
+msgid "Go on without a card"
+msgstr "Seguir sin carta"
+
+msgid "Hero: %s"
+msgstr "Héroe: %s"
+
+msgid "If the phone cannot open it, allow the app in this computer's firewall."
+msgstr "Si el teléfono no puede abrirla, permite la aplicación en el cortafuegos de este ordenador."
+
+msgid "It was the last card, so another card is played at once!"
+msgstr "Era la última carta, así que se juega otra carta de inmediato."
+
+msgid "Join"
+msgstr "Unirse"
+
+msgid "Let the app play the overlord"
+msgstr "Que la aplicación juegue como señor supremo"
+
+msgid "Marked for Death"
+msgstr "Marcado para morir"
+
+msgid "Monsters on the board"
+msgstr "Monstruos en el tablero"
+
+msgid "Monsters: %s"
+msgstr "Monstruos: %s"
+
+msgid "No card this round"
+msgstr "Ninguna carta esta ronda"
+
+msgid "No monster can come: nothing happens."
+msgstr "No puede venir ningún monstruo: no ocurre nada."
+
+msgid "No monster is wounded: nothing happens."
+msgstr "No hay ningún monstruo herido: no ocurre nada."
+
+msgid "No other card this round."
+msgstr "No hay otra carta esta ronda."
+
+msgid "Nobody"
+msgstr "Nadie"
+
+msgid "Nothing to choose right now"
+msgstr "Ahora no hay nada que elegir"
+
+msgid "One hero must pass an Agility test or suffer %d damage."
+msgstr "Un héroe debe superar una prueba de Agilidad o sufrir %d de daño."
+
+msgid "One more monster arrives at a spawn area the heroes have already found."
+msgstr "Llega un monstruo más a una zona de aparición que los héroes ya han encontrado."
+
+msgid "Optional: the overlord plays against the heroes with cards that help the monsters, one card per round."
+msgstr "Opcional: el señor supremo juega contra los héroes con cartas que ayudan a los monstruos, una carta por ronda."
+
+msgid "or"
+msgstr "o"
+
+msgid "Overlord"
+msgstr "Señor supremo"
+
+msgid "Overlord phone"
+msgstr "Teléfono del señor supremo"
+
+msgid "Play at least %d cards first"
+msgstr "Juega antes al menos %d cartas"
+
+msgid "Play face down"
+msgstr "Jugar boca abajo"
+
+msgid "Play one card before the heroes move."
+msgstr "Juega una carta antes de que se muevan los héroes."
+
+msgid "Play without an overlord"
+msgstr "Jugar sin señor supremo"
+
+msgid "Player phase - the overlord has played a card"
+msgstr "Fase de jugadores - el señor supremo ha jugado una carta"
+
+msgid "Regroup"
+msgstr "Reagruparse"
+
+msgid "Reinforcements"
+msgstr "Refuerzos"
+
+msgid "Round"
+msgstr "Ronda"
+
+msgid "Spawn area %d"
+msgstr "Zona de aparición %d"
+
+msgid "Take all your played cards back. If this is the last card in your hand, you may play another card at once."
+msgstr "Recupera todas tus cartas jugadas. Si esta es la última carta de tu mano, puedes jugar otra carta de inmediato."
+
+msgid "That is not the code."
+msgstr "Ese no es el código."
+
+msgid "The app"
+msgstr "La aplicación"
+
+msgid "The heroes are playing."
+msgstr "Los héroes están jugando."
+
+msgid "The overlord is choosing a card. Heroes, wait before you move."
+msgstr "El señor supremo está eligiendo una carta. Héroes, esperad antes de moveros."
+
+msgid "The overlord needs a phone on the same Wi-Fi as this computer. Open this address in its browser:"
+msgstr "El señor supremo necesita un teléfono en la misma red wifi que este ordenador. Abre esta dirección en su navegador:"
+
+msgid "The overlord regroups and takes all played cards back."
+msgstr "El señor supremo se reagrupa y recupera todas las cartas jugadas."
+
+msgid "The overlord turns over a card: %s"
+msgstr "El señor supremo descubre una carta: %s"
+
+msgid "The overlord's page could not be opened. The app plays the overlord this time."
+msgstr "No se ha podido abrir la página del señor supremo. Esta vez la aplicación juega como señor supremo."
+
+msgid "The phone that was the overlord before goes on by itself. For another phone: Gear menu > Overlord phone."
+msgstr "El teléfono que era el señor supremo antes continúa solo. Para otro teléfono: menú de engranaje > Teléfono del señor supremo."
+
+msgid "This round every monster goes for one hero, if it can."
+msgstr "Esta ronda todos los monstruos van a por un héroe, si pueden."
+
+msgid "Tripwire"
+msgstr "Trampa de cable"
+
+msgid "Turned over at once"
+msgstr "Se descubre de inmediato"
+
+msgid "Turned over when the heroes are done"
+msgstr "Se descubre cuando los héroes han terminado"
+
+msgid "Turned over when the monsters start"
+msgstr "Se descubre cuando empiezan los monstruos"
+
+msgid "Waiting for the game..."
+msgstr "Esperando al juego..."
+
+msgid "%s is gone: nothing happens."
+msgstr "%s ya no está: no ocurre nada."
+
+msgid "any"
+msgstr "cualquiera"
+
+msgid "Not possible right now"
+msgstr "Ahora no es posible"
+
+msgid "Not this kind of card now"
+msgstr "Ahora no puede ser este tipo de carta"
+
+msgid "the chosen hero"
+msgstr "el héroe elegido"
+
+msgid "Trap"
+msgstr "Trampa"
+
+msgid "You may play an extra card now. It is turned over at once. Kind:"
+msgstr "Ahora puedes jugar una carta adicional. Se descubre de inmediato. Tipo:"
+
+msgid "Boon"
+msgstr "Refuerzo"
+
+msgid "Plague"
+msgstr "Plaga"
+
+msgid "Tactical"
+msgstr "Táctica"
+
+msgid "%s has %d extra defense until the end of the round."
+msgstr "%s tiene %d de defensa adicional hasta el final de la ronda."
+
+msgid "%s holds the rocks back."
+msgstr "%s detiene las rocas."
+
+msgid "%s is hit by the rocks, suffers %d damage and places 1 fatigue."
+msgstr "A %s le caen las rocas encima, sufre %d de daño y coloca 1 de fatiga."
+
+msgid "%s resists the rune."
+msgstr "%s resiste la runa."
+
+msgid "Cursed Rune"
+msgstr "Runa maldita"
+
+msgid "Every hero with a wound suffers %d damage."
+msgstr "Cada héroe con una herida sufre %d de daño."
+
+msgid "Every monster on the board has %d extra defense this round."
+msgstr "Cada monstruo del tablero tiene %d de defensa adicional esta ronda."
+
+msgid "Exhaustion"
+msgstr "Agotamiento"
+
+msgid "Falling Rocks"
+msgstr "Desprendimiento"
+
+msgid "Festering Wounds"
+msgstr "Heridas infectadas"
+
+msgid "No hero has a wound: nothing happens."
+msgstr "Ningún héroe tiene heridas: no ocurre nada."
+
+msgid "One hero cannot discard fatigue this round."
+msgstr "Un héroe no puede descartar fatiga esta ronda."
+
+msgid "One hero must pass a Strength test or suffer %d damage and place 1 fatigue."
+msgstr "Un héroe debe superar una prueba de Fuerza o sufrir %d de daño y colocar 1 de fatiga."
+
+msgid "One hero must pass a Will test or discard 1 prepared card."
+msgstr "Un héroe debe superar una prueba de Voluntad o descartar 1 carta preparada."
+
+msgid "Shield Wall"
+msgstr "Muro de escudos"
+
+msgid "The rune takes hold: %s discards 1 prepared card."
+msgstr "La runa hace efecto: %s descarta 1 carta preparada."
+
+msgid "Cards"
+msgstr "Cartas"
+
+msgid "Choose your cards for this mission. Regroup is always in your hand and costs nothing."
+msgstr "Elige tus cartas para esta misión. Reagruparse siempre está en tu mano y no cuesta nada."
+
+msgid "Let the app choose the cards"
+msgstr "Que la aplicación elija las cartas"
+
+msgid "Ready"
+msgstr "Listo"
+
+msgid "The overlord is preparing a hand of cards."
+msgstr "El señor supremo está preparando su mano de cartas."
+
+msgid "Elite"
+msgstr "Élite"
+
+msgid "Unique"
+msgstr "Única"
+
+msgid "%d more monsters arrive at a spawn area the heroes have already found."
+msgstr "Llegan %d monstruos más a una zona de aparición que los héroes ya han encontrado."
+
+msgid "%s gets out of the way."
+msgstr "%s se aparta a tiempo."
+
+msgid "%s is buried under rubble and suffers %d damage."
+msgstr "%s queda bajo los escombros y sufre %d de daño."
+
+msgid "Ambush"
+msgstr "Emboscada"
+
+msgid "At most one Unique card."
+msgstr "Como máximo una carta Única."
+
+msgid "Black Plague"
+msgstr "Peste negra"
+
+msgid "Collapsing Ceiling"
+msgstr "Derrumbe"
+
+msgid "Dark Resurrection"
+msgstr "Resurrección oscura"
+
+msgid "Every hero must pass an Agility test or suffer %d damage."
+msgstr "Cada héroe debe superar una prueba de Agilidad o sufrir %d de daño."
+
+msgid "Every hero suffers %d damage and places 1 fatigue."
+msgstr "Cada héroe sufre %d de daño y coloca 1 de fatiga."
+
+msgid "Every monster deals %d extra damage and has %d extra speed this round."
+msgstr "Cada monstruo inflige %d de daño adicional y tiene %d de velocidad adicional esta ronda."
+
+msgid "Frenzy"
+msgstr "Frenesí"
+
+msgid "No ordinary monster has been defeated yet"
+msgstr "Todavía no se ha derrotado a ningún monstruo corriente"
+
+msgid "The last ordinary monster that was defeated returns at a spawn area, with half its health. Only once per mission."
+msgstr "El último monstruo corriente derrotado vuelve en una zona de aparición, con la mitad de su salud. Solo una vez por misión."
+
+msgid "The overlord takes a new hand of cards."
+msgstr "El señor supremo toma una nueva mano de cartas."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d para %d jugador)"

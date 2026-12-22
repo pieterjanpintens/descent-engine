@@ -72,6 +72,20 @@ static func set_track(on: bool) -> void:
 	config.save(SETTINGS_FILE)
 
 
+## Who plays the overlord (Overlord.Mode) while playing from the mission editor: the embark screen's answer, or the Play menu's check item.
+static func overlord_mode() -> int:
+	var config := ConfigFile.new()
+	return int(config.get_value("debug", "overlord", 0)) if config.load(SETTINGS_FILE) == OK else 0
+
+
+static func set_overlord_mode(value: int) -> void:
+	DirAccess.make_dir_recursive_absolute(ROOT)
+	var config := ConfigFile.new()
+	config.load(SETTINGS_FILE)
+	config.set_value("debug", "overlord", value)
+	config.save(SETTINGS_FILE)
+
+
 ## The folder name of a mission's snapshots: its file name when it has one (stable per file), else its name.
 static func mission_key(mission: MissionData, path: String) -> String:
 	var base := path.get_file().get_basename() if path != "" else ""

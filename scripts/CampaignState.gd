@@ -20,6 +20,8 @@ extends Resource
 ## POSITION TRACKING (a different way to play, off by default, chosen on the setup page when the game starts): the table tells the app where the
 ## heroes stand and the app moves every monster itself (MonsterMovement). Single missions never track positions.
 @export var track_positions: bool = false
+## Who plays the overlord (Overlord.Mode), as last chosen on the embark screen of this game; 0 = nobody.
+@export var overlord_mode: int = 0
 @export var current_act: int = 0
 ## Ids of the chapters the party has won.
 @export var completed_chapters: Array[String] = []

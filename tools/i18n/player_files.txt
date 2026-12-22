@@ -76,3 +76,5 @@ HeroGrowthDialog
 MonsterTurnView
 VoicePrepScreen
 EncounterView
+Overlord tr
+OverlordServer tr

@@ -70,6 +70,7 @@ var _objectives_dialog: ObjectivesDialog
 var _variables_dialog: MissionVariablesDialog
 var _characters_dialog: CharactersDialog
 var _triggers_dialog: TriggersDialog
+var _overlord_dialog: OverlordDeckDialog
 var _import_dialog: MissionImportDialog
 
 ## Guards _refresh_player_count_fields() below - setting a SpinBox's
@@ -177,6 +178,10 @@ func _ready() -> void:
 	_triggers_dialog.operation_history = operation_history
 	_triggers_dialog.layered_map = layered_map
 	add_child(_triggers_dialog)
+	_overlord_dialog = OverlordDeckDialog.new()
+	_overlord_dialog.operation_history = operation_history
+	_overlord_dialog.layered_map = layered_map
+	add_child(_overlord_dialog)
 	triggers_button.pressed.connect(func(): _triggers_dialog.open_for(layered_map.mission))
 
 	_build_mission_menu(characters_button)
@@ -224,7 +229,12 @@ func _build_mission_menu(characters_button: Button) -> void:
 	mission_menu.set_item_tooltip(mission_menu.item_count - 1, "Your own macros: rename, change their inputs, delete, export or import.")
 	mission_menu.add_item("Monster levels…", entries.size())
 	mission_menu.set_item_tooltip(mission_menu.item_count - 1, "The default formula that moves the level monsters spawn at, from the difficulty, the number of heroes...")
+	mission_menu.add_item("Overlord deck…", entries.size() + 2)
+	mission_menu.set_item_tooltip(mission_menu.item_count - 1, "The cards of the optional overlord in this mission: which standard cards, and your own.")
 	mission_menu.id_pressed.connect(func(id: int):
+		if id == entries.size() + 2:
+			_overlord_dialog.open_for(layered_map.mission)
+			return
 		if id == entries.size():
 			_open_level_formula()
 			return

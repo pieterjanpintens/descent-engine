@@ -43,6 +43,9 @@ var use_dice := true
 var focus := 0.7
 ## Turn advantages into successes (a fatigue token each; fatigue is not tracked).
 var use_advantage := true
+## The app plays the overlord's cards against the party (Overlord).
+var use_overlord := false
+var _overlord: Overlord
 ## The party's experience (the campaign's XP counter): stands in for the skills, armor and gear the heroes have by then (the author's rule of
 ## thumb, 2026-12-05, see `_attack_bonus()` / `_defense_bonus()`). In a campaign the bot passes the counter of that moment.
 var experience := 0
@@ -177,7 +180,14 @@ func run_once(run_seed: int, keep_lines: bool = false) -> Dictionary:
 	_setup_heroes()
 	_walking = walk_map and _place_heroes()
 	_runtime.track_positions = _walking
+	_overlord = null
+	if use_overlord:
+		_overlord = Overlord.new(Overlord.Mode.APP, _runtime, roster)
+		_overlord.rng.seed = run_seed
+		_overlord.xp += experience + _mission.overlord_xp
+		await _overlord.prepare_hand()
 	var outcome := await _play()
+	_overlord = null
 	_collect_coverage()
 	_dialog.free()
 	var reached := ""
@@ -202,6 +212,12 @@ func _play() -> String:
 		await breathe()
 		if is_cancelled():
 			return "cancelled"
+		if _overlord != null:
+			_overlord.begin_turn()
+			await _overlord.choose()
+			await _overlord.tell_regroup()
+			if not await _overlord_reveal(Overlord.Moment.NOW):
+				return _outcome()
 		if not await _checkpoint(RoundCheckpoint.Checkpoint.PLAYER_PHASE):
 			return _outcome()
 		if not await _player_phase():
@@ -209,6 +225,8 @@ func _play() -> String:
 		for checkpoint in [RoundCheckpoint.Checkpoint.AFTER_PLAYER_PHASE, RoundCheckpoint.Checkpoint.BEFORE_DARKNESS_PHASE,
 				RoundCheckpoint.Checkpoint.DARKNESS_PHASE]:
 			if not await _checkpoint(checkpoint):
+				return _outcome()
+			if checkpoint == RoundCheckpoint.Checkpoint.AFTER_PLAYER_PHASE and not await _overlord_reveal(Overlord.Moment.PLAYER_END):
 				return _outcome()
 		if not await _monster_phase():
 			return _outcome()
@@ -266,7 +284,7 @@ func _after_change(objective: MissionObjective) -> bool:
 		if objective != null:
 			return _end(objective)
 		await _drain_world()
-	return true
+	return await _overlord_damage()
 
 
 func _end(objective: MissionObjective) -> bool:
@@ -360,7 +378,7 @@ func _spawn(request: Dictionary) -> void:
 				_runtime.set_monster_position(spawned[i], MonsterMovement.settle(_get_board(), Vector3i(anchor.x - size_tiles, anchor.y, anchor.z - size_tiles)))
 	_stats["spawned"] = int(_stats["spawned"]) + spawned.size()
 	var random: Effect = request.get("random_effect")
-	if random != null:  # a Spawn Random Monsters effect: counted per effect (its index in all_effects(), the same in the editor's mission)
+	if random != null and _all_effects.has(random):  # (not the overlord's)  # a Spawn Random Monsters effect: counted per effect (its index in all_effects(), the same in the editor's mission)
 		var index := _all_effects.find(random)
 		_stats["random_spawned"] = int(_stats["random_spawned"]) + spawned.size()
 		_stats["random_by"][index] = int(_stats["random_by"].get(index, 0)) + spawned.size()
@@ -450,13 +468,51 @@ func _pick(all_moves: Array[Dictionary]) -> Dictionary:
 	return moves[_rng.randi() % moves.size()]
 
 
+## A hero is wounded; false = the game ended.
+func _wound(slot: int, by: String) -> bool:
+	var wounds := _runtime.wound_hero(slot)
+	_stats["wounds"] = int(_stats["wounds"]) + 1
+	_stats["wounds_by"][slot] = int(_stats["wounds_by"].get(slot, 0)) + 1
+	_note("%s wounds %s (wound %d)" % [by, HeroCatalog.slot_name(slot), wounds])
+	_mark("wound", str(slot))
+	if wounds >= MissionRuntime.HERO_WOUND_LIMIT:
+		_lost_by_wounds = "a hero was wounded a third time"
+		_note("GAME OVER - lost: %s was wounded a third time" % HeroCatalog.slot_name(slot))
+		return false
+	var objective := await _runtime.fire_event(MissionRuntime.EVENT_HERO_WOUNDED, HeroCatalog.slot_name(slot))
+	return await _after_change(objective)
+
+
+## The overlord's card, when this is its moment (Overlord); false = the game ended.
+func _overlord_reveal(moment: int) -> bool:
+	if _overlord == null:
+		return true
+	await _overlord.resolve(moment)
+	return await _after_change(null)
+
+
+## The damage the overlord's cards did to heroes; false = the game ended.
+func _overlord_damage() -> bool:
+	var damage := _overlord.take_damage() if _overlord != null else {}
+	for slot: int in damage:
+		if not use_dice:
+			continue
+		_stats["damage_taken"] = int(_stats["damage_taken"]) + int(damage[slot])
+		_health[slot] = int(_health.get(slot, HeroCatalog.HERO_HEALTH[slot])) - int(damage[slot])
+		if int(_health[slot]) <= 0:
+			_health[slot] = HeroCatalog.HERO_HEALTH[slot]
+			if not await _wound(slot, "The overlord"):
+				return false
+	return true
+
+
 func _monster_phase() -> bool:
 	_runtime.check_wake_conditions()
 	var results := _runtime.apply_affliction()
 	for entry in results:
 		if entry["defeated"]:
 			_note("%s dies of its affliction" % (entry["monster"] as RuntimeMonster).display_name())
-	if not await _after_change(null):
+	if not await _after_change(null) or not await _overlord_reveal(Overlord.Moment.MONSTER_START):
 		return false
 	for monster in _runtime.monsters.duplicate():
 		await breathe()
@@ -497,19 +553,11 @@ func _monster_phase() -> bool:
 				continue
 			if _rng.randf() >= wound_chance:
 				continue
-		var wounds := _runtime.wound_hero(slot)
-		_stats["wounds"] = int(_stats["wounds"]) + 1
-		_stats["wounds_by"][slot] = int(_stats["wounds_by"].get(slot, 0)) + 1
-		_note("%s wounds %s (wound %d)" % [monster.display_name(), HeroCatalog.slot_name(slot), wounds])
-		_mark("wound", str(slot))
-		if wounds >= MissionRuntime.HERO_WOUND_LIMIT:
-			_lost_by_wounds = "a hero was wounded a third time"
-			_note("GAME OVER - lost: %s was wounded a third time" % HeroCatalog.slot_name(slot))
-			return false
-		var objective := await _runtime.fire_event(MissionRuntime.EVENT_HERO_WOUNDED, HeroCatalog.slot_name(slot))
-		if not await _after_change(objective):
+		if not await _wound(slot, monster.display_name()):
 			return false
 	_runtime.end_monster_phase_conditions()
+	if _overlord != null:
+		_overlord.end_round()
 	return true
 
 
@@ -625,12 +673,13 @@ func _status(text: String) -> void:
 
 
 func _fight_settings() -> String:
+	var cards := ", the overlord plays cards" if use_overlord else ""
 	if use_dice:
 		return "dice from the hero cards (tests 2 black), party XP %d, heal %s, advantage %s" % [experience,
 			"%d every %d rounds" % [heal_amount, heal_every] if heal_every > 0 and heal_amount > 0 else "never",
-			"turned into successes" if use_advantage else "not used"]
+			"turned into successes" if use_advantage else "not used"] + cards
 	return "no dice: attacks %d-%d successes, tests passed %d%%, %s" % [attack_successes.x, attack_successes.y, roundi(pass_chance * 100),
-		"the party wins every fight" if wound_chance <= 0.0 else "monsters wound a hero %d%% of the time" % roundi(wound_chance * 100)]
+		"the party wins every fight" if wound_chance <= 0.0 else "monsters wound a hero %d%% of the time" % roundi(wound_chance * 100)] + cards
 
 
 ## {runs, wins, losses, stuck, outcomes: {text: times}, rounds_min/avg/max (wins), never: [lines], sample_win, sample_other, settings}

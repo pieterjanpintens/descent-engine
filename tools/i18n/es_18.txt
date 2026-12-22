@@ -1,0 +1,114 @@
+1080|%s cae en la trampa de cable y sufre %d de daño.
+1081|%s esquiva la trampa de cable de un salto.
+1082|(no se ha encontrado ninguna red)
+1083|Un jugador, en su teléfono
+1084|Has recuperado todas las cartas. Puedes jugar otra carta ahora mismo.
+1085|Todos los monstruos de un tipo tienen %d de velocidad adicional esta ronda.
+1086|Ya jugada
+1087|Otro teléfono ya es el señor supremo. En el juego: menú de engranaje > Teléfono del señor supremo da un código nuevo.
+1088|Sed de sangre
+1089|Elige:
+1090|Código: %s
+1091|Pavor creciente
+1092|Curación oscura
+1093|Introduce el código que aparece en la pantalla del juego
+1094|Cada héroe coloca 1 de fatiga.
+1095|Cada monstruo inflige %d de daño adicional esta ronda.
+1096|Cada monstruo herido recupera el %d%% de su salud.
+1097|Boca abajo:
+1098|Marcha forzada
+1099|¿Dar el puesto del señor supremo a otro teléfono? El teléfono que lo tiene ahora lo pierde.
+1100|Seguir sin carta
+1101|Héroe: %s
+1102|Si el teléfono no puede abrirla, permite la aplicación en el cortafuegos de este ordenador.
+1103|Era la última carta, así que se juega otra carta de inmediato.
+1104|Unirse
+1105|Que la aplicación juegue como señor supremo
+1106|Marcado para morir
+1107|Monstruos en el tablero
+1108|Monstruos: %s
+1109|Ninguna carta esta ronda
+1110|No puede venir ningún monstruo: no ocurre nada.
+1111|No hay ningún monstruo herido: no ocurre nada.
+1112|No hay otra carta esta ronda.
+1113|Nadie
+1114|Ahora no hay nada que elegir
+1115|Un héroe debe superar una prueba de Agilidad o sufrir %d de daño.
+1116|Llega un monstruo más a una zona de aparición que los héroes ya han encontrado.
+1117|Opcional: el señor supremo juega contra los héroes con cartas que ayudan a los monstruos, una carta por ronda.
+1118|o
+1119|Señor supremo
+1120|Teléfono del señor supremo
+1121|Juega antes al menos %d cartas
+1122|Jugar boca abajo
+1123|Juega una carta antes de que se muevan los héroes.
+1124|Jugar sin señor supremo
+1125|Fase de jugadores - el señor supremo ha jugado una carta
+1126|Reagruparse
+1127|Refuerzos
+1128|Ronda
+1129|Zona de aparición %d
+1130|Recupera todas tus cartas jugadas. Si esta es la última carta de tu mano, puedes jugar otra carta de inmediato.
+1131|Ese no es el código.
+1132|La aplicación
+1133|Los héroes están jugando.
+1134|El señor supremo está eligiendo una carta. Héroes, esperad antes de moveros.
+1135|El señor supremo necesita un teléfono en la misma red wifi que este ordenador. Abre esta dirección en su navegador:
+1136|El señor supremo se reagrupa y recupera todas las cartas jugadas.
+1137|El señor supremo descubre una carta: %s
+1138|No se ha podido abrir la página del señor supremo. Esta vez la aplicación juega como señor supremo.
+1139|El teléfono que era el señor supremo antes continúa solo. Para otro teléfono: menú de engranaje > Teléfono del señor supremo.
+1140|Esta ronda todos los monstruos van a por un héroe, si pueden.
+1141|Trampa de cable
+1142|Se descubre de inmediato
+1143|Se descubre cuando los héroes han terminado
+1144|Se descubre cuando empiezan los monstruos
+1145|Esperando al juego...
+1146|%s ya no está: no ocurre nada.
+1147|cualquiera
+1150|Ahora no es posible
+1151|Ahora no puede ser este tipo de carta
+1153|el héroe elegido
+1154|Trampa
+1155|Ahora puedes jugar una carta adicional. Se descubre de inmediato. Tipo:
+1156|Refuerzo
+1157|Plaga
+1158|Táctica
+1159|%s tiene %d de defensa adicional hasta el final de la ronda.
+1160|%s detiene las rocas.
+1161|A %s le caen las rocas encima, sufre %d de daño y coloca 1 de fatiga.
+1162|%s resiste la runa.
+1163|Runa maldita
+1164|Cada héroe con una herida sufre %d de daño.
+1165|Cada monstruo del tablero tiene %d de defensa adicional esta ronda.
+1166|Agotamiento
+1167|Desprendimiento
+1168|Heridas infectadas
+1169|Ningún héroe tiene heridas: no ocurre nada.
+1170|Un héroe no puede descartar fatiga esta ronda.
+1171|Un héroe debe superar una prueba de Fuerza o sufrir %d de daño y colocar 1 de fatiga.
+1172|Un héroe debe superar una prueba de Voluntad o descartar 1 carta preparada.
+1173|Muro de escudos
+1174|La runa hace efecto: %s descarta 1 carta preparada.
+1175|Cartas
+1176|Elige tus cartas para esta misión. Reagruparse siempre está en tu mano y no cuesta nada.
+1177|Que la aplicación elija las cartas
+1178|Listo
+1179|El señor supremo está preparando su mano de cartas.
+1180|Élite
+1181|Única
+1182|Llegan %d monstruos más a una zona de aparición que los héroes ya han encontrado.
+1183|%s se aparta a tiempo.
+1184|%s queda bajo los escombros y sufre %d de daño.
+1185|Emboscada
+1186|Como máximo una carta Única.
+1187|Peste negra
+1188|Derrumbe
+1189|Resurrección oscura
+1190|Cada héroe debe superar una prueba de Agilidad o sufrir %d de daño.
+1191|Cada héroe sufre %d de daño y coloca 1 de fatiga.
+1192|Cada monstruo inflige %d de daño adicional y tiene %d de velocidad adicional esta ronda.
+1193|Frenesí
+1194|Todavía no se ha derrotado a ningún monstruo corriente
+1195|El último monstruo corriente derrotado vuelve en una zona de aparición, con la mitad de su salud. Solo una vez por misión.
+1196|El señor supremo toma una nueva mano de cartas.

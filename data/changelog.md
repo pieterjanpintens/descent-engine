@@ -1,4 +1,14 @@
-﻿## v0.0.111 - 2026-12-21
+﻿## v0.0.112 - 2026-12-22
+- New and optional: the Overlord. A player can play against the heroes with a hand of cards, one per round, chosen on their own phone where nobody else can see it (same Wi-Fi, nothing to install). Or let the app play the cards. Choose it on the party screen; the default is nobody.
+- Overlord cards are played face down and turned over later in the round. Regroup takes all played cards back; as the last card in the hand it lets the overlord play another card at once.
+- Before the mission the overlord chooses up to 7 cards. Cards cost XP: the overlord has 7 XP plus the XP of the party, so stronger cards come within reach as the heroes grow.
+- The overlord has 18 cards (five of them strong ones for more XP), among them traps, reinforcements, boons for the monsters and plagues for the heroes.
+- Mission editor: Mission > Overlord deck. Choose the standard cards of a mission and write your own, with any effects. A card can belong to a leader: it joins the deck when that monster is on the board and awake, and leaves when it is gone. Cards have an XP cost and types: trap, tactical, boon, plague, elite, unique.
+- Monster Boon effects can give extra defense.
+- New effects: Overlord Cards (add or remove cards during the mission), Overlord Plays a Card (an extra card of a chosen type, right now) and Overlord New Hand (choose a new hand in the middle of a mission). New read-only variable overlord_available.
+- Story bot: the "Overlord" setting plays the cards against the party, also in a balance test.
+
+## v0.0.111 - 2026-12-21
 - New mission effect: Encounter. A story scene in the middle of a mission, shown full screen over your own picture, with text, questions and choices. Each choice can have any effects, and can lead to another step or end the scene.
 - An encounter step can change the background picture. Long texts are split over several screens, and the scene is read aloud and written to the quest log.
 - Shared missions that contain an encounter picture can only be installed with this version or newer.

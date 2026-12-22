@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlord</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px 16px 190px;background:#16112e;color:#e8e4f2;font:16px/1.4 system-ui,sans-serif}
+h1{margin:0;font:600 24px Georgia,serif;color:#ff9a4d}
+h2{margin:22px 0 8px;font-size:15px;color:#a9b8ea}
+#status{margin:6px 0 14px;font-size:17px}
+#status b{color:#ff9a4d}
+button,input{font:inherit;color:inherit;border-radius:8px;border:1px solid #5a4d8c;background:#2a2250;padding:12px 16px;min-height:46px}
+button.main{background:#c25a1c;border-color:#ff9a4d;color:#fff;font-weight:600}
+button:disabled{opacity:.4}
+button:focus-visible,input:focus-visible{outline:3px solid #a9b8ea}
+input{width:9em;font-size:26px;letter-spacing:.2em;text-align:center}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
+.card{display:flex;flex-direction:column;justify-content:flex-start;width:100%;text-align:left;padding:12px;background:#221b44}
+.card strong{display:block;font:600 17px Georgia,serif;color:#fff}
+.card small{display:block;margin-top:6px;color:#a9b8ea}
+.card.elite{border-color:#c9d3e6;background:#2b2b52}
+.card.unique{border-color:#f0c14b;background:#3a2d1c}
+.card.unique strong{color:#f0c14b}
+.card.chosen{border-color:#ff9a4d;box-shadow:0 0 0 2px #ff9a4d}
+.card:disabled{opacity:.55}
+.card.gone{opacity:.35}
+.targets{display:flex;flex-wrap:wrap;gap:8px}
+.targets .chosen{background:#c25a1c;border-color:#ff9a4d}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:10px;padding:12px 16px;background:#0f0b22;border-top:1px solid #3c3266}
+#bar>button{flex:1}
+#choice{flex:0 0 100%;display:flex;align-items:center;gap:10px}
+#choose{color:#a9b8ea;font-weight:600}
+.monster{display:flex;align-items:center;gap:8px;padding:4px 0}
+.chip{width:14px;height:14px;border-radius:50%}
+.monster span:last-child{margin-left:auto}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1 id="title"></h1>
+<section id="joining" hidden>
+<p id="ask"></p>
+<form id="form"><input id="code" inputmode="numeric" maxlength="4" autocomplete="off"> <button class="main" id="join"></button></form>
+<p id="problem" role="alert"></p>
+</section>
+<section id="game" hidden>
+<p id="status" role="status"></p>
+<div id="cards"></div>
+<h2 id="monsters_title"></h2><div id="monsters"></div>
+<div id="bar"><div id="choice" hidden><span id="choose"></span><div class="targets" id="targets"></div></div><button id="no_card"></button><button id="play" class="main"></button></div>
+</section>
+<script>
+const T = /*TEXTS*/{};
+const $ = id => document.getElementById(id);
+let token = localStorage.getItem('overlord') || '', state = null, card = '', target = '', busy = false, shown = '', picked = [];
+document.title = $('title').textContent = T.title;
+$('ask').textContent = T.enter_code; $('join').textContent = T.join; $('choose').textContent = T.choose;
+$('play').textContent = T.play; $('no_card').textContent = T.no_card; $('monsters_title').textContent = T.monsters;
+
+async function call(path, body) {
+  const options = {headers: {'X-Token': token}, cache: 'no-store'};
+  if (body) { options.method = 'POST'; options.body = JSON.stringify(body); }
+  const answer = await fetch(path, options);
+  return {status: answer.status, data: await answer.json()};
+}
+function el(tag, className, text) {
+  const e = document.createElement(tag);
+  if (className) e.className = className;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function askCode(message) {
+  $('joining').hidden = false; $('game').hidden = true;
+  $('problem').textContent = message || '';
+}
+function draw() {
+  const s = state;
+  $('joining').hidden = true; $('game').hidden = false;
+  if (s.preparing) return drawPreparation(s);
+  picked = [];
+  if (!s.open || !s.cards.some(c => c.id === card && !c.problem)) { card = ''; target = ''; }
+  $('play').textContent = T.play; $('no_card').hidden = false;
+  const now = s.cards.find(c => c.id === card);
+  if (now && !now.targets.some(t => t.id === target)) target = '';
+  const next = JSON.stringify([s, card, target]);
+  if (next === shown) return;   // nothing changed: leave the page (and a finger on it) alone
+  shown = next;
+  const status = $('status');
+  status.replaceChildren(el('b', '', T.round + ' ' + s.round + ' '), document.createTextNode(s.open ? (s.extra ? T.extra + ' ' + s.extra : s.regrouped ? T.again : T.your_turn) : T.heroes));
+  if (s.face_down) status.append(el('br'), document.createTextNode(T.face_down + ' ' + s.face_down));
+  $('cards').replaceChildren(...s.cards.map(c => {
+    const b = el('button', 'card ' + c.rank + (c.id === card ? ' chosen' : '') + (c.in_hand ? '' : ' gone'));
+    b.append(el('strong', '', c.name), document.createTextNode(c.text), el('small', '', (c.type ? c.type + ' - ' : '') + (c.problem || c.moment)));
+    b.disabled = !s.open || !!c.problem;
+    b.setAttribute('aria-pressed', c.id === card);
+    b.onclick = () => { card = card === c.id ? '' : c.id; target = ''; draw(); };
+    return b;
+  }));
+  $('choose').textContent = T.choose;
+  $('choice').hidden = !now || !now.needs_target;
+  $('targets').replaceChildren(...(now ? now.targets : []).map(t => {
+    const b = el('button', t.id === target ? 'chosen' : '', t.label);
+    b.setAttribute('aria-pressed', t.id === target);
+    b.onclick = () => { target = t.id; draw(); };
+    return b;
+  }));
+  $('monsters_title').hidden = !s.monsters.length;
+  $('monsters').replaceChildren(...s.monsters.map(m => {
+    const row = el('div', 'monster'), chip = el('span', 'chip');
+    chip.style.background = '#' + m.chip;
+    row.append(chip, el('span', '', m.name), el('span', '', m.hp + ' / ' + m.max));
+    return row;
+  }));
+  $('bar').hidden = !s.open;
+  $('play').disabled = !now || (now.needs_target && !target);
+}
+function drawPreparation(s) {
+  picked = picked.filter(id => s.cards.some(c => c.id === id));
+  const next = JSON.stringify([s, picked]);
+  if (next === shown) return;
+  shown = next;
+  const used = picked.reduce((sum, id) => sum + s.cards.find(c => c.id === id).cost, 0);
+  const unique = picked.some(id => s.cards.find(c => c.id === id).rank === 'unique');
+  $('status').textContent = T.prepare + ' ' + T.unique;
+  $('cards').replaceChildren(...s.cards.map(c => {
+    const on = picked.includes(c.id);
+    const b = el('button', 'card ' + c.rank + (on ? ' chosen' : ''));
+    b.append(el('strong', '', c.name), document.createTextNode(c.text), el('small', '', c.cost + ' XP - ' + (c.type ? c.type + ' - ' : '') + c.moment));
+    b.disabled = !on && (picked.length >= s.limit || used + c.cost > s.xp || (unique && c.rank === 'unique'));
+    b.setAttribute('aria-pressed', on);
+    b.onclick = () => { picked = on ? picked.filter(id => id !== c.id) : [...picked, c.id]; draw(); };
+    return b;
+  }));
+  $('monsters_title').hidden = true; $('monsters').replaceChildren();
+  $('choice').hidden = false; $('targets').replaceChildren();
+  $('choose').textContent = T.cards + ': ' + picked.length + ' / ' + s.limit + '   XP: ' + used + ' / ' + s.xp;
+  $('bar').hidden = false; $('no_card').hidden = true;
+  $('play').textContent = T.ready; $('play').disabled = picked.length < s.least;
+}
+async function update(path, body) {
+  if (busy) return;
+  busy = true;
+  try {
+    const answer = await call(path, body);
+    if (answer.status === 401) { token = ''; localStorage.removeItem('overlord'); askCode(); }
+    else { state = answer.data; if (body) { card = ''; target = ''; } draw(); }
+  } catch (e) {
+    shown = '';
+    $('joining').hidden = true; $('game').hidden = false; $('bar').hidden = true;
+    $('status').textContent = T.offline;
+  }
+  busy = false;
+}
+$('form').onsubmit = async event => {
+  event.preventDefault();
+  try {
+    const answer = await call('/join', {code: $('code').value});
+    if (answer.data.token) { token = answer.data.token; localStorage.setItem('overlord', token); update('/state'); }
+    else askCode(answer.data.error === 'taken' ? T.taken : T.wrong_code);
+  } catch (e) { askCode(T.offline); }
+};
+$('play').onclick = () => state.preparing ? update('/prepare', {cards: picked}) : update('/play', {card, target});
+$('no_card').onclick = () => update('/play', {card: '', target: ''});
+if (token) update('/state'); else askCode();
+setInterval(() => { if (token) update('/state'); }, 1200);
+</script>
+</body>
+</html>

@@ -1077,6 +1077,123 @@
 1077|The expressive voices are not installed or switched off (Options > Voice).
 1078|Chosen: %s
 1079|Encounter
+1080|%s is caught by the tripwire and suffers %d damage.
+1081|%s jumps clear of the tripwire.
+1082|(no network found)
+1083|A player, on their phone
+1084|All cards are back. You may play another card at once.
+1085|All monsters of one type have %d extra speed this round.
+1086|Already played
+1087|Another phone is already the overlord. In the game: Gear menu > Overlord phone gives a new code.
+1088|Bloodlust
+1089|Choose:
+1090|Code: %s
+1091|Creeping Dread
+1092|Dark Mending
+1093|Enter the code on the game's screen
+1094|Every hero places 1 fatigue.
+1095|Every monster deals %d extra damage this round.
+1096|Every wounded monster recovers %d%% of its health.
+1097|Face down:
+1098|Forced March
+1099|Give the overlord's place to another phone? The phone that has it now is out.
+1100|Go on without a card
+1101|Hero: %s
+1102|If the phone cannot open it, allow the app in this computer's firewall.
+1103|It was the last card, so another card is played at once!
+1104|Join
+1105|Let the app play the overlord
+1106|Marked for Death
+1107|Monsters on the board
+1108|Monsters: %s
+1109|No card this round
+1110|No monster can come: nothing happens.
+1111|No monster is wounded: nothing happens.
+1112|No other card this round.
+1113|Nobody
+1114|Nothing to choose right now
+1115|One hero must pass an Agility test or suffer %d damage.
+1116|One more monster arrives at a spawn area the heroes have already found.
+1117|Optional: the overlord plays against the heroes with cards that help the monsters, one card per round.
+1118|or
+1119|Overlord
+1120|Overlord phone
+1121|Play at least %d cards first
+1122|Play face down
+1123|Play one card before the heroes move.
+1124|Play without an overlord
+1125|Player phase - the overlord has played a card
+1126|Regroup
+1127|Reinforcements
+1128|Round
+1129|Spawn area %d
+1130|Take all your played cards back. If this is the last card in your hand, you may play another card at once.
+1131|That is not the code.
+1132|The app
+1133|The heroes are playing.
+1134|The overlord is choosing a card. Heroes, wait before you move.
+1135|The overlord needs a phone on the same Wi-Fi as this computer. Open this address in its browser:
+1136|The overlord regroups and takes all played cards back.
+1137|The overlord turns over a card: %s
+1138|The overlord's page could not be opened. The app plays the overlord this time.
+1139|The phone that was the overlord before goes on by itself. For another phone: Gear menu > Overlord phone.
+1140|This round every monster goes for one hero, if it can.
+1141|Tripwire
+1142|Turned over at once
+1143|Turned over when the heroes are done
+1144|Turned over when the monsters start
+1145|Waiting for the game...
+1146|%s is gone: nothing happens.
+1147|any
+1148|Dark magic
+1149|Event
+1150|Not possible right now
+1151|Not this kind of card now
+1152|Summons
+1153|the chosen hero
+1154|Trap
+1155|You may play an extra card now. It is turned over at once. Kind:
+1156|Boon
+1157|Plague
+1158|Tactical
+1159|%s has %d extra defense until the end of the round.
+1160|%s holds the rocks back.
+1161|%s is hit by the rocks, suffers %d damage and places 1 fatigue.
+1162|%s resists the rune.
+1163|Cursed Rune
+1164|Every hero with a wound suffers %d damage.
+1165|Every monster on the board has %d extra defense this round.
+1166|Exhaustion
+1167|Falling Rocks
+1168|Festering Wounds
+1169|No hero has a wound: nothing happens.
+1170|One hero cannot discard fatigue this round.
+1171|One hero must pass a Strength test or suffer %d damage and place 1 fatigue.
+1172|One hero must pass a Will test or discard 1 prepared card.
+1173|Shield Wall
+1174|The rune takes hold: %s discards 1 prepared card.
+1175|Cards
+1176|Choose your cards for this mission. Regroup is always in your hand and costs nothing.
+1177|Let the app choose the cards
+1178|Ready
+1179|The overlord is preparing a hand of cards.
+1180|Elite
+1181|Unique
+1182|%d more monsters arrive at a spawn area the heroes have already found.
+1183|%s gets out of the way.
+1184|%s is buried under rubble and suffers %d damage.
+1185|Ambush
+1186|At most one Unique card.
+1187|Black Plague
+1188|Collapsing Ceiling
+1189|Dark Resurrection
+1190|Every hero must pass an Agility test or suffer %d damage.
+1191|Every hero suffers %d damage and places 1 fatigue.
+1192|Every monster deals %d extra damage and has %d extra speed this round.
+1193|Frenzy
+1194|No ordinary monster has been defeated yet
+1195|The last ordinary monster that was defeated returns at a spawn area, with half its health. Only once per mission.
+1196|The overlord takes a new hand of cards.
 P1| (%d for %d player)| (%d for %d players)
 P2|+%d success|+%d successes
 P3|lost %d status, %d damage|lost %d statuses, %d damage

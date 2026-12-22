@@ -21,6 +21,7 @@ var _walk: CheckBox
 var _focus: SpinBox
 var _dice: CheckBox
 var _advantage: CheckBox
+var _overlord: CheckBox
 var _xp: SpinBox
 var _heal_every: SpinBox
 var _heal_amount: SpinBox
@@ -141,6 +142,10 @@ func _ready() -> void:
 	_dice_controls.append(_heal_every.get_parent())
 	_heal_amount = _spin(settings, "Health healed", 0, 20, 3)
 	_dice_controls.append(_heal_amount.get_parent())
+	_overlord = CheckBox.new()
+	_overlord.text = "Overlord"
+	_overlord.tooltip_text = "The app plays the overlord's cards against the party, one per round, to see how much harder the mission gets."
+	settings.add_child(_overlord)
 	_wounds = _spin(settings, "A monster wounds a hero (%)", 0, 100, 0)
 	_wounds.tooltip_text = "Each monster that acts in the monster phase wounds a random hero this often (0 = the party wins every fight). " \
 		+ "The third wound of a hero loses the game, as in the Player."
@@ -332,6 +337,7 @@ func _configure_bot(bot: StoryBot) -> void:
 	bot.experience = int(_xp.value)
 	bot.heal_every = int(_heal_every.value)
 	bot.heal_amount = int(_heal_amount.value)
+	bot.use_overlord = _overlord.button_pressed
 
 
 ## Starts a run as if Run was pressed (the tutorial's "Do it for me").
@@ -365,6 +371,7 @@ func _configure_campaign_bot(bot: CampaignBot) -> void:
 	bot.use_advantage = _advantage.button_pressed
 	bot.heal_every = int(_heal_every.value)
 	bot.heal_amount = int(_heal_amount.value)
+	bot.use_overlord = _overlord.button_pressed
 	bot.missions_always_won = _always_won.button_pressed
 	bot.stuck_counts_as_won = _stuck_won.button_pressed
 

@@ -3033,6 +3033,348 @@ msgstr "Gekozen: %s"
 msgid "Encounter"
 msgstr "Ontmoeting"
 
+msgid "%s is caught by the tripwire and suffers %d damage."
+msgstr "%s loopt in de struikeldraad en lijdt %d schade."
+
+msgid "%s jumps clear of the tripwire."
+msgstr "%s springt op tijd over de struikeldraad."
+
+msgid "(no network found)"
+msgstr "(geen netwerk gevonden)"
+
+msgid "A player, on their phone"
+msgstr "Een speler, op zijn telefoon"
+
+msgid "All cards are back. You may play another card at once."
+msgstr "Alle kaarten zijn terug. Je mag meteen nog een kaart spelen."
+
+msgid "All monsters of one type have %d extra speed this round."
+msgstr "Alle monsters van één soort hebben deze ronde %d extra snelheid."
+
+msgid "Already played"
+msgstr "Al gespeeld"
+
+msgid "Another phone is already the overlord. In the game: Gear menu > Overlord phone gives a new code."
+msgstr "Een andere telefoon is al de overlord. In het spel: tandwielmenu > Telefoon van de overlord geeft een nieuwe code."
+
+msgid "Bloodlust"
+msgstr "Bloeddorst"
+
+msgid "Choose:"
+msgstr "Kies:"
+
+msgid "Code: %s"
+msgstr "Code: %s"
+
+msgid "Creeping Dread"
+msgstr "Sluipende angst"
+
+msgid "Dark Mending"
+msgstr "Duistere genezing"
+
+msgid "Enter the code on the game's screen"
+msgstr "Vul de code in die op het scherm van het spel staat"
+
+msgid "Every hero places 1 fatigue."
+msgstr "Elke held legt 1 vermoeidheid."
+
+msgid "Every monster deals %d extra damage this round."
+msgstr "Elk monster doet deze ronde %d extra schade."
+
+msgid "Every wounded monster recovers %d%% of its health."
+msgstr "Elk gewond monster herstelt %d%% van zijn levenspunten."
+
+msgid "Face down:"
+msgstr "Gedekt:"
+
+msgid "Forced March"
+msgstr "Geforceerde mars"
+
+msgid "Give the overlord's place to another phone? The phone that has it now is out."
+msgstr "De plaats van de overlord aan een andere telefoon geven? De telefoon die hem nu heeft, ligt eruit."
+
+msgid "Go on without a card"
+msgstr "Verder zonder kaart"
+
+msgid "Hero: %s"
+msgstr "Held: %s"
+
+msgid "If the phone cannot open it, allow the app in this computer's firewall."
+msgstr "Kan de telefoon het niet openen, sta de app dan toe in de firewall van deze computer."
+
+msgid "It was the last card, so another card is played at once!"
+msgstr "Het was de laatste kaart, dus er wordt meteen nog een kaart gespeeld!"
+
+msgid "Join"
+msgstr "Meedoen"
+
+msgid "Let the app play the overlord"
+msgstr "Laat de app de overlord spelen"
+
+msgid "Marked for Death"
+msgstr "Ten dode opgeschreven"
+
+msgid "Monsters on the board"
+msgstr "Monsters op het bord"
+
+msgid "Monsters: %s"
+msgstr "Monsters: %s"
+
+msgid "No card this round"
+msgstr "Geen kaart deze ronde"
+
+msgid "No monster can come: nothing happens."
+msgstr "Er kan geen monster komen: er gebeurt niets."
+
+msgid "No monster is wounded: nothing happens."
+msgstr "Geen enkel monster is gewond: er gebeurt niets."
+
+msgid "No other card this round."
+msgstr "Geen andere kaart deze ronde."
+
+msgid "Nobody"
+msgstr "Niemand"
+
+msgid "Nothing to choose right now"
+msgstr "Nu valt er niets te kiezen"
+
+msgid "One hero must pass an Agility test or suffer %d damage."
+msgstr "Eén held moet slagen voor een Behendigheidstest of lijdt %d schade."
+
+msgid "One more monster arrives at a spawn area the heroes have already found."
+msgstr "Er komt een extra monster bij een startplek die de helden al gevonden hebben."
+
+msgid "Optional: the overlord plays against the heroes with cards that help the monsters, one card per round."
+msgstr "Optioneel: de overlord speelt tegen de helden met kaarten die de monsters helpen, één kaart per ronde."
+
+msgid "or"
+msgstr "of"
+
+msgid "Overlord"
+msgstr "Overlord"
+
+msgid "Overlord phone"
+msgstr "Telefoon van de overlord"
+
+msgid "Play at least %d cards first"
+msgstr "Speel eerst minstens %d kaarten"
+
+msgid "Play face down"
+msgstr "Gedekt spelen"
+
+msgid "Play one card before the heroes move."
+msgstr "Speel één kaart voordat de helden bewegen."
+
+msgid "Play without an overlord"
+msgstr "Spelen zonder overlord"
+
+msgid "Player phase - the overlord has played a card"
+msgstr "Spelersfase - de overlord heeft een kaart gespeeld"
+
+msgid "Regroup"
+msgstr "Hergroeperen"
+
+msgid "Reinforcements"
+msgstr "Versterkingen"
+
+msgid "Round"
+msgstr "Ronde"
+
+msgid "Spawn area %d"
+msgstr "Startplek %d"
+
+msgid "Take all your played cards back. If this is the last card in your hand, you may play another card at once."
+msgstr "Neem al je gespeelde kaarten terug. Is dit de laatste kaart in je hand, dan mag je meteen nog een kaart spelen."
+
+msgid "That is not the code."
+msgstr "Dat is niet de code."
+
+msgid "The app"
+msgstr "De app"
+
+msgid "The heroes are playing."
+msgstr "De helden zijn aan het spelen."
+
+msgid "The overlord is choosing a card. Heroes, wait before you move."
+msgstr "De overlord kiest een kaart. Helden, wacht nog met bewegen."
+
+msgid "The overlord needs a phone on the same Wi-Fi as this computer. Open this address in its browser:"
+msgstr "De overlord heeft een telefoon nodig op dezelfde wifi als deze computer. Open dit adres in de browser:"
+
+msgid "The overlord regroups and takes all played cards back."
+msgstr "De overlord hergroepeert en neemt alle gespeelde kaarten terug."
+
+msgid "The overlord turns over a card: %s"
+msgstr "De overlord draait een kaart om: %s"
+
+msgid "The overlord's page could not be opened. The app plays the overlord this time."
+msgstr "De pagina van de overlord kon niet geopend worden. Deze keer speelt de app de overlord."
+
+msgid "The phone that was the overlord before goes on by itself. For another phone: Gear menu > Overlord phone."
+msgstr "De telefoon die eerder de overlord was, gaat vanzelf verder. Voor een andere telefoon: tandwielmenu > Telefoon van de overlord."
+
+msgid "This round every monster goes for one hero, if it can."
+msgstr "Deze ronde gaan alle monsters achter één held aan, als ze kunnen."
+
+msgid "Tripwire"
+msgstr "Struikeldraad"
+
+msgid "Turned over at once"
+msgstr "Wordt meteen omgedraaid"
+
+msgid "Turned over when the heroes are done"
+msgstr "Wordt omgedraaid als de helden klaar zijn"
+
+msgid "Turned over when the monsters start"
+msgstr "Wordt omgedraaid als de monsters beginnen"
+
+msgid "Waiting for the game..."
+msgstr "Wachten op het spel..."
+
+msgid "%s is gone: nothing happens."
+msgstr "%s is weg: er gebeurt niets."
+
+msgid "any"
+msgstr "alle"
+
+msgid "Not possible right now"
+msgstr "Nu niet mogelijk"
+
+msgid "Not this kind of card now"
+msgstr "Nu niet dit soort kaart"
+
+msgid "the chosen hero"
+msgstr "de gekozen held"
+
+msgid "Trap"
+msgstr "Val"
+
+msgid "You may play an extra card now. It is turned over at once. Kind:"
+msgstr "Je mag nu een extra kaart spelen. Die wordt meteen omgedraaid. Soort:"
+
+msgid "Boon"
+msgstr "Zegen"
+
+msgid "Plague"
+msgstr "Plaag"
+
+msgid "Tactical"
+msgstr "Tactisch"
+
+msgid "%s has %d extra defense until the end of the round."
+msgstr "%s heeft %d extra verdediging tot het einde van de ronde."
+
+msgid "%s holds the rocks back."
+msgstr "%s houdt de rotsen tegen."
+
+msgid "%s is hit by the rocks, suffers %d damage and places 1 fatigue."
+msgstr "%s wordt geraakt door de rotsen, lijdt %d schade en legt 1 vermoeidheid."
+
+msgid "%s resists the rune."
+msgstr "%s weerstaat de rune."
+
+msgid "Cursed Rune"
+msgstr "Vervloekte rune"
+
+msgid "Every hero with a wound suffers %d damage."
+msgstr "Elke held met een verwonding lijdt %d schade."
+
+msgid "Every monster on the board has %d extra defense this round."
+msgstr "Elk monster op het bord heeft deze ronde %d extra verdediging."
+
+msgid "Exhaustion"
+msgstr "Uitputting"
+
+msgid "Falling Rocks"
+msgstr "Vallende rotsen"
+
+msgid "Festering Wounds"
+msgstr "Etterende wonden"
+
+msgid "No hero has a wound: nothing happens."
+msgstr "Geen enkele held heeft een verwonding: er gebeurt niets."
+
+msgid "One hero cannot discard fatigue this round."
+msgstr "Eén held mag deze ronde geen vermoeidheid wegleggen."
+
+msgid "One hero must pass a Strength test or suffer %d damage and place 1 fatigue."
+msgstr "Eén held moet slagen voor een Krachttest of lijdt %d schade en legt 1 vermoeidheid."
+
+msgid "One hero must pass a Will test or discard 1 prepared card."
+msgstr "Eén held moet slagen voor een Wiltest of legt 1 voorbereide kaart af."
+
+msgid "Shield Wall"
+msgstr "Schildmuur"
+
+msgid "The rune takes hold: %s discards 1 prepared card."
+msgstr "De rune slaat toe: %s legt 1 voorbereide kaart af."
+
+msgid "Cards"
+msgstr "Kaarten"
+
+msgid "Choose your cards for this mission. Regroup is always in your hand and costs nothing."
+msgstr "Kies je kaarten voor deze missie. Hergroeperen zit altijd in je hand en kost niets."
+
+msgid "Let the app choose the cards"
+msgstr "Laat de app de kaarten kiezen"
+
+msgid "Ready"
+msgstr "Klaar"
+
+msgid "The overlord is preparing a hand of cards."
+msgstr "De overlord stelt een hand kaarten samen."
+
+msgid "Elite"
+msgstr "Elite"
+
+msgid "Unique"
+msgstr "Uniek"
+
+msgid "%d more monsters arrive at a spawn area the heroes have already found."
+msgstr "Er komen %d extra monsters bij een startplek die de helden al gevonden hebben."
+
+msgid "%s gets out of the way."
+msgstr "%s springt op tijd opzij."
+
+msgid "%s is buried under rubble and suffers %d damage."
+msgstr "%s wordt bedolven onder het puin en lijdt %d schade."
+
+msgid "Ambush"
+msgstr "Hinderlaag"
+
+msgid "At most one Unique card."
+msgstr "Hoogstens één unieke kaart."
+
+msgid "Black Plague"
+msgstr "Zwarte pest"
+
+msgid "Collapsing Ceiling"
+msgstr "Instortend plafond"
+
+msgid "Dark Resurrection"
+msgstr "Duistere herrijzenis"
+
+msgid "Every hero must pass an Agility test or suffer %d damage."
+msgstr "Elke held moet slagen voor een Behendigheidstest of lijdt %d schade."
+
+msgid "Every hero suffers %d damage and places 1 fatigue."
+msgstr "Elke held lijdt %d schade en legt 1 vermoeidheid."
+
+msgid "Every monster deals %d extra damage and has %d extra speed this round."
+msgstr "Elk monster doet deze ronde %d extra schade en heeft %d extra snelheid."
+
+msgid "Frenzy"
+msgstr "Razernij"
+
+msgid "No ordinary monster has been defeated yet"
+msgstr "Er is nog geen gewoon monster verslagen"
+
+msgid "The last ordinary monster that was defeated returns at a spawn area, with half its health. Only once per mission."
+msgstr "Het laatste gewone monster dat verslagen werd, keert terug op een startplek met de helft van zijn levenspunten. Eén keer per missie."
+
+msgid "The overlord takes a new hand of cards."
+msgstr "De overlord neemt een nieuwe hand kaarten."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d voor %d speler)"
