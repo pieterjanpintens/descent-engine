@@ -1,4 +1,9 @@
-﻿## v0.0.111 - 2026-12-21
+﻿## Next version
+- New and optional: the Overlord. A player can play against the heroes with a hand of cards, one per round, chosen on their own phone where nobody else can see it (same Wi-Fi, nothing to install). Or let the app play the cards. Choose it on the party screen; the default is nobody.
+- Overlord cards are played face down and turned over later in the round. Regroup takes all played cards back; as the last card in the hand it lets the overlord play another card at once.
+- Story bot: the "Overlord" setting plays the cards against the party, also in a balance test.
+
+## v0.0.111 - 2026-12-21
 - New mission effect: Encounter. A story scene in the middle of a mission, shown full screen over your own picture, with text, questions and choices. Each choice can have any effects, and can lead to another step or end the scene.
 - An encounter step can change the background picture. Long texts are split over several screens, and the scene is read aloud and written to the quest log.
 - Shared missions that contain an encounter picture can only be installed with this version or newer.

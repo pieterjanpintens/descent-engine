@@ -74,6 +74,9 @@ var open_debug: Callable
 var open_table_camera: Callable
 ## The Gear menu's "Table setup": the setup sheet (MissionPlayer._show_table_setup()).
 var open_table_setup: Callable
+## Gear menu > Overlord phone (only shown when a player is the overlord).
+var open_overlord_phone: Callable
+var overlord_button: Button
 
 ## The official rulebook PDF, hosted by Fantasy Flight Games themselves -
 ## opened in the system browser (OS.shell_open()) by "Rules Reference", not
@@ -86,7 +89,7 @@ const RULES_REFERENCE_URL := "https://images-cdn.fantasyflightgames.com/filer_pu
 const THREAT_ICON_PATH := "res://models/hud_threat.png"
 const QUEST_ICON_PATH := "res://models/hud_quest.png"
 
-const GEAR_ITEMS: Array[String] = ["Line of Sight", "Table setup", "Table camera", "Options", "Rules Reference", "Save"]
+const GEAR_ITEMS: Array[String] = ["Line of Sight", "Table setup", "Table camera", "Overlord phone", "Options", "Rules Reference", "Save"]
 const PARTY_ITEMS: Array[String] = ["Quest Log", "Campaign Log", "Feats", "Heroes", "Inventory"]
 
 const ICON_SIZE := 64.0
@@ -314,6 +317,14 @@ func _build_popup_menu(items: Array[String]) -> VBoxContainer:
 					_gear_menu.visible = false
 					if open_table_camera.is_valid():
 						open_table_camera.call()
+				)
+			"Overlord phone":
+				btn.visible = false
+				overlord_button = btn
+				btn.pressed.connect(func():
+					_gear_menu.visible = false
+					if open_overlord_phone.is_valid():
+						open_overlord_phone.call()
 				)
 			"Rules Reference":
 				btn.pressed.connect(_on_rules_reference_pressed)

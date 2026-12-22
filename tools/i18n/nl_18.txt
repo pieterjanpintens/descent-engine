@@ -1,0 +1,66 @@
+1080|%s loopt in de struikeldraad en lijdt %d schade.
+1081|%s springt op tijd over de struikeldraad.
+1082|(geen netwerk gevonden)
+1083|Een speler, op zijn telefoon
+1084|Alle kaarten zijn terug. Je mag meteen nog een kaart spelen.
+1085|Alle monsters van één soort hebben deze ronde %d extra snelheid.
+1086|Al gespeeld
+1087|Een andere telefoon is al de overlord. In het spel: tandwielmenu > Telefoon van de overlord geeft een nieuwe code.
+1088|Bloeddorst
+1089|Kies:
+1090|Code: %s
+1091|Sluipende angst
+1092|Duistere genezing
+1093|Vul de code in die op het scherm van het spel staat
+1094|Elke held legt 1 vermoeidheid.
+1095|Elk monster doet deze ronde %d extra schade.
+1096|Elk gewond monster herstelt %d%% van zijn levenspunten.
+1097|Gedekt:
+1098|Geforceerde mars
+1099|De plaats van de overlord aan een andere telefoon geven? De telefoon die hem nu heeft, ligt eruit.
+1100|Verder zonder kaart
+1101|Held: %s
+1102|Kan de telefoon het niet openen, sta de app dan toe in de firewall van deze computer.
+1103|Het was de laatste kaart, dus er wordt meteen nog een kaart gespeeld!
+1104|Meedoen
+1105|Laat de app de overlord spelen
+1106|Ten dode opgeschreven
+1107|Monsters op het bord
+1108|Monsters: %s
+1109|Geen kaart deze ronde
+1110|Er kan geen monster komen: er gebeurt niets.
+1111|Geen enkel monster is gewond: er gebeurt niets.
+1112|Geen andere kaart deze ronde.
+1113|Niemand
+1114|Nu valt er niets te kiezen
+1115|Eén held moet slagen voor een Behendigheidstest of lijdt %d schade.
+1116|Er komt een extra monster bij een startplek die de helden al gevonden hebben.
+1117|Optioneel: de overlord speelt tegen de helden met kaarten die de monsters helpen, één kaart per ronde.
+1118|of
+1119|Overlord
+1120|Telefoon van de overlord
+1121|Speel eerst minstens %d kaarten
+1122|Gedekt spelen
+1123|Speel één kaart voordat de helden bewegen.
+1124|Spelen zonder overlord
+1125|Spelersfase - de overlord heeft een kaart gespeeld
+1126|Hergroeperen
+1127|Versterkingen
+1128|Ronde
+1129|Startplek %d
+1130|Neem al je gespeelde kaarten terug. Is dit de laatste kaart in je hand, dan mag je meteen nog een kaart spelen.
+1131|Dat is niet de code.
+1132|De app
+1133|De helden zijn aan het spelen.
+1134|De overlord kiest een kaart. Helden, wacht nog met bewegen.
+1135|De overlord heeft een telefoon nodig op dezelfde wifi als deze computer. Open dit adres in de browser:
+1136|De overlord hergroepeert en neemt alle gespeelde kaarten terug.
+1137|De overlord draait een kaart om: %s
+1138|De pagina van de overlord kon niet geopend worden. Deze keer speelt de app de overlord.
+1139|De telefoon die eerder de overlord was, gaat vanzelf verder. Voor een andere telefoon: tandwielmenu > Telefoon van de overlord.
+1140|Deze ronde gaan alle monsters achter één held aan, als ze kunnen.
+1141|Struikeldraad
+1142|Wordt meteen omgedraaid
+1143|Wordt omgedraaid als de helden klaar zijn
+1144|Wordt omgedraaid als de monsters beginnen
+1145|Wachten op het spel...

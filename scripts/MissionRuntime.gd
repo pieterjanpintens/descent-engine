@@ -1778,6 +1778,7 @@ func _fill_variables(template: String, variable_names: Array[String]) -> String:
 var _test_cancelled := false
 var _effect_depth := 0
 var last_chain_cancelled := false
+var last_test_successes := -1  ## what the last Test counted (with a Lucky Charm); Overlord's Tripwire reads it
 var last_action_cancelled := false  ## the last fire_prop_action() was cancelled at a Test (callers skip feat counting / boons)
 
 
@@ -1799,6 +1800,7 @@ func _run_test(effect: Effect, hero_name: String) -> void:
 		successes += lucky
 		await dialog.ask_ok(func() -> String: return tr_n("Lucky Charm: %d extra success is added to %s's result.", "Lucky Charm: %d extra successes are added to %s's result.", lucky) % [lucky, hero_name], true, false, "Lucky Charm")
 
+	last_test_successes = successes
 	if effect.accumulate_variable_name != "":
 		_accumulate(effect.accumulate_variable_name, successes)
 

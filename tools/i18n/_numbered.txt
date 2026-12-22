@@ -1007,6 +1007,72 @@
 1077|The expressive voices are not installed or switched off (Options > Voice).
 1078|Chosen: %s
 1079|Encounter
+1080|%s is caught by the tripwire and suffers %d damage.
+1081|%s jumps clear of the tripwire.
+1082|(no network found)
+1083|A player, on their phone
+1084|All cards are back. You may play another card at once.
+1085|All monsters of one type have %d extra speed this round.
+1086|Already played
+1087|Another phone is already the overlord. In the game: Gear menu > Overlord phone gives a new code.
+1088|Bloodlust
+1089|Choose:
+1090|Code: %s
+1091|Creeping Dread
+1092|Dark Mending
+1093|Enter the code on the game's screen
+1094|Every hero places 1 fatigue.
+1095|Every monster deals %d extra damage this round.
+1096|Every wounded monster recovers %d%% of its health.
+1097|Face down:
+1098|Forced March
+1099|Give the overlord's place to another phone? The phone that has it now is out.
+1100|Go on without a card
+1101|Hero: %s
+1102|If the phone cannot open it, allow the app in this computer's firewall.
+1103|It was the last card, so another card is played at once!
+1104|Join
+1105|Let the app play the overlord
+1106|Marked for Death
+1107|Monsters on the board
+1108|Monsters: %s
+1109|No card this round
+1110|No monster can come: nothing happens.
+1111|No monster is wounded: nothing happens.
+1112|No other card this round.
+1113|Nobody
+1114|Nothing to choose right now
+1115|One hero must pass an Agility test or suffer %d damage.
+1116|One more monster arrives at a spawn area the heroes have already found.
+1117|Optional: the overlord plays against the heroes with cards that help the monsters, one card per round.
+1118|or
+1119|Overlord
+1120|Overlord phone
+1121|Play at least %d cards first
+1122|Play face down
+1123|Play one card before the heroes move.
+1124|Play without an overlord
+1125|Player phase - the overlord has played a card
+1126|Regroup
+1127|Reinforcements
+1128|Round
+1129|Spawn area %d
+1130|Take all your played cards back. If this is the last card in your hand, you may play another card at once.
+1131|That is not the code.
+1132|The app
+1133|The heroes are playing.
+1134|The overlord is choosing a card. Heroes, wait before you move.
+1135|The overlord needs a phone on the same Wi-Fi as this computer. Open this address in its browser:
+1136|The overlord regroups and takes all played cards back.
+1137|The overlord turns over a card: %s
+1138|The overlord's page could not be opened. The app plays the overlord this time.
+1139|The phone that was the overlord before goes on by itself. For another phone: Gear menu > Overlord phone.
+1140|This round every monster goes for one hero, if it can.
+1141|Tripwire
+1142|Turned over at once
+1143|Turned over when the heroes are done
+1144|Turned over when the monsters start
+1145|Waiting for the game...
 P1| (%d for %d player)| (%d for %d players)
 P2|+%d success|+%d successes
 P3|lost %d status, %d damage|lost %d statuses, %d damage

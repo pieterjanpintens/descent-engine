@@ -23,6 +23,7 @@ var use_advantage := true
 var heal_every := 4
 var focus := 0.7
 var heal_amount := 3
+var use_overlord := false
 var max_rounds := 30
 ## true: every mission counts as won (only the campaign's own structure is tested); false: the missions are played.
 var missions_always_won := false
@@ -191,6 +192,7 @@ func _play_mission(file: String, inputs: Array[MissionVariableMap], state: Campa
 	bot.experience = state.experience
 	bot.heal_every = heal_every
 	bot.heal_amount = heal_amount
+	bot.use_overlord = use_overlord
 	bot.max_rounds = max_rounds
 	var values := state.variable_values(campaign)
 	for input in inputs:

@@ -69,6 +69,9 @@ var _difficulty_picker: OptionButton
 var track_positions: bool = false
 var offer_track_positions: bool = false
 var _track_check: CheckBox
+## Who plays the overlord (Overlord.Mode; optional, nobody by default): set before ask_roster(), read back after it.
+var overlord_mode: int = Overlord.Mode.OFF
+var _overlord_picker: OptionButton
 ## How much table the mission needs ("Table needed: about 81 x 102 cm ...").
 var _table_label: Label
 var _min_players: int = 1
@@ -204,6 +207,19 @@ func _build_ui() -> void:
 	_track_check.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_track_check.toggled.connect(func(on: bool): track_positions = on)
 	vbox.add_child(_track_check)
+	var overlord_row := HBoxContainer.new()
+	overlord_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var overlord_label := Label.new()
+	overlord_label.text = "Overlord"
+	overlord_row.add_child(overlord_label)
+	_overlord_picker = OptionButton.new()
+	_overlord_picker.add_item("Nobody", Overlord.Mode.OFF)
+	_overlord_picker.add_item("A player, on their phone", Overlord.Mode.PLAYER)
+	_overlord_picker.add_item("The app", Overlord.Mode.APP)
+	_overlord_picker.tooltip_text = "Optional: the overlord plays against the heroes with cards that help the monsters, one card per round."
+	_overlord_picker.item_selected.connect(func(index: int): overlord_mode = _overlord_picker.get_item_id(index))
+	overlord_row.add_child(_overlord_picker)
+	vbox.add_child(overlord_row)
 
 	_table_label = Label.new()
 	_table_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -423,6 +439,7 @@ func ask_roster(mission: MissionData) -> Array[int]:
 	_difficulty_picker.tooltip_text = Difficulty.description(difficulty)
 	_track_check.visible = offer_track_positions
 	_track_check.set_pressed_no_signal(track_positions)
+	_overlord_picker.select(maxi(_overlord_picker.get_item_index(overlord_mode), 0))
 	_table_label.text = table_text(mission)
 	_table_label.visible = _table_label.text != ""
 

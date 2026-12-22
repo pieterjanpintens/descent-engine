@@ -13,7 +13,7 @@ extends PopupMenu
 
 ## Explicit ids: an item added without one gets its INDEX as id, which collided with FAST_START (the submenu item has
 ## index 1), so the check mark was set on the submenu entry instead of the check item.
-enum Action { PLAY = 0, FAST_START = 1, FORGET_PARTY = 2, TRACK = 3, STORY_BOT = 4, SNAPSHOTS = 10 }
+enum Action { PLAY = 0, FAST_START = 1, FORGET_PARTY = 2, TRACK = 3, STORY_BOT = 4, SNAPSHOTS = 10, OVERLORD }
 
 var _snapshots: PopupMenu
 var _story_bot: StoryBotWindow
@@ -28,6 +28,7 @@ func _ready() -> void:
 	add_separator()
 	add_check_item("Fast start (skip setup dialogs and banners)", Action.FAST_START)
 	add_check_item("The app moves the monsters", Action.TRACK)
+	add_check_item("The app plays the overlord", Action.OVERLORD)
 	add_item("Forget the remembered party", Action.FORGET_PARTY)
 	add_separator()
 	add_item("Test with the story bot…", Action.STORY_BOT)
@@ -40,6 +41,7 @@ func _ready() -> void:
 func _refresh() -> void:
 	set_item_checked(get_item_index(Action.FAST_START), DebugSession.fast())
 	set_item_checked(get_item_index(Action.TRACK), DebugSession.track())
+	set_item_checked(get_item_index(Action.OVERLORD), DebugSession.overlord_mode() == Overlord.Mode.APP)
 	_snapshots.clear()
 	var key := _key()
 	for slot in DebugSession.SLOTS:
@@ -59,6 +61,8 @@ func _on_id_pressed(id: int) -> void:
 			DebugSession.set_fast(not DebugSession.fast())
 		Action.TRACK:
 			DebugSession.set_track(not DebugSession.track())
+		Action.OVERLORD:
+			DebugSession.set_overlord_mode(Overlord.Mode.OFF if DebugSession.overlord_mode() == Overlord.Mode.APP else Overlord.Mode.APP)
 		Action.FORGET_PARTY:
 			DebugSession.forget_party()
 		Action.STORY_BOT:

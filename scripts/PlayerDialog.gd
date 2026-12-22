@@ -772,6 +772,12 @@ func _set_buttons(specs: Array, as_list: bool = false) -> void:
 		_buttons.append(btn)
 
 
+## Closes the open dialog from code, as if a button with this result was pressed (the overlord answered on their phone).
+func close_with(result: Variant) -> void:
+	if visible:
+		_on_button_pressed(result)
+
+
 ## "_next"/"_back" are internal sentinels for ask_narrative() - they advance
 ## the page and rebuild buttons instead of resolving the await, unlike
 ## every other result value (null/true/false/int - ask_choice()'s option
