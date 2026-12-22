@@ -216,6 +216,9 @@ jobs:
   release:
     name: Create Release
     needs: [export-windows, export-linux, sign-macos, package-asset-tools, build-importer]
+    # The builds of the app must have succeeded; an import tool may be missing. Without this condition a build-importer job that never got a
+    # machine from GitHub (it then counts as cancelled, which continue-on-error does not cover) skipped the whole release (v0.0.110, v0.0.111).
+    if: ${{ !cancelled() && needs.export-windows.result == 'success' && needs.export-linux.result == 'success' && needs.sign-macos.result == 'success' && needs.package-asset-tools.result == 'success' }}
     runs-on: ubuntu-24.04
     steps:
       - name: Download artifacts
@@ -226,6 +229,18 @@ jobs:
 
       - name: Drop the unsigned macOS export
         run: rm -f dist/*-macos-unsigned.zip
+
+      # The app downloads its import tool from the latest release, so one that was not built this time is taken over from the previous release.
+      - name: Take over missing import tools
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for file in Descent-Engine-importer-windows-x86_64.zip Descent-Engine-importer-linux-x86_64.tar.gz Descent-Engine-importer-macos-arm64.tar.gz; do
+            if [ ! -f "dist/$file" ]; then
+              echo "::warning::$file was not built, taking the one of the previous release"
+              gh release download --repo "$GITHUB_REPOSITORY" --pattern "$file" --dir dist || echo "::warning::the previous release has no $file"
+            fi
+          done
 
       # SHA-256 of every file of the release, so downloads can be verified (the builds are not code-signed).
       - name: Checksums
