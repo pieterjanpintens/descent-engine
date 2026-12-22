@@ -67,7 +67,7 @@ static func _check_overlord(mission: MissionData, result: Dictionary) -> void:
 					"The overlord card \"%s\" belongs to the leader \"%s\", but this mission has no monster with that name." % [card.label(), card.leader])
 		elif not card.in_deck and not added.has(card.id):
 			_say(result, said, "warning", "unused_overlord_card", -1,
-				"The overlord card \"%s\" never gets into the deck: put it in from the start, give it a leader, or add it with an Overlord Cards effect." % card.label())
+				"The overlord card \"%s\" never gets into the deck: let it be chosen at the start, give it a leader, or add it with an Overlord Cards effect." % card.label())
 
 
 ## Declared variables nobody uses (the Variables dialog's "Remove unused" removes them) and ones that are set but never read.

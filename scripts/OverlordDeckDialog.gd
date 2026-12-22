@@ -78,12 +78,12 @@ func _commit(label: String, mutate: Callable) -> void:
 func _rebuild() -> void:
 	for child in _rows.get_children():
 		child.queue_free()  # (called from a block's own button)
-	_rows.add_child(_heading("Standard cards in the deck at the start"))
+	_rows.add_child(_heading("Standard cards the overlord can choose from"))
 	var grid := HFlowContainer.new()
 	_rows.add_child(grid)
 	for id: String in Overlord.CARDS:
 		var check := CheckBox.new()
-		check.text = Overlord.card_name(id) + (" (%s)" % Overlord.type_names(Overlord.CARDS[id]["types"]) if id != Overlord.REGROUP else "")
+		check.text = Overlord.card_name(id) + (" (%s, %d XP)" % [Overlord.type_names(Overlord.CARDS[id]["types"]), Overlord.CARDS[id]["cost"]] if id != Overlord.REGROUP else "")
 		check.tooltip_text = Overlord.card_text(id)
 		check.button_pressed = id == Overlord.REGROUP or not _mission.overlord_removed.has(id)
 		check.disabled = id == Overlord.REGROUP  # without it the hand never comes back
@@ -93,11 +93,21 @@ func _rebuild() -> void:
 				if not on:
 					_mission.overlord_removed.append(id)))
 		grid.add_child(check)
+	var xp_row := HBoxContainer.new()
+	_rows.add_child(xp_row)
+	xp_row.add_child(_label("Extra XP for the overlord:"))
+	var xp := SpinBox.new()
+	xp.min_value = -20
+	xp.max_value = 50
+	xp.value = _mission.overlord_xp
+	xp.tooltip_text = "Before the mission the overlord chooses up to %d cards (Regroup is free) and may spend %d XP + the party's XP + this." % [Overlord.HAND_SIZE, Overlord.BASE_XP]
+	xp.value_changed.connect(func(value: float): _commit("Edit overlord XP", func(): _mission.overlord_xp = int(value)))
+	xp_row.add_child(xp)
 	_rows.add_child(HSeparator.new())
 	_rows.add_child(_heading("Cards of this mission"))
 	if _mission.overlord_cards.is_empty():
 		var hint := Label.new()
-		hint.text = "None yet. A card can be in the deck from the start, belong to a leader (it comes and goes with that monster), or be added by an Overlord Cards effect."
+		hint.text = "None yet. A card can be one the overlord chooses at the start, belong to a leader (it comes and goes with that monster), or be added by an Overlord Cards effect."
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		hint.custom_minimum_size.x = 300
 		_rows.add_child(hint)
@@ -189,7 +199,14 @@ func _block(card: OverlordCard) -> Control:
 		_rebuild())
 	when.add_child(leader)
 	if card.leader == "":
-		when.add_child(_check("In the deck from the start", "Off: only an Overlord Cards effect brings it", card.in_deck, func(on: bool): card.in_deck = on))
+		when.add_child(_check("Can be chosen at the start", "Off: only an Overlord Cards effect brings it", card.in_deck, func(on: bool): card.in_deck = on))
+		when.add_child(_label("XP:"))
+		var cost := SpinBox.new()
+		cost.max_value = 20
+		cost.value = card.cost
+		cost.tooltip_text = "What it costs the overlord to take this card into the hand"
+		cost.value_changed.connect(func(value: float): _commit("Edit overlord card", func(): card.cost = int(value)))
+		when.add_child(cost)
 	when.add_child(_check("Choose a hero", "The overlord picks a hero with it: the acting hero of the effects, [active_hero] in texts", card.asks_hero, func(on: bool): card.asks_hero = on))
 	when.add_child(_check("Only once", "Regroup does not bring it back", card.single_use, func(on: bool): card.single_use = on))
 

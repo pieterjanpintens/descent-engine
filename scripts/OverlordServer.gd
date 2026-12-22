@@ -163,7 +163,7 @@ func handle(request: Dictionary) -> Dictionary:
 		return {"status": 200, "type": "text/html", "body": page.to_utf8_buffer()}
 	if route == "POST /join":
 		return _join(_json(request["body"]))
-	if route != "GET /state" and route != "POST /play":
+	if route != "GET /state" and route != "POST /play" and route != "POST /prepare":
 		return _reply(404, {"error": "not found"})
 	if _token == "" or request["token"] != _token:
 		return _reply(401, {"error": "join"})
@@ -176,6 +176,10 @@ func handle(request: Dictionary) -> Dictionary:
 		if card == "":
 			overlord.pass_turn()
 		elif not overlord.play(card, str(wish.get("target", ""))):
+			return _reply(409, state())
+	if route == "POST /prepare":
+		var chosen: Variant = _json(request["body"]).get("cards", [])
+		if not overlord.prepare(chosen if chosen is Array else []):
 			return _reply(409, state())
 	return _reply(200, state())
 
@@ -195,20 +199,22 @@ func _join(wish: Dictionary) -> Dictionary:
 ## Everything the page shows.
 func state() -> Dictionary:
 	var cards: Array[Dictionary] = []
-	for id in overlord.deck:
-		var problem := overlord.problem(id)
+	for id in (overlord.pool if overlord.preparing else overlord.deck):
+		var problem := "" if overlord.preparing else overlord.problem(id)
 		var info := overlord.info(id)
 		var moment := Overlord.moment_text(int(info["moment"]))
 		var own := overlord.own_card(id)
 		if own != null and own.leader != "":
 			moment = "%s - %s" % [own.leader, moment]
-		cards.append({"id": id, "name": overlord.name_of(id), "text": _plain(overlord.text_of(id)), "moment": moment, "type": Overlord.type_names(info["types"]),
+		cards.append({"id": id, "name": overlord.name_of(id), "text": _plain(overlord.text_of(id)), "moment": moment, "type": Overlord.type_names(info["types"]), "cost": int(info["cost"]),
+			"rank": "unique" if (info["types"] as Array).has(Overlord.CardType.UNIQUE) else ("elite" if (info["types"] as Array).has(Overlord.CardType.ELITE) else ""),
 			"in_hand": overlord.hand.has(id), "problem": problem, "needs_target": str(info["target"]) != "",
 			"targets": overlord.targets(id) if overlord.turn_open and problem == "" else []})
 	var monsters: Array[Dictionary] = []
 	for monster in overlord.runtime.monsters:
 		monsters.append({"name": monster.display_name(), "chip": MonsterChip.color(monster.chip).to_html(false), "hp": monster.hitpoints, "max": monster.max_hitpoints})
-	return {"round": int(overlord.runtime.get_variable("round_number")), "open": overlord.turn_open, "regrouped": overlord.regrouped,
+	return {"preparing": overlord.preparing, "xp": overlord.xp, "limit": Overlord.HAND_SIZE, "least": overlord.least_cards() if overlord.preparing else 0,
+		"round": int(overlord.runtime.get_variable("round_number")), "open": overlord.turn_open, "regrouped": overlord.regrouped,
 		"extra": "" if overlord.extra_type == Overlord.NO_EXTRA else (tr("any") if overlord.extra_type == Overlord.ANY_TYPE else Overlord.type_name(overlord.extra_type)),
 		"face_down": overlord.name_of(overlord.face_down) if overlord.face_down != "" else "", "cards": cards, "monsters": monsters}
 
@@ -239,6 +245,9 @@ func _texts() -> Dictionary:
 		"taken": tr("Another phone is already the overlord. In the game: Gear menu > Overlord phone gives a new code."),
 		"offline": tr("Waiting for the game..."),
 		"round": tr("Round"),
+		"prepare": tr("Choose your cards for this mission. Regroup is always in your hand and costs nothing."),
+		"cards": tr("Cards"),
+		"ready": tr("Ready"),
 		"your_turn": tr("Play one card before the heroes move."),
 		"again": tr("All cards are back. You may play another card at once."),
 		"extra": tr("You may play an extra card now. It is turned over at once. Kind:"),

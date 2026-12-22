@@ -1269,7 +1269,11 @@ func _start_overlord(saved: Dictionary) -> void:
 	_overlord = Overlord.new(overlord_mode, _runtime, player_roster)
 	if not saved.is_empty():
 		_overlord.load_dict(saved)
+	else:
+		_overlord.xp += mission.overlord_xp + (_campaign_state.experience if _campaign_state != null else 0)
 	if overlord_mode != Overlord.Mode.PLAYER:
+		if saved.is_empty():
+			await _overlord.prepare_hand()
 		return
 	_overlord_server = OverlordServer.new()
 	_overlord_server.overlord = _overlord
@@ -1277,10 +1281,14 @@ func _start_overlord(saved: Dictionary) -> void:
 	if not _overlord_server.start():
 		await dialog.ask_ok("The overlord's page could not be opened. The app plays the overlord this time.")
 		_overlord_to_app()
+		if saved.is_empty():
+			await _overlord.prepare_hand()
 		return
 	hud.overlord_button.visible = true
 	hud.open_overlord_phone = _open_overlord_phone
 	await _connect_overlord()
+	if _overlord != null and saved.is_empty():
+		await _overlord.prepare_hand()
 
 
 ## Shows the address and the code until the overlord's phone is there. Whoever waits in vain can let the app play or go without.

@@ -20,6 +20,9 @@ input{width:9em;font-size:26px;letter-spacing:.2em;text-align:center}
 .card{display:flex;flex-direction:column;justify-content:flex-start;width:100%;text-align:left;padding:12px;background:#221b44}
 .card strong{display:block;font:600 17px Georgia,serif;color:#fff}
 .card small{display:block;margin-top:6px;color:#a9b8ea}
+.card.elite{border-color:#c9d3e6;background:#2b2b52}
+.card.unique{border-color:#f0c14b;background:#3a2d1c}
+.card.unique strong{color:#f0c14b}
 .card.chosen{border-color:#ff9a4d;box-shadow:0 0 0 2px #ff9a4d}
 .card:disabled{opacity:.55}
 .card.gone{opacity:.35}
@@ -51,7 +54,7 @@ input{width:9em;font-size:26px;letter-spacing:.2em;text-align:center}
 <script>
 const T = /*TEXTS*/{};
 const $ = id => document.getElementById(id);
-let token = localStorage.getItem('overlord') || '', state = null, card = '', target = '', busy = false, shown = '';
+let token = localStorage.getItem('overlord') || '', state = null, card = '', target = '', busy = false, shown = '', picked = [];
 document.title = $('title').textContent = T.title;
 $('ask').textContent = T.enter_code; $('join').textContent = T.join; $('choose').textContent = T.choose;
 $('play').textContent = T.play; $('no_card').textContent = T.no_card; $('monsters_title').textContent = T.monsters;
@@ -75,7 +78,10 @@ function askCode(message) {
 function draw() {
   const s = state;
   $('joining').hidden = true; $('game').hidden = false;
+  if (s.preparing) return drawPreparation(s);
+  picked = [];
   if (!s.open || !s.cards.some(c => c.id === card && !c.problem)) { card = ''; target = ''; }
+  $('play').textContent = T.play; $('no_card').hidden = false;
   const now = s.cards.find(c => c.id === card);
   if (now && !now.targets.some(t => t.id === target)) target = '';
   const next = JSON.stringify([s, card, target]);
@@ -85,13 +91,14 @@ function draw() {
   status.replaceChildren(el('b', '', T.round + ' ' + s.round + ' '), document.createTextNode(s.open ? (s.extra ? T.extra + ' ' + s.extra : s.regrouped ? T.again : T.your_turn) : T.heroes));
   if (s.face_down) status.append(el('br'), document.createTextNode(T.face_down + ' ' + s.face_down));
   $('cards').replaceChildren(...s.cards.map(c => {
-    const b = el('button', 'card' + (c.id === card ? ' chosen' : '') + (c.in_hand ? '' : ' gone'));
+    const b = el('button', 'card ' + c.rank + (c.id === card ? ' chosen' : '') + (c.in_hand ? '' : ' gone'));
     b.append(el('strong', '', c.name), document.createTextNode(c.text), el('small', '', (c.type ? c.type + ' - ' : '') + (c.problem || c.moment)));
     b.disabled = !s.open || !!c.problem;
     b.setAttribute('aria-pressed', c.id === card);
     b.onclick = () => { card = card === c.id ? '' : c.id; target = ''; draw(); };
     return b;
   }));
+  $('choose').textContent = T.choose;
   $('choice').hidden = !now || !now.needs_target;
   $('targets').replaceChildren(...(now ? now.targets : []).map(t => {
     const b = el('button', t.id === target ? 'chosen' : '', t.label);
@@ -108,6 +115,27 @@ function draw() {
   }));
   $('bar').hidden = !s.open;
   $('play').disabled = !now || (now.needs_target && !target);
+}
+function drawPreparation(s) {
+  const next = JSON.stringify([s, picked]);
+  if (next === shown) return;
+  shown = next;
+  const used = picked.reduce((sum, id) => sum + s.cards.find(c => c.id === id).cost, 0);
+  $('status').textContent = T.prepare;
+  $('cards').replaceChildren(...s.cards.map(c => {
+    const on = picked.includes(c.id);
+    const b = el('button', 'card ' + c.rank + (on ? ' chosen' : ''));
+    b.append(el('strong', '', c.name), document.createTextNode(c.text), el('small', '', c.cost + ' XP - ' + (c.type ? c.type + ' - ' : '') + c.moment));
+    b.disabled = !on && (picked.length >= s.limit || used + c.cost > s.xp);
+    b.setAttribute('aria-pressed', on);
+    b.onclick = () => { picked = on ? picked.filter(id => id !== c.id) : [...picked, c.id]; draw(); };
+    return b;
+  }));
+  $('monsters_title').hidden = true; $('monsters').replaceChildren();
+  $('choice').hidden = false; $('targets').replaceChildren();
+  $('choose').textContent = T.cards + ': ' + picked.length + ' / ' + s.limit + '   XP: ' + used + ' / ' + s.xp;
+  $('bar').hidden = false; $('no_card').hidden = true;
+  $('play').textContent = T.ready; $('play').disabled = picked.length < s.least;
 }
 async function update(path, body) {
   if (busy) return;
@@ -131,7 +159,7 @@ $('form').onsubmit = async event => {
     else askCode(answer.data.error === 'taken' ? T.taken : T.wrong_code);
   } catch (e) { askCode(T.offline); }
 };
-$('play').onclick = () => update('/play', {card, target});
+$('play').onclick = () => state.preparing ? update('/prepare', {cards: picked}) : update('/play', {card, target});
 $('no_card').onclick = () => update('/play', {card: '', target: ''});
 if (token) update('/state'); else askCode();
 setInterval(() => { if (token) update('/state'); }, 1200);

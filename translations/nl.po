@@ -3309,6 +3309,27 @@ msgstr "Schildmuur"
 msgid "The rune takes hold: %s discards 1 prepared card."
 msgstr "De rune slaat toe: %s legt 1 voorbereide kaart af."
 
+msgid "Cards"
+msgstr "Kaarten"
+
+msgid "Choose your cards for this mission. Regroup is always in your hand and costs nothing."
+msgstr "Kies je kaarten voor deze missie. Hergroeperen zit altijd in je hand en kost niets."
+
+msgid "Let the app choose the cards"
+msgstr "Laat de app de kaarten kiezen"
+
+msgid "Ready"
+msgstr "Klaar"
+
+msgid "The overlord is preparing a hand of cards."
+msgstr "De overlord stelt een hand kaarten samen."
+
+msgid "Elite"
+msgstr "Elite"
+
+msgid "Unique"
+msgstr "Uniek"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d voor %d speler)"

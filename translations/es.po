@@ -3309,6 +3309,27 @@ msgstr "Muro de escudos"
 msgid "The rune takes hold: %s discards 1 prepared card."
 msgstr "La runa hace efecto: %s descarta 1 carta preparada."
 
+msgid "Cards"
+msgstr "Cartas"
+
+msgid "Choose your cards for this mission. Regroup is always in your hand and costs nothing."
+msgstr "Elige tus cartas para esta misión. Reagruparse siempre está en tu mano y no cuesta nada."
+
+msgid "Let the app choose the cards"
+msgstr "Que la aplicación elija las cartas"
+
+msgid "Ready"
+msgstr "Listo"
+
+msgid "The overlord is preparing a hand of cards."
+msgstr "El señor supremo está preparando su mano de cartas."
+
+msgid "Elite"
+msgstr "Élite"
+
+msgid "Unique"
+msgstr "Única"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d para %d jugador)"

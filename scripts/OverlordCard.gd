@@ -2,7 +2,7 @@ class_name OverlordCard
 extends Resource
 
 ## A card of the OVERLORD (see Overlord) that belongs to this mission: written in Mission > Overlord deck..., on top of the standard cards.
-## What it does is an ordinary effects list. It is in the deck from the start (`in_deck`), comes with a LEADER (`leader`), or is added by an
+## What it does is an ordinary effects list. It can be chosen for the hand (`in_deck`), comes with a LEADER (`leader`), or is added by an
 ## Overlord Cards effect.
 
 @export var id: String = ""
@@ -19,6 +19,7 @@ var text: String:
 		return LText.pick(text_texts)
 	set(value):
 		LText.put(text_texts, value)
+@export var cost: int = 1  ## XP, at the preparation (cards of a leader or added by an effect are free)
 @export var types: Array[int] = []  ## Overlord.CardType values
 @export var moment: int = 2  ## Overlord.Moment (MONSTER_START)
 ## The overlord chooses a hero with the card: that hero is the acting hero of the effects ([active_hero] in texts, "The acting hero" of a

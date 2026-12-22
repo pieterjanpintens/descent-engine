@@ -90,3 +90,10 @@
 1172|Eén held moet slagen voor een Wiltest of legt 1 voorbereide kaart af.
 1173|Schildmuur
 1174|De rune slaat toe: %s legt 1 voorbereide kaart af.
+1175|Kaarten
+1176|Kies je kaarten voor deze missie. Hergroeperen zit altijd in je hand en kost niets.
+1177|Laat de app de kaarten kiezen
+1178|Klaar
+1179|De overlord stelt een hand kaarten samen.
+1180|Elite
+1181|Uniek

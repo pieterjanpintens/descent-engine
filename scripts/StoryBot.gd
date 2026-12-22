@@ -184,6 +184,8 @@ func run_once(run_seed: int, keep_lines: bool = false) -> Dictionary:
 	if use_overlord:
 		_overlord = Overlord.new(Overlord.Mode.APP, _runtime, roster)
 		_overlord.rng.seed = run_seed
+		_overlord.xp += experience + _mission.overlord_xp
+		await _overlord.prepare_hand()
 	var outcome := await _play()
 	_overlord = null
 	_collect_coverage()

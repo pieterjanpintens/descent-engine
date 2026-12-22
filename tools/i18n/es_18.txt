@@ -90,3 +90,10 @@
 1172|Un héroe debe superar una prueba de Voluntad o descartar 1 carta preparada.
 1173|Muro de escudos
 1174|La runa hace efecto: %s descarta 1 carta preparada.
+1175|Cartas
+1176|Elige tus cartas para esta misión. Reagruparse siempre está en tu mano y no cuesta nada.
+1177|Que la aplicación elija las cartas
+1178|Listo
+1179|El señor supremo está preparando su mano de cartas.
+1180|Élite
+1181|Única

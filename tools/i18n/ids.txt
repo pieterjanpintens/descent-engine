@@ -1172,6 +1172,13 @@
 1172|One hero must pass a Will test or discard 1 prepared card.
 1173|Shield Wall
 1174|The rune takes hold: %s discards 1 prepared card.
+1175|Cards
+1176|Choose your cards for this mission. Regroup is always in your hand and costs nothing.
+1177|Let the app choose the cards
+1178|Ready
+1179|The overlord is preparing a hand of cards.
+1180|Elite
+1181|Unique
 P1| (%d for %d player)| (%d for %d players)
 P2|+%d success|+%d successes
 P3|lost %d status, %d damage|lost %d statuses, %d damage

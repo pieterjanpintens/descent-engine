@@ -5,6 +5,10 @@ extends RefCounted
 ## app keeps running the monsters. Who: a PLAYER on their own phone (OverlordServer, so nobody at the table sees the choice) or the APP
 ## (`play_for_app()`; the mission's author can then play a hero and still be surprised).
 ##
+## PREPARATION: before the mission starts the overlord chooses a hand of at most HAND_SIZE cards from the mission's cards (`pool`). Every card
+## costs XP and the hand may cost at most `xp` = BASE_XP + the party's XP (a campaign's counter) + what the mission adds, so the overlord
+## grows with the heroes. Regroup is free and always there; a leader's cards and those an effect adds come on top.
+##
 ## The rules: before the heroes move the overlord plays ONE card face down (or none). The table only hears that a card was played; it is
 ## turned over at its own moment of the round (`Moment`). A played card is gone until REGROUP, which takes every played card back and is
 ## itself the card of that round - the heroes' quiet round. It needs REGROUP_AFTER played cards. When Regroup is the LAST card in the hand
@@ -21,10 +25,14 @@ enum CardType {
 	TACTICAL,  ## another monster, other monster tactics, defense abilities...
 	BOON,      ## boosts monsters directly
 	PLAGUE,    ## harms heroes directly
+	ELITE,     ## a stronger card (given next to one of the types above)
+	UNIQUE,    ## a really special card
 }
 
 const REGROUP := "regroup"
 const REGROUP_AFTER := 3
+const HAND_SIZE := 7
+const BASE_XP := 7
 const ANY_TYPE := -1
 const NO_EXTRA := -2
 const BLOODLUST_DAMAGE := 1
@@ -41,28 +49,33 @@ const TRAPS := {
 
 ## card id -> when it is turned over and what the overlord has to choose with it ("" / "hero" / "monsters" = a monster type / "spawn").
 const CARDS := {
-	"bloodlust": {"types": [CardType.BOON], "moment": Moment.MONSTER_START, "target": ""},
-	"forced_march": {"types": [CardType.BOON], "moment": Moment.MONSTER_START, "target": "monsters"},
-	"marked": {"types": [CardType.TACTICAL], "moment": Moment.MONSTER_START, "target": "hero"},
-	"reinforcements": {"types": [CardType.TACTICAL], "moment": Moment.PLAYER_END, "target": "spawn"},
-	"dark_mending": {"types": [CardType.BOON], "moment": Moment.PLAYER_END, "target": ""},
-	"tripwire": {"types": [CardType.TRAP], "moment": Moment.PLAYER_END, "target": "hero"},
-	"falling_rocks": {"types": [CardType.TRAP], "moment": Moment.PLAYER_END, "target": "hero"},
-	"cursed_rune": {"types": [CardType.TRAP], "moment": Moment.PLAYER_END, "target": "hero"},
-	"shield_wall": {"types": [CardType.TACTICAL], "moment": Moment.NOW, "target": ""},  # (defense only counts while the heroes attack)
-	"festering_wounds": {"types": [CardType.PLAGUE], "moment": Moment.PLAYER_END, "target": ""},
-	"exhaustion": {"types": [CardType.PLAGUE], "moment": Moment.NOW, "target": "hero"},
-	"creeping_dread": {"types": [CardType.PLAGUE], "moment": Moment.NOW, "target": ""},
-	REGROUP: {"types": [], "moment": Moment.NOW, "target": ""},
+	"bloodlust": {"cost": 1, "types": [CardType.BOON], "moment": Moment.MONSTER_START, "target": ""},
+	"forced_march": {"cost": 1, "types": [CardType.BOON], "moment": Moment.MONSTER_START, "target": "monsters"},
+	"marked": {"cost": 1, "types": [CardType.TACTICAL], "moment": Moment.MONSTER_START, "target": "hero"},
+	"reinforcements": {"cost": 1, "types": [CardType.TACTICAL], "moment": Moment.PLAYER_END, "target": "spawn"},
+	"dark_mending": {"cost": 1, "types": [CardType.BOON], "moment": Moment.PLAYER_END, "target": ""},
+	"tripwire": {"cost": 1, "types": [CardType.TRAP], "moment": Moment.PLAYER_END, "target": "hero"},
+	"falling_rocks": {"cost": 1, "types": [CardType.TRAP], "moment": Moment.PLAYER_END, "target": "hero"},
+	"cursed_rune": {"cost": 1, "types": [CardType.TRAP], "moment": Moment.PLAYER_END, "target": "hero"},
+	"shield_wall": {"cost": 1, "types": [CardType.TACTICAL], "moment": Moment.NOW, "target": ""},  # (defense only counts while the heroes attack)
+	"festering_wounds": {"cost": 1, "types": [CardType.PLAGUE], "moment": Moment.PLAYER_END, "target": ""},
+	"exhaustion": {"cost": 1, "types": [CardType.PLAGUE], "moment": Moment.NOW, "target": "hero"},
+	"creeping_dread": {"cost": 1, "types": [CardType.PLAGUE], "moment": Moment.NOW, "target": ""},
+	REGROUP: {"cost": 0, "types": [], "moment": Moment.NOW, "target": ""},
 }
 
 ## The overlord's turn is over: a card was chosen, or none.
 signal turn_over
+## The hand is chosen (preparation).
+signal prepared
 
 var mode: int = Mode.OFF
 ## The cards in this game now; every one of them is in the hand, played, or face down. It can change during a mission (`add_card()` /
 ## `remove_card()`): a leader who joins the fight can bring cards along and take them with it.
 var deck: Array[String] = []
+var pool: Array[String] = []  ## what the hand could be chosen from (without Regroup)
+var xp := BASE_XP
+var preparing := false
 var hand: Array[String] = []
 var played: Array[String] = []  ## turned over, waiting for Regroup
 var face_down := ""             ## this round's card, not turned over yet
@@ -89,6 +102,7 @@ func _init(p_mode: int, p_runtime: MissionRuntime, p_roster: Array[int]) -> void
 		if card.in_deck and card.leader == "":
 			deck.append(card.id)
 	hand.assign(deck)
+	pool.assign(deck.filter(func(id: String) -> bool: return id != REGROUP))
 	rng.randomize()
 	runtime.overlord_cards_changed.connect(_on_cards_changed)
 	runtime.overlord_ref = weakref(self)
@@ -116,12 +130,12 @@ func exists(id: String) -> bool:
 	return CARDS.has(id) or own_card(id) != null
 
 
-## {types, moment, target} of any card.
+## {cost, types, moment, target} of any card.
 func info(id: String) -> Dictionary:
 	if CARDS.has(id):
 		return CARDS[id]
 	var card := own_card(id)
-	return {"types": card.types if card != null else [], "moment": card.moment if card != null else Moment.NOW, "target": "hero" if card != null and card.asks_hero else ""}
+	return {"cost": card.cost if card != null else 1, "types": card.types if card != null else [], "moment": card.moment if card != null else Moment.NOW, "target": "hero" if card != null and card.asks_hero else ""}
 
 
 func name_of(id: String) -> String:
@@ -221,6 +235,8 @@ static func type_name(type: int) -> String:
 		CardType.TACTICAL: return TranslationServer.translate("Tactical")
 		CardType.BOON: return TranslationServer.translate("Boon")
 		CardType.PLAGUE: return TranslationServer.translate("Plague")
+		CardType.ELITE: return TranslationServer.translate("Elite")
+		CardType.UNIQUE: return TranslationServer.translate("Unique")
 	return ""
 
 
@@ -235,6 +251,8 @@ static func type_hint(type: int) -> String:
 		CardType.TACTICAL: return "Another monster, other monster tactics, defense abilities..."
 		CardType.BOON: return "Boosts monsters directly."
 		CardType.PLAGUE: return "Harms heroes directly."
+		CardType.ELITE: return "A stronger card, next to what it does. Give it a higher XP cost."
+		CardType.UNIQUE: return "A really special card, e.g. of a leader."
 	return ""
 
 
@@ -243,6 +261,84 @@ static func moment_text(moment: int) -> String:
 		Moment.PLAYER_END: return TranslationServer.translate("Turned over when the heroes are done")
 		Moment.MONSTER_START: return TranslationServer.translate("Turned over when the monsters start")
 	return TranslationServer.translate("Turned over at once")
+
+
+# ---------------------------------------------------------------- the preparation
+
+func cost_of(ids: Array) -> int:
+	return ids.reduce(func(total: int, id: String) -> int: return total + int(info(id)["cost"]), 0)
+
+
+## The fewest cards a hand needs (else Regroup could never be played), less when the overlord cannot afford them.
+func least_cards() -> int:
+	var costs := pool.map(func(id: String) -> int: return int(info(id)["cost"]))
+	costs.sort()
+	var count := 0
+	var spent := 0
+	for cost: int in costs:
+		spent += cost
+		if spent > xp or count == REGROUP_AFTER:
+			break
+		count += 1
+	return count
+
+
+## Before the first round: a player chooses on their phone while the table waits, the app at once. Nothing to choose when everything fits.
+func prepare_hand() -> void:
+	if pool.size() <= HAND_SIZE and cost_of(pool) <= xp:
+		return
+	preparing = true
+	if mode == Mode.APP or runtime.dialog == null:
+		prepare_for_app()
+		return
+	var close := func(): runtime.dialog.close_with(-2)
+	prepared.connect(close)
+	await runtime.dialog.ask_choice(TranslationServer.translate("The overlord is preparing a hand of cards."),
+		[TranslationServer.translate("Let the app choose the cards")], [], false)
+	prepared.disconnect(close)
+	if preparing:
+		prepare_for_app()
+
+
+## Takes these cards (and Regroup); false = not allowed, nothing changes.
+func prepare(ids: Array) -> bool:
+	var chosen: Array[String] = []
+	for id in ids:
+		if not pool.has(str(id)) or chosen.has(str(id)):
+			return false
+		chosen.append(str(id))
+	if not preparing or chosen.size() > HAND_SIZE or chosen.size() < least_cards() or cost_of(chosen) > xp:
+		return false
+	chosen.append(REGROUP)
+	deck = chosen
+	hand.assign(deck)
+	preparing = false
+	prepared.emit()
+	return true
+
+
+## The app's hand: random, as full as possible, spending spare XP on the stronger cards.
+func prepare_for_app() -> void:
+	var left := pool.duplicate()
+	var cheapest: int = left.map(func(id: String) -> int: return int(info(id)["cost"])).min() if not left.is_empty() else 0
+	var chosen: Array[String] = []
+	while chosen.size() < HAND_SIZE:
+		var spare := xp - cost_of(chosen)
+		var affordable := left.filter(func(id: String) -> bool: return int(info(id)["cost"]) <= spare)
+		if affordable.is_empty():
+			break
+		# leave enough for a cheap card in every other place
+		var sensible := affordable.filter(func(id: String) -> bool: return int(info(id)["cost"]) <= spare - cheapest * (HAND_SIZE - 1 - chosen.size()))
+		if not sensible.is_empty():
+			affordable = sensible
+		var strong := affordable.filter(func(id: String) -> bool: return int(info(id)["cost"]) > cheapest)
+		if not strong.is_empty() and rng.randf() < 0.7:
+			affordable = strong
+		var pick: String = affordable[rng.randi() % affordable.size()]
+		chosen.append(pick)
+		left.erase(pick)
+	preparing = true
+	prepare(chosen)
 
 
 # ---------------------------------------------------------------- choosing a card
@@ -261,13 +357,13 @@ func choose() -> void:
 
 
 ## An Overlord Plays a Card effect: the overlord may play one card of this type (ANY_TYPE = any) from the hand right now, on top of the
-## round's own card, and it is turned over at once. Asked whenever the deck has such a card, also when it is not in the hand: the table
-## must not learn what the overlord holds.
+## round's own card, and it is turned over at once. Asked whenever the overlord could have such a card, also when it is not in the hand (or
+## was not chosen at the preparation): the table must not learn what the overlord holds.
 func play_extra(type: int) -> void:
 	if turn_open:
 		return
 	update_leaders()
-	if not deck.any(func(id: String) -> bool: return _is_type(id, type)):
+	if not (deck + pool).any(func(id: String) -> bool: return _is_type(id, type)):
 		return
 	var kept := [face_down, target]
 	face_down = ""
@@ -600,12 +696,14 @@ func _reinforcement(spawn_id: String) -> Effect:
 # ---------------------------------------------------------------- saving
 
 func to_dict() -> Dictionary:
-	return {"mode": mode, "deck": deck.duplicate(), "hand": hand.duplicate(), "played": played.duplicate(), "face_down": face_down, "target": target, "blocked": blocked.duplicate()}
+	return {"mode": mode, "xp": xp, "pool": pool.duplicate(), "deck": deck.duplicate(), "hand": hand.duplicate(), "played": played.duplicate(), "face_down": face_down, "target": target, "blocked": blocked.duplicate()}
 
 
 func load_dict(data: Dictionary) -> void:
 	var known := func(id: Variant) -> bool: return exists(str(id))
 	mode = int(data.get("mode", mode))
+	xp = int(data.get("xp", xp))
+	pool.assign((data.get("pool", pool) as Array).filter(known))
 	deck.assign((data.get("deck", deck) as Array).filter(known))
 	hand.assign((data.get("hand", deck) as Array).filter(known))
 	played.assign((data.get("played", []) as Array).filter(known))
