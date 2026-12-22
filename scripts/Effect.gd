@@ -126,7 +126,7 @@ const ENCOUNTER_MAX_SIZE := Vector2i(1920, 1080)
 ## monster phase; several add up). HEAL: they recover `boon_amount` hitpoints at once. Which monsters: the filter below (any / group / spawn area /
 ## type), and of those `monster_count` at random (blank = all; for HEAL only wounded ones are picked). The table is told. Monsters that
 ## spawn later do not get it. See MissionRuntime._apply_to_monsters().
-enum MonsterBoon { DAMAGE, SPEED, HEAL }
+enum MonsterBoon { DAMAGE, SPEED, HEAL, DEFENSE }  # (DEFENSE, 2026-12-22: a round bonus like damage and speed)
 @export var monster_boon: MonsterBoon = MonsterBoon.DAMAGE
 @export var boon_amount: int = 1
 

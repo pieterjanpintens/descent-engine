@@ -1156,6 +1156,22 @@
 1156|Boon
 1157|Plague
 1158|Tactical
+1159|%s has %d extra defense until the end of the round.
+1160|%s holds the rocks back.
+1161|%s is hit by the rocks, suffers %d damage and places 1 fatigue.
+1162|%s resists the rune.
+1163|Cursed Rune
+1164|Every hero with a wound suffers %d damage.
+1165|Every monster on the board has %d extra defense this round.
+1166|Exhaustion
+1167|Falling Rocks
+1168|Festering Wounds
+1169|No hero has a wound: nothing happens.
+1170|One hero cannot discard fatigue this round.
+1171|One hero must pass a Strength test or suffer %d damage and place 1 fatigue.
+1172|One hero must pass a Will test or discard 1 prepared card.
+1173|Shield Wall
+1174|The rune takes hold: %s discards 1 prepared card.
 P1| (%d for %d player)| (%d for %d players)
 P2|+%d success|+%d successes
 P3|lost %d status, %d damage|lost %d statuses, %d damage

@@ -74,3 +74,19 @@
 1156|Refuerzo
 1157|Plaga
 1158|Táctica
+1159|%s tiene %d de defensa adicional hasta el final de la ronda.
+1160|%s detiene las rocas.
+1161|A %s le caen las rocas encima, sufre %d de daño y coloca 1 de fatiga.
+1162|%s resiste la runa.
+1163|Runa maldita
+1164|Cada héroe con una herida sufre %d de daño.
+1165|Cada monstruo del tablero tiene %d de defensa adicional esta ronda.
+1166|Agotamiento
+1167|Desprendimiento
+1168|Heridas infectadas
+1169|Ningún héroe tiene heridas: no ocurre nada.
+1170|Un héroe no puede descartar fatiga esta ronda.
+1171|Un héroe debe superar una prueba de Fuerza o sufrir %d de daño y colocar 1 de fatiga.
+1172|Un héroe debe superar una prueba de Voluntad o descartar 1 carta preparada.
+1173|Muro de escudos
+1174|La runa hace efecto: %s descarta 1 carta preparada.

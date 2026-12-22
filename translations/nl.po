@@ -3261,6 +3261,54 @@ msgstr "Plaag"
 msgid "Tactical"
 msgstr "Tactisch"
 
+msgid "%s has %d extra defense until the end of the round."
+msgstr "%s heeft %d extra verdediging tot het einde van de ronde."
+
+msgid "%s holds the rocks back."
+msgstr "%s houdt de rotsen tegen."
+
+msgid "%s is hit by the rocks, suffers %d damage and places 1 fatigue."
+msgstr "%s wordt geraakt door de rotsen, lijdt %d schade en legt 1 vermoeidheid."
+
+msgid "%s resists the rune."
+msgstr "%s weerstaat de rune."
+
+msgid "Cursed Rune"
+msgstr "Vervloekte rune"
+
+msgid "Every hero with a wound suffers %d damage."
+msgstr "Elke held met een verwonding lijdt %d schade."
+
+msgid "Every monster on the board has %d extra defense this round."
+msgstr "Elk monster op het bord heeft deze ronde %d extra verdediging."
+
+msgid "Exhaustion"
+msgstr "Uitputting"
+
+msgid "Falling Rocks"
+msgstr "Vallende rotsen"
+
+msgid "Festering Wounds"
+msgstr "Etterende wonden"
+
+msgid "No hero has a wound: nothing happens."
+msgstr "Geen enkele held heeft een verwonding: er gebeurt niets."
+
+msgid "One hero cannot discard fatigue this round."
+msgstr "Eén held mag deze ronde geen vermoeidheid wegleggen."
+
+msgid "One hero must pass a Strength test or suffer %d damage and place 1 fatigue."
+msgstr "Eén held moet slagen voor een Krachttest of lijdt %d schade en legt 1 vermoeidheid."
+
+msgid "One hero must pass a Will test or discard 1 prepared card."
+msgstr "Eén held moet slagen voor een Wiltest of legt 1 voorbereide kaart af."
+
+msgid "Shield Wall"
+msgstr "Schildmuur"
+
+msgid "The rune takes hold: %s discards 1 prepared card."
+msgstr "De rune slaat toe: %s legt 1 voorbereide kaart af."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d voor %d speler)"

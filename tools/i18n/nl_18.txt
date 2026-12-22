@@ -74,3 +74,19 @@
 1156|Zegen
 1157|Plaag
 1158|Tactisch
+1159|%s heeft %d extra verdediging tot het einde van de ronde.
+1160|%s houdt de rotsen tegen.
+1161|%s wordt geraakt door de rotsen, lijdt %d schade en legt 1 vermoeidheid.
+1162|%s weerstaat de rune.
+1163|Vervloekte rune
+1164|Elke held met een verwonding lijdt %d schade.
+1165|Elk monster op het bord heeft deze ronde %d extra verdediging.
+1166|Uitputting
+1167|Vallende rotsen
+1168|Etterende wonden
+1169|Geen enkele held heeft een verwonding: er gebeurt niets.
+1170|Eén held mag deze ronde geen vermoeidheid wegleggen.
+1171|Eén held moet slagen voor een Krachttest of lijdt %d schade en legt 1 vermoeidheid.
+1172|Eén held moet slagen voor een Wiltest of legt 1 voorbereide kaart af.
+1173|Schildmuur
+1174|De rune slaat toe: %s legt 1 voorbereide kaart af.

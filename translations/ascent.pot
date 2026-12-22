@@ -89,11 +89,11 @@ msgstr ""
 msgid "%d from the community to install."
 msgstr ""
 
-#: CampaignPlayer.gd:735 CampaignState.gd:174 MissionRuntime.gd:1379
+#: CampaignPlayer.gd:735 CampaignState.gd:174 MissionRuntime.gd:1383
 msgid "%d gold"
 msgstr ""
 
-#: MissionRuntime.gd:1305
+#: MissionRuntime.gd:1309
 msgid "%d gold (Dead Man's Compass)"
 msgstr ""
 
@@ -129,7 +129,7 @@ msgstr ""
 msgid "%d x %d tiles"
 msgstr ""
 
-#: MissionPlayer.gd:1438 MissionRuntime.gd:1379 MissionRuntime.gd:1426
+#: MissionPlayer.gd:1438 MissionRuntime.gd:1383 MissionRuntime.gd:1430
 msgid "%dx %s"
 msgstr ""
 
@@ -141,7 +141,7 @@ msgstr ""
 msgid "%s %d (no table rows)"
 msgstr ""
 
-#: MissionPlayer.gd:2107 MissionPlayer.gd:2751 MissionRuntime.gd:917
+#: MissionPlayer.gd:2107 MissionPlayer.gd:2751 MissionRuntime.gd:919
 msgid "%s (%s chip)"
 msgstr ""
 
@@ -241,7 +241,7 @@ msgstr ""
 msgid "%s cannot be pushed back."
 msgstr ""
 
-#: MissionRuntime.gd:997
+#: MissionRuntime.gd:1001
 msgid "%s cannot move: there is no room."
 msgstr ""
 
@@ -253,7 +253,7 @@ msgstr ""
 msgid "%s completed the feat \"%s\"!"
 msgstr ""
 
-#: MissionRuntime.gd:919
+#: MissionRuntime.gd:921
 msgid "%s deals %d extra damage until the end of the round."
 msgstr ""
 
@@ -273,7 +273,11 @@ msgstr ""
 msgid "%s gains %s"
 msgstr ""
 
-#: MissionRuntime.gd:921
+#: MissionRuntime.gd:925
+msgid "%s has %d extra defense until the end of the round."
+msgstr ""
+
+#: MissionRuntime.gd:923
 msgid "%s has %d extra speed until the end of the round."
 msgstr ""
 
@@ -285,11 +289,15 @@ msgstr ""
 msgid "%s healed %d (%d hitpoints)."
 msgstr ""
 
+#: Overlord.gd:516
+msgid "%s holds the rocks back."
+msgstr ""
+
 #: MissionPlayer.gd:3036 MonsterManageDialog.gd:177
 msgid "%s is %s."
 msgstr ""
 
-#: Overlord.gd:472
+#: Overlord.gd:522
 msgid "%s is caught by the tripwire and suffers %d damage."
 msgstr ""
 
@@ -305,8 +313,12 @@ msgstr ""
 msgid "%s is defeated! Remove it from the board."
 msgstr ""
 
-#: Overlord.gd:438
+#: Overlord.gd:473
 msgid "%s is gone: nothing happens."
+msgstr ""
+
+#: Overlord.gd:517
+msgid "%s is hit by the rocks, suffers %d damage and places 1 fatigue."
 msgstr ""
 
 #: PartEffectRunner.gd:528
@@ -329,7 +341,7 @@ msgstr ""
 msgid "%s is not next to %s"
 msgstr ""
 
-#: MissionRuntime.gd:925
+#: MissionRuntime.gd:929
 msgid "%s is now %s."
 msgstr ""
 
@@ -349,7 +361,7 @@ msgstr ""
 msgid "%s is up to something..."
 msgstr ""
 
-#: Overlord.gd:471
+#: Overlord.gd:521
 msgid "%s jumps clear of the tripwire."
 msgstr ""
 
@@ -377,8 +389,12 @@ msgstr ""
 msgid "%s receives a benefit: %s."
 msgstr ""
 
-#: MissionRuntime.gd:923 Overlord.gd:424
+#: MissionRuntime.gd:927 Overlord.gd:447
 msgid "%s recovers %d hitpoints (now %d)."
+msgstr ""
+
+#: Overlord.gd:519
+msgid "%s resists the rune."
 msgstr ""
 
 #: DefenseRules.gd:238
@@ -389,7 +405,7 @@ msgstr ""
 msgid "%s stays where it is."
 msgstr ""
 
-#: MissionRuntime.gd:2602
+#: MissionRuntime.gd:2606
 msgid "%s steps on spikes: %d damage."
 msgstr ""
 
@@ -409,11 +425,11 @@ msgstr ""
 msgid "%s takes %d affliction damage and is defeated! Remove it from the board."
 msgstr ""
 
-#: MissionRuntime.gd:929
+#: MissionRuntime.gd:933
 msgid "%s takes %d damage (%d hitpoints left)."
 msgstr ""
 
-#: MissionRuntime.gd:927
+#: MissionRuntime.gd:931
 msgid "%s takes %d damage and is defeated."
 msgstr ""
 
@@ -437,11 +453,11 @@ msgstr ""
 msgid "%s triggered"
 msgstr ""
 
-#: MissionRuntime.gd:2611
+#: MissionRuntime.gd:2615
 msgid "%s walks through embers: %s."
 msgstr ""
 
-#: MissionRuntime.gd:2605
+#: MissionRuntime.gd:2609
 msgid "%s walks through poison: Enfeebled."
 msgstr ""
 
@@ -481,15 +497,15 @@ msgstr ""
 msgid "%s: loot x%d (+%s)"
 msgstr ""
 
-#: MissionRuntime.gd:1001
+#: MissionRuntime.gd:1005
 msgid "%s: move its figure to a highlighted square."
 msgstr ""
 
-#: MissionRuntime.gd:999
+#: MissionRuntime.gd:1003
 msgid "%s: move its figure to where its token is now."
 msgstr ""
 
-#: MissionRuntime.gd:1003
+#: MissionRuntime.gd:1007
 msgid "%s: move its figure."
 msgstr ""
 
@@ -497,7 +513,7 @@ msgstr ""
 msgid "%s: needs %d, you have %d"
 msgstr ""
 
-#: MissionRuntime.gd:1811
+#: MissionRuntime.gd:1815
 msgid "%s: perform a %s test - how many successes?"
 msgstr ""
 
@@ -861,7 +877,7 @@ msgstr ""
 msgid "all its statuses are removed"
 msgstr ""
 
-#: Overlord.gd:187
+#: Overlord.gd:203
 msgid "All monsters of one type have %d extra speed this round."
 msgstr ""
 
@@ -869,7 +885,7 @@ msgstr ""
 msgid "All set"
 msgstr ""
 
-#: Overlord.gd:277
+#: Overlord.gd:298
 msgid "Already played"
 msgstr ""
 
@@ -1017,7 +1033,7 @@ msgstr ""
 msgid "Bigger than a large table (%d x %d cm)."
 msgstr ""
 
-#: Overlord.gd:173
+#: Overlord.gd:184
 msgid "Bloodlust"
 msgstr ""
 
@@ -1025,7 +1041,7 @@ msgstr ""
 msgid "Bone"
 msgstr ""
 
-#: Overlord.gd:201
+#: Overlord.gd:222
 msgid "Boon"
 msgstr ""
 
@@ -1201,7 +1217,7 @@ msgstr ""
 msgid "Choose:"
 msgstr ""
 
-#: MissionRuntime.gd:1914
+#: MissionRuntime.gd:1918
 msgid "Chosen: %s"
 msgstr ""
 
@@ -1373,7 +1389,7 @@ msgstr ""
 msgid "Credits"
 msgstr ""
 
-#: Overlord.gd:179
+#: Overlord.gd:195
 msgid "Creeping Dread"
 msgstr ""
 
@@ -1395,6 +1411,10 @@ msgstr ""
 
 #: MissionPlayer.gd:1368
 msgid "Current Objective:"
+msgstr ""
+
+#: Overlord.gd:191
+msgid "Cursed Rune"
 msgstr ""
 
 #: TableSetupSheet.gd:79
@@ -1429,7 +1449,7 @@ msgstr ""
 msgid "Damage Type"
 msgstr ""
 
-#: Overlord.gd:177
+#: Overlord.gd:188
 msgid "Dark Mending"
 msgstr ""
 
@@ -1449,7 +1469,7 @@ msgstr ""
 msgid "Defeat."
 msgstr ""
 
-#: MissionPlayer.gd:2980 MissionRuntime.gd:1253
+#: MissionPlayer.gd:2980 MissionRuntime.gd:1257
 msgid "Defeated"
 msgstr ""
 
@@ -1609,7 +1629,7 @@ msgstr ""
 msgid "Enable voice"
 msgstr ""
 
-#: MissionRuntime.gd:1933
+#: MissionRuntime.gd:1937
 msgid "Encounter"
 msgstr ""
 
@@ -1637,20 +1657,32 @@ msgstr ""
 msgid "Essences"
 msgstr ""
 
-#: Overlord.gd:192
+#: Overlord.gd:213
 msgid "Every hero places 1 fatigue."
+msgstr ""
+
+#: Overlord.gd:211
+msgid "Every hero with a wound suffers %d damage."
 msgstr ""
 
 #: CampaignPlayer.gd:565
 msgid "Every line of this campaign that can be prepared is ready."
 msgstr ""
 
-#: Overlord.gd:186
+#: Overlord.gd:202
 msgid "Every monster deals %d extra damage this round."
 msgstr ""
 
-#: Overlord.gd:190
+#: Overlord.gd:210
+msgid "Every monster on the board has %d extra defense this round."
+msgstr ""
+
+#: Overlord.gd:206
 msgid "Every wounded monster recovers %d%% of its health."
+msgstr ""
+
+#: Overlord.gd:194
+msgid "Exhaustion"
 msgstr ""
 
 #: extra
@@ -1673,6 +1705,10 @@ msgstr ""
 msgid "Failed to save - see the Output panel for details."
 msgstr ""
 
+#: Overlord.gd:190
+msgid "Falling Rocks"
+msgstr ""
+
 #: extra
 msgid "fatigue"
 msgstr ""
@@ -1691,6 +1727,10 @@ msgstr ""
 
 #: HeroGrowthDialog.gd:258
 msgid "Feats at the top are worked on. When one is completed, the next unlocked one in the list starts by itself. Changing the order may cost something."
+msgstr ""
+
+#: Overlord.gd:193
+msgid "Festering Wounds"
 msgstr ""
 
 #: TableCamera.gd:93
@@ -1737,7 +1777,7 @@ msgstr ""
 msgid "Focus 2 cards"
 msgstr ""
 
-#: Overlord.gd:174
+#: Overlord.gd:185
 msgid "Forced March"
 msgstr ""
 
@@ -1845,7 +1885,7 @@ msgstr ""
 msgid "gloves"
 msgstr ""
 
-#: Overlord.gd:237
+#: Overlord.gd:258
 msgid "Go on without a card"
 msgstr ""
 
@@ -1897,7 +1937,7 @@ msgstr ""
 msgid "health"
 msgstr ""
 
-#: MissionRuntime.gd:1248
+#: MissionRuntime.gd:1252
 msgid "Healthy"
 msgstr ""
 
@@ -1913,7 +1953,7 @@ msgstr ""
 msgid "Heard: %s"
 msgstr ""
 
-#: MissionRuntime.gd:1252
+#: MissionRuntime.gd:1256
 msgid "Heavily wounded"
 msgstr ""
 
@@ -1945,7 +1985,7 @@ msgstr ""
 msgid "Hero voices"
 msgstr ""
 
-#: Overlord.gd:410 Overlord.gd:435 Overlord.gd:441
+#: Overlord.gd:433 Overlord.gd:463 Overlord.gd:467
 msgid "Hero: %s"
 msgstr ""
 
@@ -2121,7 +2161,7 @@ msgstr ""
 msgid "It stays as it is; you can keep playing it on its own version."
 msgstr ""
 
-#: Overlord.gd:490
+#: Overlord.gd:544
 msgid "It was the last card, so another card is played at once!"
 msgstr ""
 
@@ -2221,15 +2261,15 @@ msgstr ""
 msgid "Looking for shared campaigns…"
 msgstr ""
 
-#: MissionPlayer.gd:2813 MissionPlayer.gd:2818 MissionRuntime.gd:1622
+#: MissionPlayer.gd:2813 MissionPlayer.gd:2818 MissionRuntime.gd:1626
 msgid "Loot"
 msgstr ""
 
-#: MissionRuntime.gd:1618
+#: MissionRuntime.gd:1622
 msgid "Loot for the party: "
 msgstr ""
 
-#: MissionRuntime.gd:1822
+#: MissionRuntime.gd:1826
 msgid "Lucky Charm"
 msgstr ""
 
@@ -2265,7 +2305,7 @@ msgstr ""
 msgid "Makes an updated COPY of this save game on the newer version. The original stays as it is."
 msgstr ""
 
-#: Overlord.gd:175
+#: Overlord.gd:186
 msgid "Marked for Death"
 msgstr ""
 
@@ -2285,7 +2325,7 @@ msgstr ""
 msgid "melee"
 msgstr ""
 
-#: MissionRuntime.gd:1578
+#: MissionRuntime.gd:1582
 msgid "Message"
 msgstr ""
 
@@ -2349,7 +2389,7 @@ msgstr ""
 msgid "Monster tactic"
 msgstr ""
 
-#: MissionRuntime.gd:1012 MissionRuntime.gd:934
+#: MissionRuntime.gd:1016 MissionRuntime.gd:938
 msgid "Monsters"
 msgstr ""
 
@@ -2377,7 +2417,7 @@ msgstr ""
 msgid "Monsters wake"
 msgstr ""
 
-#: Overlord.gd:405
+#: Overlord.gd:428
 msgid "Monsters: %s"
 msgstr ""
 
@@ -2529,15 +2569,19 @@ msgstr ""
 msgid "no enemy to damage"
 msgstr ""
 
+#: Overlord.gd:465
+msgid "No hero has a wound: nothing happens."
+msgstr ""
+
 #: CampaignMapView.gd:118
 msgid "No map image - choose one for this act"
 msgstr ""
 
-#: Overlord.gd:432
+#: Overlord.gd:455
 msgid "No monster can come: nothing happens."
 msgstr ""
 
-#: Overlord.gd:427
+#: Overlord.gd:450
 msgid "No monster is wounded: nothing happens."
 msgstr ""
 
@@ -2553,7 +2597,7 @@ msgstr ""
 msgid "No narration voices for %s are installed, so this game is shown as text only. Download them in Options > Voice."
 msgstr ""
 
-#: Overlord.gd:490
+#: Overlord.gd:544
 msgid "No other card this round."
 msgstr ""
 
@@ -2593,7 +2637,7 @@ msgstr ""
 msgid "Not everything worked. What did work is in place - restart the app to see it."
 msgstr ""
 
-#: Overlord.gd:285
+#: Overlord.gd:306
 msgid "Not possible right now"
 msgstr ""
 
@@ -2601,7 +2645,7 @@ msgstr ""
 msgid "Not sure about: %s."
 msgstr ""
 
-#: Overlord.gd:279
+#: Overlord.gd:300
 msgid "Not this kind of card now"
 msgstr ""
 
@@ -2633,7 +2677,7 @@ msgstr ""
 msgid "Nothing new in the community list."
 msgstr ""
 
-#: Overlord.gd:287
+#: Overlord.gd:308
 msgid "Nothing to choose right now"
 msgstr ""
 
@@ -2677,11 +2721,23 @@ msgstr ""
 msgid "On: before each monster phase you show the app where the heroes stand and the app moves every monster. Off: you move the monsters yourselves, as in the original game."
 msgstr ""
 
-#: Overlord.gd:191
+#: Overlord.gd:212
+msgid "One hero cannot discard fatigue this round."
+msgstr ""
+
+#: Overlord.gd:208
+msgid "One hero must pass a Strength test or suffer %d damage and place 1 fatigue."
+msgstr ""
+
+#: Overlord.gd:209
+msgid "One hero must pass a Will test or discard 1 prepared card."
+msgstr ""
+
+#: Overlord.gd:207
 msgid "One hero must pass an Agility test or suffer %d damage."
 msgstr ""
 
-#: Overlord.gd:189
+#: Overlord.gd:205
 msgid "One more monster arrives at a spawn area the heroes have already found."
 msgstr ""
 
@@ -2769,7 +2825,7 @@ msgstr ""
 msgid "perform %s"
 msgstr ""
 
-#: MissionRuntime.gd:1811
+#: MissionRuntime.gd:1815
 msgid "Perform a %s test - how many successes?"
 msgstr ""
 
@@ -2793,7 +2849,7 @@ msgstr ""
 msgid "Place the monsters on the map as shown."
 msgstr ""
 
-#: MissionRuntime.gd:2213
+#: MissionRuntime.gd:2217
 msgid "Place your figure on one of the highlighted squares."
 msgstr ""
 
@@ -2809,7 +2865,7 @@ msgstr ""
 msgid "Placement"
 msgstr ""
 
-#: Overlord.gd:202
+#: Overlord.gd:223
 msgid "Plague"
 msgstr ""
 
@@ -2817,7 +2873,7 @@ msgstr ""
 msgid "Play"
 msgstr ""
 
-#: Overlord.gd:282
+#: Overlord.gd:303
 msgid "Play at least %d cards first"
 msgstr ""
 
@@ -2997,11 +3053,11 @@ msgstr ""
 msgid "recovers %d health (now %d / %d)"
 msgstr ""
 
-#: Overlord.gd:180
+#: Overlord.gd:196
 msgid "Regroup"
 msgstr ""
 
-#: Overlord.gd:176
+#: Overlord.gd:187
 msgid "Reinforcements"
 msgstr ""
 
@@ -3177,6 +3233,10 @@ msgstr ""
 msgid "Setup Assistant"
 msgstr ""
 
+#: Overlord.gd:192
+msgid "Shield Wall"
+msgstr ""
+
 #: TrinketBenefits.gd:12
 msgid "Shift 1"
 msgstr ""
@@ -3273,7 +3333,7 @@ msgstr ""
 msgid "Space for the whole map"
 msgstr ""
 
-#: Overlord.gd:308
+#: Overlord.gd:329
 msgid "Spawn area %d"
 msgstr ""
 
@@ -3369,7 +3429,7 @@ msgstr ""
 msgid "Tactic"
 msgstr ""
 
-#: Overlord.gd:200
+#: Overlord.gd:221
 msgid "Tactical"
 msgstr ""
 
@@ -3381,7 +3441,7 @@ msgstr ""
 msgid "Take a test photo"
 msgstr ""
 
-#: Overlord.gd:193
+#: Overlord.gd:214
 msgid "Take all your played cards back. If this is the last card in your hand, you may play another card at once."
 msgstr ""
 
@@ -3689,7 +3749,7 @@ msgstr ""
 msgid "The original save game is not changed - you can always go back to it."
 msgstr ""
 
-#: Overlord.gd:236
+#: Overlord.gd:257
 msgid "The overlord is choosing a card. Heroes, wait before you move."
 msgstr ""
 
@@ -3697,11 +3757,11 @@ msgstr ""
 msgid "The overlord needs a phone on the same Wi-Fi as this computer. Open this address in its browser:"
 msgstr ""
 
-#: Overlord.gd:489
+#: Overlord.gd:543
 msgid "The overlord regroups and takes all played cards back."
 msgstr ""
 
-#: Overlord.gd:444
+#: Overlord.gd:479
 msgid "The overlord turns over a card: %s"
 msgstr ""
 
@@ -3747,6 +3807,10 @@ msgstr ""
 
 #: AppUpdater.gd:173
 msgid "The release's checksum list has no entry for %s."
+msgstr ""
+
+#: Overlord.gd:520
+msgid "The rune takes hold: %s discards 1 prepared card."
 msgstr ""
 
 #: MissionPlayer.gd:606
@@ -3857,7 +3921,7 @@ msgstr ""
 msgid "This release has no %s (or no checksum list)."
 msgstr ""
 
-#: Overlord.gd:188
+#: Overlord.gd:204
 msgid "This round every monster goes for one hero, if it can."
 msgstr ""
 
@@ -3929,7 +3993,7 @@ msgstr ""
 msgid "Toxos (decay)"
 msgstr ""
 
-#: Overlord.gd:199
+#: Overlord.gd:220
 msgid "Trap"
 msgstr ""
 
@@ -3961,7 +4025,7 @@ msgstr ""
 msgid "Trinkets"
 msgstr ""
 
-#: Overlord.gd:178
+#: Overlord.gd:189
 msgid "Tripwire"
 msgstr ""
 
@@ -3969,15 +4033,15 @@ msgstr ""
 msgid "Turn the map"
 msgstr ""
 
-#: Overlord.gd:224
+#: Overlord.gd:245
 msgid "Turned over at once"
 msgstr ""
 
-#: Overlord.gd:222
+#: Overlord.gd:243
 msgid "Turned over when the heroes are done"
 msgstr ""
 
-#: Overlord.gd:223
+#: Overlord.gd:244
 msgid "Turned over when the monsters start"
 msgstr ""
 
@@ -4261,7 +4325,7 @@ msgstr ""
 msgid "Wound"
 msgstr ""
 
-#: MissionRuntime.gd:1250
+#: MissionRuntime.gd:1254
 msgid "Wounded"
 msgstr ""
 
@@ -4333,7 +4397,7 @@ msgstr ""
 msgid "Your voice ✓"
 msgstr ""
 
-#: MissionRuntime.gd:2213
+#: MissionRuntime.gd:2217
 msgid "{hero}: place your figure on one of the highlighted squares."
 msgstr ""
 
@@ -4357,7 +4421,7 @@ msgid_plural "%d lines are being rendered in the background. They keep going whi
 msgstr[0] ""
 msgstr[1] ""
 
-#: MissionRuntime.gd:1005
+#: MissionRuntime.gd:1009
 msgid "%s: move its figure %d square."
 msgid_plural "%s: move its figure %d squares."
 msgstr[0] ""
@@ -4387,7 +4451,7 @@ msgid_plural "lost %d statuses, %d damage"
 msgstr[0] ""
 msgstr[1] ""
 
-#: MissionRuntime.gd:1822
+#: MissionRuntime.gd:1826
 msgid "Lucky Charm: %d extra success is added to %s's result."
 msgid_plural "Lucky Charm: %d extra successes are added to %s's result."
 msgstr[0] ""

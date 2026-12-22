@@ -3261,6 +3261,54 @@ msgstr "Plaga"
 msgid "Tactical"
 msgstr "Táctica"
 
+msgid "%s has %d extra defense until the end of the round."
+msgstr "%s tiene %d de defensa adicional hasta el final de la ronda."
+
+msgid "%s holds the rocks back."
+msgstr "%s detiene las rocas."
+
+msgid "%s is hit by the rocks, suffers %d damage and places 1 fatigue."
+msgstr "A %s le caen las rocas encima, sufre %d de daño y coloca 1 de fatiga."
+
+msgid "%s resists the rune."
+msgstr "%s resiste la runa."
+
+msgid "Cursed Rune"
+msgstr "Runa maldita"
+
+msgid "Every hero with a wound suffers %d damage."
+msgstr "Cada héroe con una herida sufre %d de daño."
+
+msgid "Every monster on the board has %d extra defense this round."
+msgstr "Cada monstruo del tablero tiene %d de defensa adicional esta ronda."
+
+msgid "Exhaustion"
+msgstr "Agotamiento"
+
+msgid "Falling Rocks"
+msgstr "Desprendimiento"
+
+msgid "Festering Wounds"
+msgstr "Heridas infectadas"
+
+msgid "No hero has a wound: nothing happens."
+msgstr "Ningún héroe tiene heridas: no ocurre nada."
+
+msgid "One hero cannot discard fatigue this round."
+msgstr "Un héroe no puede descartar fatiga esta ronda."
+
+msgid "One hero must pass a Strength test or suffer %d damage and place 1 fatigue."
+msgstr "Un héroe debe superar una prueba de Fuerza o sufrir %d de daño y colocar 1 de fatiga."
+
+msgid "One hero must pass a Will test or discard 1 prepared card."
+msgstr "Un héroe debe superar una prueba de Voluntad o descartar 1 carta preparada."
+
+msgid "Shield Wall"
+msgstr "Muro de escudos"
+
+msgid "The rune takes hold: %s discards 1 prepared card."
+msgstr "La runa hace efecto: %s descarta 1 carta preparada."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d para %d jugador)"

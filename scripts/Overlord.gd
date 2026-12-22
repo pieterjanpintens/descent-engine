@@ -30,8 +30,14 @@ const NO_EXTRA := -2
 const BLOODLUST_DAMAGE := 1
 const MARCH_SPEED := 2
 const MEND_PERCENT := 25
-const TRIPWIRE_SUCCESSES := 3
-const TRIPWIRE_DAMAGE := 3
+const FESTER_DAMAGE := 1
+const SHIELD_DEFENSE := 2
+## The trap cards: what the chosen hero tests, the successes needed (never told to the table) and the damage of failing.
+const TRAPS := {
+	"tripwire": {"test": PlayerAttribute.Attribute.AGILITY, "successes": 3, "damage": 3},
+	"falling_rocks": {"test": PlayerAttribute.Attribute.STRENGTH, "successes": 3, "damage": 2},
+	"cursed_rune": {"test": PlayerAttribute.Attribute.WILL, "successes": 3, "damage": 0},
+}
 
 ## card id -> when it is turned over and what the overlord has to choose with it ("" / "hero" / "monsters" = a monster type / "spawn").
 const CARDS := {
@@ -41,6 +47,11 @@ const CARDS := {
 	"reinforcements": {"types": [CardType.TACTICAL], "moment": Moment.PLAYER_END, "target": "spawn"},
 	"dark_mending": {"types": [CardType.BOON], "moment": Moment.PLAYER_END, "target": ""},
 	"tripwire": {"types": [CardType.TRAP], "moment": Moment.PLAYER_END, "target": "hero"},
+	"falling_rocks": {"types": [CardType.TRAP], "moment": Moment.PLAYER_END, "target": "hero"},
+	"cursed_rune": {"types": [CardType.TRAP], "moment": Moment.PLAYER_END, "target": "hero"},
+	"shield_wall": {"types": [CardType.TACTICAL], "moment": Moment.NOW, "target": ""},  # (defense only counts while the heroes attack)
+	"festering_wounds": {"types": [CardType.PLAGUE], "moment": Moment.PLAYER_END, "target": ""},
+	"exhaustion": {"types": [CardType.PLAGUE], "moment": Moment.NOW, "target": "hero"},
 	"creeping_dread": {"types": [CardType.PLAGUE], "moment": Moment.NOW, "target": ""},
 	REGROUP: {"types": [], "moment": Moment.NOW, "target": ""},
 }
@@ -176,6 +187,11 @@ static func card_name(id: String) -> String:
 		"reinforcements": return TranslationServer.translate("Reinforcements")
 		"dark_mending": return TranslationServer.translate("Dark Mending")
 		"tripwire": return TranslationServer.translate("Tripwire")
+		"falling_rocks": return TranslationServer.translate("Falling Rocks")
+		"cursed_rune": return TranslationServer.translate("Cursed Rune")
+		"shield_wall": return TranslationServer.translate("Shield Wall")
+		"festering_wounds": return TranslationServer.translate("Festering Wounds")
+		"exhaustion": return TranslationServer.translate("Exhaustion")
 		"creeping_dread": return TranslationServer.translate("Creeping Dread")
 		REGROUP: return TranslationServer.translate("Regroup")
 	return id
@@ -188,7 +204,12 @@ static func card_text(id: String) -> String:
 		"marked": return TranslationServer.translate("This round every monster goes for one hero, if it can.")
 		"reinforcements": return TranslationServer.translate("One more monster arrives at a spawn area the heroes have already found.")
 		"dark_mending": return TranslationServer.translate("Every wounded monster recovers %d%% of its health.") % MEND_PERCENT
-		"tripwire": return TranslationServer.translate("One hero must pass an Agility test or suffer %d damage.") % TRIPWIRE_DAMAGE
+		"tripwire": return TranslationServer.translate("One hero must pass an Agility test or suffer %d damage.") % TRAPS[id]["damage"]
+		"falling_rocks": return TranslationServer.translate("One hero must pass a Strength test or suffer %d damage and place 1 fatigue.") % TRAPS[id]["damage"]
+		"cursed_rune": return TranslationServer.translate("One hero must pass a Will test or discard 1 prepared card.")
+		"shield_wall": return TranslationServer.translate("Every monster on the board has %d extra defense this round.") % SHIELD_DEFENSE
+		"festering_wounds": return TranslationServer.translate("Every hero with a wound suffers %d damage.") % FESTER_DAMAGE
+		"exhaustion": return TranslationServer.translate("One hero cannot discard fatigue this round.")
 		"creeping_dread": return TranslationServer.translate("Every hero places 1 fatigue.")
 		REGROUP: return TranslationServer.translate("Take all your played cards back. If this is the last card in your hand, you may play another card at once.")
 	return ""
@@ -370,8 +391,10 @@ func play_for_app() -> void:
 
 func _is_useful(id: String) -> bool:
 	match id:
-		"bloodlust", "marked":
+		"bloodlust", "marked", "shield_wall":
 			return runtime.monsters.any(func(monster: RuntimeMonster) -> bool: return not monster.unaware)
+		"festering_wounds":
+			return roster.any(func(slot: int) -> bool: return runtime.wound_count(slot) > 0)
 		"dark_mending":
 			return runtime.monsters.any(func(monster: RuntimeMonster) -> bool: return monster.hitpoints < monster.max_hitpoints)
 	return true
@@ -430,7 +453,19 @@ func resolve(moment: int) -> void:
 			if runtime.pick_random_monsters(arrival).is_empty():
 				arrival = null
 				lines.append(func() -> String: return TranslationServer.translate("No monster can come: nothing happens."))
-		"tripwire":
+		"shield_wall":
+			for monster in runtime.monsters:
+				monster.defense_round_bonus += SHIELD_DEFENSE
+		"festering_wounds":
+			for slot in roster:
+				if runtime.wound_count(slot) > 0:
+					_hurt(slot, FESTER_DAMAGE)
+					lines.append(func() -> String: return TranslationServer.translate("Hero: %s") % HeroCatalog.slot_name(slot))
+			if lines.is_empty():
+				lines.append(func() -> String: return TranslationServer.translate("No hero has a wound: nothing happens."))
+		"exhaustion":
+			lines.append(func() -> String: return TranslationServer.translate("Hero: %s") % HeroCatalog.slot_name(int(chosen)))
+		"tripwire", "falling_rocks", "cursed_rune":
 			tested = int(chosen)
 			lines.append(func() -> String: return TranslationServer.translate("Hero: %s") % HeroCatalog.slot_name(tested))
 	var works := own != null and has_leader(own)
@@ -456,20 +491,39 @@ func resolve(moment: int) -> void:
 			if monster.forced_target_rule != rules[monster]:
 				_marked.append({"monster": monster, "rule": rules[monster]})  # like every card: for this round
 	if tested >= 0:
-		var test := Effect.new()
-		test.type = Effect.Type.RUN_TEST
-		test.test_attribute = PlayerAttribute.Attribute.AGILITY
-		runtime.last_test_successes = -1
-		await runtime.apply_effect(test, HeroCatalog.slot_name(tested))
-		var successes := runtime.last_test_successes
-		if successes >= 0:  # (a cancelled test does nothing)
-			var passed := successes >= TRIPWIRE_SUCCESSES
-			if not passed:
-				_damage[tested] = int(_damage.get(tested, 0)) + TRIPWIRE_DAMAGE
-			await _tell(func() -> String:
-				var who := HeroCatalog.slot_name(tested)
-				return TranslationServer.translate("%s jumps clear of the tripwire.") % who if passed \
-					else TranslationServer.translate("%s is caught by the tripwire and suffers %d damage.") % [who, TRIPWIRE_DAMAGE])
+		await _run_trap(id, tested)
+
+
+## A trap: the hero's test, then what it does when they fail (a cancelled test does nothing).
+func _run_trap(id: String, slot: int) -> void:
+	var trap: Dictionary = TRAPS[id]
+	var test := Effect.new()
+	test.type = Effect.Type.RUN_TEST
+	test.test_attribute = trap["test"]
+	runtime.last_test_successes = -1
+	await runtime.apply_effect(test, HeroCatalog.slot_name(slot))
+	var successes := runtime.last_test_successes
+	if successes < 0:
+		return
+	var passed := successes >= int(trap["successes"])
+	var damage: int = trap["damage"]
+	if not passed and damage > 0:
+		_hurt(slot, damage)
+	await _tell(func() -> String:
+		var who := HeroCatalog.slot_name(slot)
+		match id:
+			"falling_rocks":
+				return TranslationServer.translate("%s holds the rocks back.") % who if passed \
+					else TranslationServer.translate("%s is hit by the rocks, suffers %d damage and places 1 fatigue.") % [who, damage]
+			"cursed_rune":
+				return TranslationServer.translate("%s resists the rune.") % who if passed \
+					else TranslationServer.translate("The rune takes hold: %s discards 1 prepared card.") % who
+		return TranslationServer.translate("%s jumps clear of the tripwire.") % who if passed \
+			else TranslationServer.translate("%s is caught by the tripwire and suffers %d damage.") % [who, damage])
+
+
+func _hurt(slot: int, damage: int) -> void:
+	_damage[slot] = int(_damage.get(slot, 0)) + damage
 
 
 ## The damage the cards did to the heroes since the last call, {slot: damage}: the table takes it, the story bot has to count it.

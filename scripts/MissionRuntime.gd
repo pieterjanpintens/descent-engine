@@ -905,6 +905,8 @@ func _apply_to_monsters(effect: Effect) -> PackedStringArray:
 			monster.damage_round_bonus += amount
 		elif boon == Effect.MonsterBoon.SPEED:
 			monster.speed_round_bonus += amount
+		elif boon == Effect.MonsterBoon.DEFENSE:
+			monster.defense_round_bonus += amount
 		elif boon == Effect.MonsterBoon.HEAL:
 			record["healed"] = heal_monster(monster, amount)
 			record["hitpoints"] = monster.hitpoints
@@ -919,6 +921,8 @@ func _apply_to_monsters(effect: Effect) -> PackedStringArray:
 				lines.append(TranslationServer.translate("%s deals %d extra damage until the end of the round.") % [who, amount])
 			elif boon == Effect.MonsterBoon.SPEED:
 				lines.append(TranslationServer.translate("%s has %d extra speed until the end of the round.") % [who, amount])
+			elif boon == Effect.MonsterBoon.DEFENSE:
+				lines.append(TranslationServer.translate("%s has %d extra defense until the end of the round.") % [who, amount])
 			elif boon == Effect.MonsterBoon.HEAL:
 				lines.append(TranslationServer.translate("%s recovers %d hitpoints (now %d).") % [who, record["healed"], record["hitpoints"]])
 			elif not damage:

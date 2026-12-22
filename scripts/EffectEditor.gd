@@ -856,9 +856,10 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 	var boon_option := OptionButton.new()
 	boon_option.add_item("Extra damage", Effect.MonsterBoon.DAMAGE)
 	boon_option.add_item("Extra speed", Effect.MonsterBoon.SPEED)
+	boon_option.add_item("Extra defense", Effect.MonsterBoon.DEFENSE)
 	boon_option.add_item("Heal", Effect.MonsterBoon.HEAL)
 	boon_option.select(boon_option.get_item_index(effect.monster_boon))
-	boon_option.tooltip_text = "Extra damage and extra speed last until the end of the round (after the monster phase). Heal happens at once, and only wounded monsters are picked."
+	boon_option.tooltip_text = "Extra damage, speed and defense last until the end of the round (after the monster phase); defense only helps while the heroes still have to attack. Heal happens at once, and only wounded monsters are picked."
 	boon_option.item_selected.connect(func(index: int):
 		var picked := boon_option.get_item_id(index) as Effect.MonsterBoon
 		_commit_field("Edit monster boon", func(): effect.monster_boon = picked)
