@@ -189,7 +189,7 @@ func _known_variable_names() -> Array[String]:
 		for variable in campaign_variables:
 			campaign_names.append(variable.name)
 		return campaign_names
-	var names: Array[String] = ["round_number", "player_count", "affliction_damage", "difficulty", "monsters_on_the_map", "party_wounds", "ai_bot", "active_hero", "other_hero"]
+	var names: Array[String] = ["round_number", "player_count", "affliction_damage", "difficulty", "monsters_on_the_map", "party_wounds", "ai_bot", "overlord_available", "active_hero", "other_hero"]
 	for variable in mission.custom_variables:
 		names.append(variable.name)
 	return names
@@ -383,7 +383,7 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 			["Math", Effect.Type.MATH], ["Spawn Monsters", Effect.Type.SPAWN_MONSTERS], ["Spawn Random Monsters", Effect.Type.SPAWN_RANDOM_MONSTERS], ["Loot", Effect.Type.LOOT],
 			["Show Object", Effect.Type.SHOW_OBJECT], ["Hide Object", Effect.Type.HIDE_OBJECT], ["Wake Monsters", Effect.Type.WAKE_MONSTERS], ["Ask Question", Effect.Type.ASK_QUESTION], ["If / Else", Effect.Type.IF_ELSE], ["Repeat", Effect.Type.REPEAT], ["Switch Table", Effect.Type.SWITCH_TABLE], ["Highlight Area", Effect.Type.HIGHLIGHT_AREA],
 			["Condition on Monsters", Effect.Type.CONDITION_MONSTERS], ["Damage Monsters", Effect.Type.DAMAGE_MONSTERS], ["Monster Boon", Effect.Type.MONSTER_BOON], ["Monster Target", Effect.Type.MONSTER_TARGET], ["Move Monsters", Effect.Type.MOVE_MONSTERS],
-			["Move Floor Tile", Effect.Type.MOVE_FLOOR_TILE], ["Monster Escapes", Effect.Type.MONSTER_ESCAPES], ["Encounter", Effect.Type.ENCOUNTER]]:
+			["Move Floor Tile", Effect.Type.MOVE_FLOOR_TILE], ["Monster Escapes", Effect.Type.MONSTER_ESCAPES], ["Encounter", Effect.Type.ENCOUNTER], ["Overlord Cards", Effect.Type.OVERLORD_CARDS], ["Overlord Plays a Card", Effect.Type.OVERLORD_PLAY]]:
 		if entry[1] == Effect.Type.MONSTER_ESCAPES and not is_same(effects_list, _defeat_list) and effect.type != entry[1]:
 			continue  # only a monster's own "When defeated" list can use it
 		if allowed_effect_types.is_empty() or allowed_effect_types.has(entry[1]):
@@ -887,10 +887,12 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 	var hero_option := OptionButton.new()
 	for hero_slot in HeroCatalog.SLOT_COUNT:
 		hero_option.add_item(HeroCatalog.slot_name(hero_slot), hero_slot)
-	hero_option.select(clampi(effect.target_hero_slot, 0, HeroCatalog.SLOT_COUNT - 1))
+	hero_option.add_item("The acting hero", HeroCatalog.SLOT_COUNT)
+	hero_option.set_item_tooltip(HeroCatalog.SLOT_COUNT, "The hero whose action this is, or the hero chosen with an overlord card")
+	hero_option.select(HeroCatalog.SLOT_COUNT if effect.target_hero_slot < 0 else mini(effect.target_hero_slot, HeroCatalog.SLOT_COUNT - 1))
 	hero_option.visible = effect.target_rule_kind == TargetRule.Kind.FIXED_HERO
 	hero_option.item_selected.connect(func(index: int):
-		_commit_field("Edit target hero", func(): effect.target_hero_slot = index)
+		_commit_field("Edit target hero", func(): effect.target_hero_slot = index if index < HeroCatalog.SLOT_COUNT else -1)
 	)
 	rule_box.add_child(hero_option)
 	rule_option.item_selected.connect(func(index: int):
@@ -997,8 +999,28 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 	loot_button.pressed.connect(func(): _open_loot_editor(effect, refresh_loot_button))
 	row.add_child(loot_button)
 
+	## OVERLORD_CARDS - which cards join and leave the overlord's deck.
+	var overlord_box := HBoxContainer.new()
+	overlord_box.add_child(_overlord_cards_menu("Add", effect.overlord_add, effect.overlord_remove))
+	overlord_box.add_child(_overlord_cards_menu("Remove", effect.overlord_remove, effect.overlord_add))
+	row.add_child(overlord_box)
+	## OVERLORD_PLAY - which type of card.
+	var card_type_option := OptionButton.new()
+	card_type_option.tooltip_text = "The overlord may play a card of this type now, on top of the round's own card. Nothing happens without an overlord."
+	card_type_option.add_item("Any type", 100)
+	for card_type: int in Overlord.CardType.values():
+		card_type_option.add_item(Overlord.type_name(card_type), card_type)
+		card_type_option.set_item_tooltip(card_type_option.item_count - 1, Overlord.type_hint(card_type))
+	card_type_option.select(card_type_option.get_item_index(100 if effect.overlord_card_type < 0 else effect.overlord_card_type))
+	card_type_option.item_selected.connect(func(index: int):
+		var picked := card_type_option.get_item_id(index)
+		_commit_field("Edit overlord card type", func(): effect.overlord_card_type = -1 if picked == 100 else picked))
+	row.add_child(card_type_option)
+
 	var update_visibility := func():
 		var type: int = type_option.get_selected_id()
+		card_type_option.visible = type == Effect.Type.OVERLORD_PLAY
+		overlord_box.visible = type == Effect.Type.OVERLORD_CARDS
 		loot_button.visible = type == Effect.Type.LOOT
 		var spawns_monsters := type == Effect.Type.SPAWN_MONSTERS or type == Effect.Type.SPAWN_RANDOM_MONSTERS
 		spawn_option.visible = spawns_monsters
@@ -1098,6 +1120,43 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 ## widgets: Condition/Effect.value is a loosely-typed Variant, checked
 ## against the target variable's declared type only at evaluation time
 ## (see MissionRuntime._coerce()), not enforced here.
+## A menu button with a tick per overlord card; ticking one here unticks it in the other list.
+func _overlord_cards_menu(verb: String, list: Array[String], other: Array[String]) -> MenuButton:
+	var button := MenuButton.new()
+	button.flat = false
+	var popup := button.get_popup()
+	popup.hide_on_checkable_item_selection = false
+	var ids: Array[String] = []
+	var update := func():
+		ids.clear()
+		popup.clear()
+		for id: String in Overlord.CARDS:
+			if id != Overlord.REGROUP:
+				ids.append(id)
+				popup.add_check_item(Overlord.card_name(id))
+		for card in mission.overlord_cards:
+			ids.append(card.id)
+			popup.add_check_item(card.label())
+		var names: Array[String] = []
+		for index in ids.size():
+			popup.set_item_checked(index, list.has(ids[index]))
+			if list.has(ids[index]):
+				names.append(popup.get_item_text(index))
+		button.text = "%s: %s" % [verb, ", ".join(names) if not names.is_empty() else "none"]
+	update.call()
+	button.about_to_popup.connect(update)
+	popup.index_pressed.connect(func(index: int):
+		var id := ids[index]
+		_commit_field("Edit overlord cards", func():
+			if list.has(id):
+				list.erase(id)
+			else:
+				list.append(id)
+				other.erase(id))
+		update.call())
+	return button
+
+
 func _build_value_editor(current_value: Variant, on_commit: Callable) -> Control:
 	var box := HBoxContainer.new()
 

@@ -3231,6 +3231,36 @@ msgstr "Wordt omgedraaid als de monsters beginnen"
 msgid "Waiting for the game..."
 msgstr "Wachten op het spel..."
 
+msgid "%s is gone: nothing happens."
+msgstr "%s is weg: er gebeurt niets."
+
+msgid "any"
+msgstr "alle"
+
+msgid "Not possible right now"
+msgstr "Nu niet mogelijk"
+
+msgid "Not this kind of card now"
+msgstr "Nu niet dit soort kaart"
+
+msgid "the chosen hero"
+msgstr "de gekozen held"
+
+msgid "Trap"
+msgstr "Val"
+
+msgid "You may play an extra card now. It is turned over at once. Kind:"
+msgstr "Je mag nu een extra kaart spelen. Die wordt meteen omgedraaid. Soort:"
+
+msgid "Boon"
+msgstr "Zegen"
+
+msgid "Plague"
+msgstr "Plaag"
+
+msgid "Tactical"
+msgstr "Tactisch"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d voor %d speler)"

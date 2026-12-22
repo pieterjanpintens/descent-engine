@@ -1073,6 +1073,16 @@
 1143|Turned over when the heroes are done
 1144|Turned over when the monsters start
 1145|Waiting for the game...
+1146|%s is gone: nothing happens.
+1147|any
+1150|Not possible right now
+1151|Not this kind of card now
+1153|the chosen hero
+1154|Trap
+1155|You may play an extra card now. It is turned over at once. Kind:
+1156|Boon
+1157|Plague
+1158|Tactical
 P1| (%d for %d player)| (%d for %d players)
 P2|+%d success|+%d successes
 P3|lost %d status, %d damage|lost %d statuses, %d damage

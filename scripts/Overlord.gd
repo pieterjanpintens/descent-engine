@@ -15,8 +15,18 @@ extends RefCounted
 enum Mode { OFF, PLAYER, APP }
 enum Moment { NOW, PLAYER_END, MONSTER_START }
 
+## What kind of card it is (an Overlord Plays a Card effect asks for one of these; a card can have several, Regroup has none):
+enum CardType {
+	TRAP,      ## something on the map that harms heroes, typically with a test
+	TACTICAL,  ## another monster, other monster tactics, defense abilities...
+	BOON,      ## boosts monsters directly
+	PLAGUE,    ## harms heroes directly
+}
+
 const REGROUP := "regroup"
 const REGROUP_AFTER := 3
+const ANY_TYPE := -1
+const NO_EXTRA := -2
 const BLOODLUST_DAMAGE := 1
 const MARCH_SPEED := 2
 const MEND_PERCENT := 25
@@ -25,14 +35,14 @@ const TRIPWIRE_DAMAGE := 3
 
 ## card id -> when it is turned over and what the overlord has to choose with it ("" / "hero" / "monsters" = a monster type / "spawn").
 const CARDS := {
-	"bloodlust": {"moment": Moment.MONSTER_START, "target": ""},
-	"forced_march": {"moment": Moment.MONSTER_START, "target": "monsters"},
-	"marked": {"moment": Moment.MONSTER_START, "target": "hero"},
-	"reinforcements": {"moment": Moment.PLAYER_END, "target": "spawn"},
-	"dark_mending": {"moment": Moment.PLAYER_END, "target": ""},
-	"tripwire": {"moment": Moment.PLAYER_END, "target": "hero"},
-	"creeping_dread": {"moment": Moment.NOW, "target": ""},
-	REGROUP: {"moment": Moment.NOW, "target": ""},
+	"bloodlust": {"types": [CardType.BOON], "moment": Moment.MONSTER_START, "target": ""},
+	"forced_march": {"types": [CardType.BOON], "moment": Moment.MONSTER_START, "target": "monsters"},
+	"marked": {"types": [CardType.TACTICAL], "moment": Moment.MONSTER_START, "target": "hero"},
+	"reinforcements": {"types": [CardType.TACTICAL], "moment": Moment.PLAYER_END, "target": "spawn"},
+	"dark_mending": {"types": [CardType.BOON], "moment": Moment.PLAYER_END, "target": ""},
+	"tripwire": {"types": [CardType.TRAP], "moment": Moment.PLAYER_END, "target": "hero"},
+	"creeping_dread": {"types": [CardType.PLAGUE], "moment": Moment.NOW, "target": ""},
+	REGROUP: {"types": [], "moment": Moment.NOW, "target": ""},
 }
 
 ## The overlord's turn is over: a card was chosen, or none.
@@ -47,25 +57,105 @@ var played: Array[String] = []  ## turned over, waiting for Regroup
 var face_down := ""             ## this round's card, not turned over yet
 var target := ""                ## what was chosen with it
 var turn_open := false
+var extra_type := NO_EXTRA  ## an extra card, asked for by an effect, is being chosen: its CardType, ANY_TYPE, or NO_EXTRA = the round's own card
 var regrouped := false          ## Regroup was played this turn
 var runtime: MissionRuntime
 var roster: Array[int] = []
 var rng := RandomNumberGenerator.new()
-var _marked: Array[Dictionary] = []  ## Marked for Death: {monster, rule before it}, put back at the end of the round
+var blocked: Array[String] = []  ## cards that stay out: played single-use ones, and those an effect took away
+var _damage := {}  ## hero slot -> damage the cards did since take_damage()
+var _marked: Array[Dictionary] = []  ## {monster, rule before a card changed who it goes for}, put back at the end of the round
 
 
 func _init(p_mode: int, p_runtime: MissionRuntime, p_roster: Array[int]) -> void:
 	mode = p_mode
 	runtime = p_runtime
 	roster = p_roster
-	deck.assign(CARDS.keys())
+	for id: String in CARDS:
+		if id == REGROUP or not runtime.mission.overlord_removed.has(id):
+			deck.append(id)
+	for card in runtime.mission.overlord_cards:
+		if card.in_deck and card.leader == "":
+			deck.append(card.id)
 	hand.assign(deck)
 	rng.randomize()
+	runtime.overlord_cards_changed.connect(_on_cards_changed)
+	runtime.overlord_ref = weakref(self)
+	runtime.set_variable("overlord_available", true)
+
+
+## Nobody plays the overlord any more.
+func stop() -> void:
+	runtime.overlord_cards_changed.disconnect(_on_cards_changed)
+	runtime.overlord_ref = null
+	runtime.set_variable("overlord_available", false)
+
+
+# ---------------------------------------------------------------- the deck
+
+## The mission's own card with this id, null for a standard card.
+func own_card(id: String) -> OverlordCard:
+	for card in runtime.mission.overlord_cards:
+		if card.id == id:
+			return card
+	return null
+
+
+func exists(id: String) -> bool:
+	return CARDS.has(id) or own_card(id) != null
+
+
+## {types, moment, target} of any card.
+func info(id: String) -> Dictionary:
+	if CARDS.has(id):
+		return CARDS[id]
+	var card := own_card(id)
+	return {"types": card.types if card != null else [], "moment": card.moment if card != null else Moment.NOW, "target": "hero" if card != null and card.asks_hero else ""}
+
+
+func name_of(id: String) -> String:
+	var card := own_card(id)
+	return card.label() if card != null else card_name(id)
+
+
+func text_of(id: String) -> String:
+	var card := own_card(id)
+	return card.text if card != null else card_text(id)
+
+
+## Leaders: a card tied to a monster is in the deck while that monster is on the board and awake. Called before the overlord chooses.
+func update_leaders() -> void:
+	for card in runtime.mission.overlord_cards:
+		if card.leader == "":
+			continue
+		if has_leader(card):
+			if not blocked.has(card.id):
+				add_card(card.id)
+		else:
+			remove_card(card.id)
+
+
+func has_leader(card: OverlordCard) -> bool:
+	return card.leader == "" or runtime.monsters.any(func(monster: RuntimeMonster) -> bool: return not monster.unaware and monster.is_named(card.leader))
+
+
+## An Overlord Cards effect (Effect.Type.OVERLORD_CARDS).
+func _on_cards_changed(added: Array[String], removed: Array[String]) -> void:
+	for id in removed:
+		if id != REGROUP:
+			remove_card(id)
+			if not blocked.has(id):
+				blocked.append(id)
+	for id in added:
+		blocked.erase(id)
+		var card := own_card(id)
+		if card == null or has_leader(card):
+			add_card(id)
 
 
 ## A card joins the deck (into the hand) / leaves it wherever it is; a card lying face down is still turned over.
 func add_card(id: String) -> void:
-	if CARDS.has(id) and not deck.has(id):
+	if exists(id) and not deck.has(id):
 		deck.append(id)
 		hand.append(id)
 
@@ -104,8 +194,31 @@ static func card_text(id: String) -> String:
 	return ""
 
 
-static func moment_text(id: String) -> String:
-	match int(CARDS[id]["moment"]):
+static func type_name(type: int) -> String:
+	match type:
+		CardType.TRAP: return TranslationServer.translate("Trap")
+		CardType.TACTICAL: return TranslationServer.translate("Tactical")
+		CardType.BOON: return TranslationServer.translate("Boon")
+		CardType.PLAGUE: return TranslationServer.translate("Plague")
+	return ""
+
+
+static func type_names(types: Array) -> String:
+	return ", ".join(types.map(func(type: int) -> String: return type_name(type)))
+
+
+## For the editor: what belongs in the type.
+static func type_hint(type: int) -> String:
+	match type:
+		CardType.TRAP: return "Something on the map that harms heroes, typically with a test."
+		CardType.TACTICAL: return "Another monster, other monster tactics, defense abilities..."
+		CardType.BOON: return "Boosts monsters directly."
+		CardType.PLAGUE: return "Harms heroes directly."
+	return ""
+
+
+static func moment_text(moment: int) -> String:
+	match moment:
 		Moment.PLAYER_END: return TranslationServer.translate("Turned over when the heroes are done")
 		Moment.MONSTER_START: return TranslationServer.translate("Turned over when the monsters start")
 	return TranslationServer.translate("Turned over at once")
@@ -113,7 +226,47 @@ static func moment_text(id: String) -> String:
 
 # ---------------------------------------------------------------- choosing a card
 
+## The overlord chooses: the app at once, a player on their phone while the table waits (and can go on without them).
+func choose() -> void:
+	if mode == Mode.APP or runtime.dialog == null:
+		play_for_app()
+		return
+	var close := func(): runtime.dialog.close_with(-2)
+	turn_over.connect(close)
+	await runtime.dialog.ask_choice(TranslationServer.translate("The overlord is choosing a card. Heroes, wait before you move."),
+		[TranslationServer.translate("Go on without a card")], [], false)
+	turn_over.disconnect(close)
+	pass_turn()
+
+
+## An Overlord Plays a Card effect: the overlord may play one card of this type (ANY_TYPE = any) from the hand right now, on top of the
+## round's own card, and it is turned over at once. Asked whenever the deck has such a card, also when it is not in the hand: the table
+## must not learn what the overlord holds.
+func play_extra(type: int) -> void:
+	if turn_open:
+		return
+	update_leaders()
+	if not deck.any(func(id: String) -> bool: return _is_type(id, type)):
+		return
+	var kept := [face_down, target]
+	face_down = ""
+	target = ""
+	extra_type = type
+	turn_open = true
+	await choose()
+	extra_type = NO_EXTRA
+	if face_down != "":
+		await resolve(int(info(face_down)["moment"]))
+	face_down = kept[0]
+	target = kept[1]
+
+
+func _is_type(id: String, type: int) -> bool:
+	return id != REGROUP and (type == ANY_TYPE or (info(id)["types"] as Array).has(type))
+
+
 func begin_turn() -> void:
+	update_leaders()
 	turn_open = true
 	regrouped = false
 
@@ -122,9 +275,15 @@ func begin_turn() -> void:
 func problem(id: String) -> String:
 	if not hand.has(id):
 		return TranslationServer.translate("Already played")
-	if id == REGROUP and played.size() < REGROUP_AFTER:
-		return TranslationServer.translate("Play at least %d cards first") % REGROUP_AFTER
-	if str(CARDS[id]["target"]) != "" and targets(id).is_empty():
+	if extra_type != NO_EXTRA and not _is_type(id, extra_type):
+		return TranslationServer.translate("Not this kind of card now")
+	var needed := clampi(deck.size() - 1, 1, REGROUP_AFTER)  # (a small deck)
+	if id == REGROUP and played.size() < needed:
+		return TranslationServer.translate("Play at least %d cards first") % needed
+	var card := own_card(id)
+	if card != null and not (has_leader(card) and runtime.evaluate_conditions(card.conditions)):
+		return TranslationServer.translate("Not possible right now")
+	if str(info(id)["target"]) != "" and targets(id).is_empty():
 		return TranslationServer.translate("Nothing to choose right now")
 	return ""
 
@@ -132,7 +291,7 @@ func problem(id: String) -> String:
 ## What can be chosen with this card: [{id, label}].
 func targets(id: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	match str(CARDS[id]["target"]):
+	match str(info(id)["target"]):
 		"hero":
 			for slot in roster:
 				result.append({"id": str(slot), "label": HeroCatalog.slot_name(slot)})
@@ -153,9 +312,9 @@ func targets(id: String) -> Array[Dictionary]:
 
 ## Plays a card face down; false (nothing happens) when it is not allowed.
 func play(id: String, chosen_target: String = "") -> bool:
-	if not turn_open or not CARDS.has(id) or problem(id) != "":
+	if not turn_open or not exists(id) or problem(id) != "":
 		return false
-	if str(CARDS[id]["target"]) != "" and not targets(id).any(func(option: Dictionary) -> bool: return option["id"] == chosen_target):
+	if str(info(id)["target"]) != "" and not targets(id).any(func(option: Dictionary) -> bool: return option["id"] == chosen_target):
 		return false
 	if id == REGROUP:
 		var last := hand.size() == 1
@@ -199,6 +358,10 @@ func play_for_app() -> void:
 		elif useful.is_empty():
 			pass_turn()
 		else:
+			# a leader fights with the cards it brought: usually one of those
+			var led := useful.filter(func(other: String) -> bool: return own_card(other) != null and own_card(other).leader != "")
+			if not led.is_empty() and rng.randf() < 0.6:
+				useful.assign(led)
 			var id: String = useful[rng.randi() % useful.size()]
 			var options := targets(id)
 			play(id, "" if options.is_empty() else str(options[rng.randi() % options.size()]["id"]))
@@ -217,17 +380,20 @@ func _is_useful(id: String) -> bool:
 # ---------------------------------------------------------------- turning a card over
 
 ## Turns this round's card over when `moment` is its moment, tells the table and carries it out (monsters that arrive are queued on the
-## runtime like any spawn effect). Returns the damage the heroes suffer, {slot: damage}: the table takes it, the story bot has to count it.
-func resolve(moment: int) -> Dictionary:
-	if face_down == "" or int(CARDS[face_down]["moment"]) != moment:
-		return {}
+## runtime like any spawn effect).
+func resolve(moment: int) -> void:
+	if face_down == "" or int(info(face_down)["moment"]) != moment:
+		return
 	var id := face_down
 	var chosen := target
 	face_down = ""
 	target = ""
-	if deck.has(id):
+	var own := own_card(id)
+	if own != null and own.single_use:
+		deck.erase(id)
+		blocked.append(id)
+	elif deck.has(id):
 		played.append(id)
-	var damage := {}
 	var lines: Array[Callable] = []  # what happened, built once per log language (LogText)
 	var arrival: Effect = null
 	var tested := -1
@@ -243,7 +409,7 @@ func resolve(moment: int) -> Dictionary:
 		"marked":
 			lines.append(func() -> String: return TranslationServer.translate("Hero: %s") % HeroCatalog.slot_name(int(chosen)))
 			for monster in runtime.monsters:
-				_marked.append({"monster": monster, "rule": monster.forced_target_rule})
+				_marked.append({"monster": monster, "rule": monster.forced_target_rule})  # end_round()
 				var rule := TargetRule.new()
 				rule.kind = TargetRule.Kind.FIXED_HERO
 				rule.hero_slot = int(chosen)
@@ -267,14 +433,28 @@ func resolve(moment: int) -> Dictionary:
 		"tripwire":
 			tested = int(chosen)
 			lines.append(func() -> String: return TranslationServer.translate("Hero: %s") % HeroCatalog.slot_name(tested))
+	var works := own != null and has_leader(own)
+	if own != null and not works:
+		lines.append(func() -> String: return TranslationServer.translate("%s is gone: nothing happens.") % own.leader)
+	var actor := HeroCatalog.slot_name(int(chosen)) if own != null and own.asks_hero else ""
+	if works and actor != "":
+		lines.append(func() -> String: return TranslationServer.translate("Hero: %s") % actor)
 	runtime.monsters_changed.emit()
 	await _tell(func() -> String:
-		var text: String = TranslationServer.translate("The overlord turns over a card: %s") % card_name(id) + "\n\n" + card_text(id)
+		var text: String = TranslationServer.translate("The overlord turns over a card: %s") % name_of(id) + "\n\n" + (runtime.hero_text(own.text, actor) if own != null else card_text(id))
 		for line in lines:
 			text += "\n" + str(line.call())
 		return text)
 	if arrival != null:
 		await runtime.apply_effect(arrival)
+	if works:
+		var rules := {}
+		for monster in runtime.monsters:
+			rules[monster] = monster.forced_target_rule
+		await runtime.apply_effects(own.effects, actor)
+		for monster: RuntimeMonster in rules:
+			if monster.forced_target_rule != rules[monster]:
+				_marked.append({"monster": monster, "rule": rules[monster]})  # like every card: for this round
 	if tested >= 0:
 		var test := Effect.new()
 		test.type = Effect.Type.RUN_TEST
@@ -285,12 +465,18 @@ func resolve(moment: int) -> Dictionary:
 		if successes >= 0:  # (a cancelled test does nothing)
 			var passed := successes >= TRIPWIRE_SUCCESSES
 			if not passed:
-				damage[tested] = TRIPWIRE_DAMAGE
+				_damage[tested] = int(_damage.get(tested, 0)) + TRIPWIRE_DAMAGE
 			await _tell(func() -> String:
 				var who := HeroCatalog.slot_name(tested)
 				return TranslationServer.translate("%s jumps clear of the tripwire.") % who if passed \
 					else TranslationServer.translate("%s is caught by the tripwire and suffers %d damage.") % [who, TRIPWIRE_DAMAGE])
-	return damage
+
+
+## The damage the cards did to the heroes since the last call, {slot: damage}: the table takes it, the story bot has to count it.
+func take_damage() -> Dictionary:
+	var result := _damage
+	_damage = {}
+	return result
 
 
 ## Tells the table that the overlord regrouped (after a turn in which it did).
@@ -360,16 +546,17 @@ func _reinforcement(spawn_id: String) -> Effect:
 # ---------------------------------------------------------------- saving
 
 func to_dict() -> Dictionary:
-	return {"mode": mode, "deck": deck.duplicate(), "hand": hand.duplicate(), "played": played.duplicate(), "face_down": face_down, "target": target}
+	return {"mode": mode, "deck": deck.duplicate(), "hand": hand.duplicate(), "played": played.duplicate(), "face_down": face_down, "target": target, "blocked": blocked.duplicate()}
 
 
 func load_dict(data: Dictionary) -> void:
-	var known := func(id: Variant) -> bool: return CARDS.has(str(id))
+	var known := func(id: Variant) -> bool: return exists(str(id))
 	mode = int(data.get("mode", mode))
-	deck.assign((data.get("deck", CARDS.keys()) as Array).filter(known))
+	deck.assign((data.get("deck", deck) as Array).filter(known))
 	hand.assign((data.get("hand", deck) as Array).filter(known))
 	played.assign((data.get("played", []) as Array).filter(known))
 	face_down = str(data.get("face_down", ""))
-	if not CARDS.has(face_down):
+	if not exists(face_down):
 		face_down = ""
+	blocked.assign((data.get("blocked", []) as Array).filter(known))
 	target = str(data.get("target", ""))

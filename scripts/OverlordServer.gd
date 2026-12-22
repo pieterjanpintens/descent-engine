@@ -197,14 +197,25 @@ func state() -> Dictionary:
 	var cards: Array[Dictionary] = []
 	for id in overlord.deck:
 		var problem := overlord.problem(id)
-		cards.append({"id": id, "name": Overlord.card_name(id), "text": Overlord.card_text(id), "moment": Overlord.moment_text(id),
-			"in_hand": overlord.hand.has(id), "problem": problem, "needs_target": str(Overlord.CARDS[id]["target"]) != "",
+		var info := overlord.info(id)
+		var moment := Overlord.moment_text(int(info["moment"]))
+		var own := overlord.own_card(id)
+		if own != null and own.leader != "":
+			moment = "%s - %s" % [own.leader, moment]
+		cards.append({"id": id, "name": overlord.name_of(id), "text": _plain(overlord.text_of(id)), "moment": moment, "type": Overlord.type_names(info["types"]),
+			"in_hand": overlord.hand.has(id), "problem": problem, "needs_target": str(info["target"]) != "",
 			"targets": overlord.targets(id) if overlord.turn_open and problem == "" else []})
 	var monsters: Array[Dictionary] = []
 	for monster in overlord.runtime.monsters:
 		monsters.append({"name": monster.display_name(), "chip": MonsterChip.color(monster.chip).to_html(false), "hp": monster.hitpoints, "max": monster.max_hitpoints})
 	return {"round": int(overlord.runtime.get_variable("round_number")), "open": overlord.turn_open, "regrouped": overlord.regrouped,
-		"face_down": Overlord.card_name(overlord.face_down) if overlord.face_down != "" else "", "cards": cards, "monsters": monsters}
+		"extra": "" if overlord.extra_type == Overlord.NO_EXTRA else (tr("any") if overlord.extra_type == Overlord.ANY_TYPE else Overlord.type_name(overlord.extra_type)),
+		"face_down": overlord.name_of(overlord.face_down) if overlord.face_down != "" else "", "cards": cards, "monsters": monsters}
+
+
+## A mission card's text without tags; its hero is not chosen yet.
+func _plain(text: String) -> String:
+	return NarrationMarkup.plain(text.replace("[/active_hero]", "").replace("[active_hero]", tr("the chosen hero")), [])
 
 
 func _reply(status: int, content: Dictionary) -> Dictionary:
@@ -230,6 +241,7 @@ func _texts() -> Dictionary:
 		"round": tr("Round"),
 		"your_turn": tr("Play one card before the heroes move."),
 		"again": tr("All cards are back. You may play another card at once."),
+		"extra": tr("You may play an extra card now. It is turned over at once. Kind:"),
 		"heroes": tr("The heroes are playing."),
 		"face_down": tr("Face down:"),
 		"choose": tr("Choose:"),

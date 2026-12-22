@@ -1,6 +1,8 @@
 ﻿## Next version
 - New and optional: the Overlord. A player can play against the heroes with a hand of cards, one per round, chosen on their own phone where nobody else can see it (same Wi-Fi, nothing to install). Or let the app play the cards. Choose it on the party screen; the default is nobody.
 - Overlord cards are played face down and turned over later in the round. Regroup takes all played cards back; as the last card in the hand it lets the overlord play another card at once.
+- Mission editor: Mission > Overlord deck. Choose the standard cards of a mission and write your own, with any effects. A card can belong to a leader: it joins the deck when that monster is on the board and awake, and leaves when it is gone. Cards have types: trap, tactical, boon, plague.
+- New effects: Overlord Cards (add or remove cards during the mission) and Overlord Plays a Card (an extra card of a chosen type, right now). New read-only variable overlord_available.
 - Story bot: the "Overlord" setting plays the cards against the party, also in a balance test.
 
 ## v0.0.111 - 2026-12-21

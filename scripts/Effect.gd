@@ -79,7 +79,18 @@ enum Type {
 	MOVE_OBJECT_BY,
 	MOVE_MONSTERS,
 	ENCOUNTER,
+	OVERLORD_CARDS,
+	OVERLORD_PLAY,
 }
+
+## OVERLORD_PLAY (appended, 2026-12-22): the overlord may play a card of the type `overlord_card_type` (Overlord.CardType, -1 = any) from the hand
+## right now, on top of the round's own card; it is turned over at once (Overlord.play_extra()). Nothing happens without an overlord.
+@export var overlord_card_type: int = 0
+
+## OVERLORD_CARDS (appended, 2026-12-22): cards join (`overlord_add`) or leave (`overlord_remove`) the overlord's deck - standard card ids
+## (Overlord.CARDS) and the mission's own (OverlordCard.id). Does nothing when nobody plays the overlord; nothing is shown to the table.
+@export var overlord_add: Array[String] = []
+@export var overlord_remove: Array[String] = []
 
 ## ENCOUNTER (appended, 2026-12-19): an in-mission narrative event shown full screen over a background picture - a little story with
 ## pages and choices (the same NarrativeStep / NarrativeAnswer data a campaign's narrative chapter uses: text, an optional question,
@@ -131,7 +142,7 @@ enum MonsterBoon { DAMAGE, SPEED, HEAL }
 ## BEFORE its own target rules ("all the wolves go for Brynn"); when that rule finds nobody its own rules decide. -1 = back to their own rules.
 ## Monsters spawned later keep their template's rules. Nothing is shown to the table. See MissionRuntime._set_monster_target().
 @export var target_rule_kind: int = TargetRule.Kind.FIXED_HERO
-@export var target_hero_slot: int = 0
+@export var target_hero_slot: int = 0  ## -1 = the acting hero (nobody acting: the effect does nothing)
 
 ## CONDITION_MONSTERS (appended, 2026-11-20): puts `monster_condition` (MonsterCondition.Kind) on `monster_count` monsters ("ring the bell: 4
 ## monsters become Enfeebled"). DAMAGE_MONSTERS (appended, same day): `monster_damage` direct damage (no defense roll, weakness or resistance -

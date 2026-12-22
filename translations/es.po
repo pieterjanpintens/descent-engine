@@ -3231,6 +3231,36 @@ msgstr "Se descubre cuando empiezan los monstruos"
 msgid "Waiting for the game..."
 msgstr "Esperando al juego..."
 
+msgid "%s is gone: nothing happens."
+msgstr "%s ya no está: no ocurre nada."
+
+msgid "any"
+msgstr "cualquiera"
+
+msgid "Not possible right now"
+msgstr "Ahora no es posible"
+
+msgid "Not this kind of card now"
+msgstr "Ahora no puede ser este tipo de carta"
+
+msgid "the chosen hero"
+msgstr "el héroe elegido"
+
+msgid "Trap"
+msgstr "Trampa"
+
+msgid "You may play an extra card now. It is turned over at once. Kind:"
+msgstr "Ahora puedes jugar una carta adicional. Se descubre de inmediato. Tipo:"
+
+msgid "Boon"
+msgstr "Refuerzo"
+
+msgid "Plague"
+msgstr "Plaga"
+
+msgid "Tactical"
+msgstr "Táctica"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d para %d jugador)"

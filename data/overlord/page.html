@@ -82,11 +82,11 @@ function draw() {
   if (next === shown) return;   // nothing changed: leave the page (and a finger on it) alone
   shown = next;
   const status = $('status');
-  status.replaceChildren(el('b', '', T.round + ' ' + s.round + ' '), document.createTextNode(s.open ? (s.regrouped ? T.again : T.your_turn) : T.heroes));
+  status.replaceChildren(el('b', '', T.round + ' ' + s.round + ' '), document.createTextNode(s.open ? (s.extra ? T.extra + ' ' + s.extra : s.regrouped ? T.again : T.your_turn) : T.heroes));
   if (s.face_down) status.append(el('br'), document.createTextNode(T.face_down + ' ' + s.face_down));
   $('cards').replaceChildren(...s.cards.map(c => {
     const b = el('button', 'card' + (c.id === card ? ' chosen' : '') + (c.in_hand ? '' : ' gone'));
-    b.append(el('strong', '', c.name), document.createTextNode(c.text), el('small', '', c.problem || c.moment));
+    b.append(el('strong', '', c.name), document.createTextNode(c.text), el('small', '', (c.type ? c.type + ' - ' : '') + (c.problem || c.moment)));
     b.disabled = !s.open || !!c.problem;
     b.setAttribute('aria-pressed', c.id === card);
     b.onclick = () => { card = card === c.id ? '' : c.id; target = ''; draw(); };

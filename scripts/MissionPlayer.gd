@@ -1264,6 +1264,7 @@ var _overlord_server: OverlordServer
 
 func _start_overlord(saved: Dictionary) -> void:
 	if overlord_mode == Overlord.Mode.OFF:
+		_runtime.set_variable("overlord_available", false)  # (a save may say otherwise)
 		return
 	_overlord = Overlord.new(overlord_mode, _runtime, player_roster)
 	if not saved.is_empty():
@@ -1292,6 +1293,7 @@ func _connect_overlord() -> void:
 		_overlord_to_app()
 	elif answer == 1:
 		_overlord_to_app()
+		_overlord.stop()
 		_overlord = null
 
 
@@ -1327,14 +1329,7 @@ func _overlord_turn() -> void:
 	if _overlord == null:
 		return
 	_overlord.begin_turn()
-	if _overlord.mode == Overlord.Mode.APP:
-		_overlord.play_for_app()
-	else:
-		var close := func(): dialog.close_with(-2)
-		_overlord.turn_over.connect(close)
-		await dialog.ask_choice(tr("The overlord is choosing a card. Heroes, wait before you move."), [tr("Go on without a card")], [], false)
-		_overlord.turn_over.disconnect(close)
-		_overlord.pass_turn()
+	await _overlord.choose()
 	await _overlord.tell_regroup()
 	await _overlord_reveal(Overlord.Moment.NOW)
 

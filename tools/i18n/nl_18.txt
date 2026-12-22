@@ -64,3 +64,13 @@
 1143|Wordt omgedraaid als de helden klaar zijn
 1144|Wordt omgedraaid als de monsters beginnen
 1145|Wachten op het spel...
+1146|%s is weg: er gebeurt niets.
+1147|alle
+1150|Nu niet mogelijk
+1151|Nu niet dit soort kaart
+1153|de gekozen held
+1154|Val
+1155|Je mag nu een extra kaart spelen. Die wordt meteen omgedraaid. Soort:
+1156|Zegen
+1157|Plaag
+1158|Tactisch

@@ -13,7 +13,7 @@ extends RefCounted
 ## which the mission on its own cannot know.
 
 ## Built-ins whose values are known in advance (the rest change while playing: any value).
-const KNOWN_BUILTIN_VALUES := {"player_count": [1, 2, 3, 4, 5, 6], "difficulty": [1, 2, 3, 4], "ai_bot": [false, true]}
+const KNOWN_BUILTIN_VALUES := {"player_count": [1, 2, 3, 4, 5, 6], "difficulty": [1, 2, 3, 4], "ai_bot": [false, true], "overlord_available": [false, true]}
 
 
 static func run(mission: MissionData, result: Dictionary, mission_path: String = "") -> void:
@@ -28,8 +28,46 @@ static func run(mission: MissionData, result: Dictionary, mission_path: String =
 	_check_events(mission, result)
 	_check_spawn_sizes(mission, result)
 	_check_effect_names(mission, result)
+	_check_overlord(mission, result)
 	_check_blocked_sleepers(mission, result)
 	_check_unused(mission, result, mission_path)
+
+
+## The overlord's cards: ones that do nothing, that wait for a leader who does not exist, or that never get into the deck.
+static func _check_overlord(mission: MissionData, result: Dictionary) -> void:
+	var said := {}
+	var known: Array = Overlord.CARDS.keys()
+	var added := {}
+	for card in mission.overlord_cards:
+		known.append(card.id)
+	for effect in mission.all_effects():
+		if effect.type == Effect.Type.OVERLORD_PLAY and effect.overlord_card_type >= 0 \
+				and not Overlord.CARDS.values().any(func(info: Dictionary) -> bool: return (info["types"] as Array).has(effect.overlord_card_type)) \
+				and not mission.overlord_cards.any(func(card: OverlordCard) -> bool: return card.types.has(effect.overlord_card_type)):
+			_say(result, said, "warning", "no_card_of_type", -1,
+				"An Overlord Plays a Card effect asks for the type \"%s\", but no card has it." % Overlord.type_name(effect.overlord_card_type))
+		if effect.type != Effect.Type.OVERLORD_CARDS:
+			continue
+		for id in effect.overlord_add:
+			added[id] = true
+		if effect.overlord_add.is_empty() and effect.overlord_remove.is_empty():
+			_say(result, said, "warning", "empty_overlord_effect", -1, "An Overlord Cards effect adds and removes nothing.")
+		for id in effect.overlord_add + effect.overlord_remove:
+			if not known.has(id):
+				_say(result, said, "error", "missing_overlord_card", -1, "An Overlord Cards effect uses a card that no longer exists.")
+	var names := mission.monster_names()
+	for card in mission.overlord_cards:
+		if card.types.is_empty():
+			_say(result, said, "warning", "no_card_type", -1, "The overlord card \"%s\" has no type, so an effect that asks for a type never offers it." % card.label())
+		if card.effects.is_empty():
+			_say(result, said, "warning", "empty_overlord_card", -1, "The overlord card \"%s\" has no effects, so it does nothing." % card.label())
+		if card.leader != "":
+			if not names.any(func(known_name: String) -> bool: return known_name.to_lower() == card.leader.to_lower()):
+				_say(result, said, "warning", "unknown_leader", -1,
+					"The overlord card \"%s\" belongs to the leader \"%s\", but this mission has no monster with that name." % [card.label(), card.leader])
+		elif not card.in_deck and not added.has(card.id):
+			_say(result, said, "warning", "unused_overlord_card", -1,
+				"The overlord card \"%s\" never gets into the deck: put it in from the start, give it a leader, or add it with an Overlord Cards effect." % card.label())
 
 
 ## Declared variables nobody uses (the Variables dialog's "Remove unused" removes them) and ones that are set but never read.
@@ -145,6 +183,8 @@ static func condition_places(mission: MissionData, piece_of: Dictionary = {}) ->
 		places.append({"label": "The objective %s" % _objective_label(node), "conditions": node.conditions, "piece": -1, "what": "it is never reached"})
 		places.append({"label": "The optional objective %s (appears only when)" % _objective_label(node), "conditions": node.appear_conditions,
 			"piece": -1, "what": "it never appears"})
+	for card in mission.overlord_cards:
+		places.append({"label": "The overlord card \"%s\"" % card.label(), "conditions": card.conditions, "piece": -1, "what": "it can never be played"})
 	for effect in mission.all_effects():
 		var what := _effect_label(effect)
 		places.append({"label": what, "conditions": effect.conditions, "piece": -1, "what": "it never happens"})

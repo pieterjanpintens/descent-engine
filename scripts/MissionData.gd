@@ -137,6 +137,10 @@ func offered_languages() -> Array[String]:
 ## top of the runtime's own built-ins (round_number, player_count, ...)
 ## which aren't declared here - see MissionVariable.
 @export var custom_variables: Array[MissionVariable] = []
+## The overlord's deck in this mission (only when somebody plays the overlord, see Overlord): the mission's own cards, and the standard cards
+## that are not in the deck at the start.
+@export var overlord_cards: Array[OverlordCard] = []
+@export var overlord_removed: Array[String] = []
 ## Reusable monster lists that several Spawn Monsters effects can share (Effect.spawn_group_id).
 @export var monster_groups: Array[MonsterGroup] = []
 ## The named speakers of this mission's messages: `[Name]...[/Name]` in a text is read in the character's voice (NarrationMarkup).
@@ -435,6 +439,8 @@ func _effect_lists() -> Array:
 		lists.append(node.effects)
 		queue.append_array(node.children)
 		queue.append_array(node.optional_objectives)
+	for card in overlord_cards:
+		lists.append(card.effects)
 	return lists
 
 

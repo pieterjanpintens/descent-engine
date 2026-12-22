@@ -212,7 +212,7 @@ func _play() -> String:
 			return "cancelled"
 		if _overlord != null:
 			_overlord.begin_turn()
-			_overlord.play_for_app()
+			await _overlord.choose()
 			await _overlord.tell_regroup()
 			if not await _overlord_reveal(Overlord.Moment.NOW):
 				return _outcome()
@@ -282,7 +282,7 @@ func _after_change(objective: MissionObjective) -> bool:
 		if objective != null:
 			return _end(objective)
 		await _drain_world()
-	return true
+	return await _overlord_damage()
 
 
 func _end(objective: MissionObjective) -> bool:
@@ -485,7 +485,13 @@ func _wound(slot: int, by: String) -> bool:
 func _overlord_reveal(moment: int) -> bool:
 	if _overlord == null:
 		return true
-	var damage := await _overlord.resolve(moment)
+	await _overlord.resolve(moment)
+	return await _after_change(null)
+
+
+## The damage the overlord's cards did to heroes; false = the game ended.
+func _overlord_damage() -> bool:
+	var damage := _overlord.take_damage() if _overlord != null else {}
 	for slot: int in damage:
 		if not use_dice:
 			continue
@@ -495,7 +501,7 @@ func _overlord_reveal(moment: int) -> bool:
 			_health[slot] = HeroCatalog.HERO_HEALTH[slot]
 			if not await _wound(slot, "The overlord"):
 				return false
-	return await _after_change(null)
+	return true
 
 
 func _monster_phase() -> bool:

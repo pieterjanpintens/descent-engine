@@ -64,3 +64,13 @@
 1143|Se descubre cuando los héroes han terminado
 1144|Se descubre cuando empiezan los monstruos
 1145|Esperando al juego...
+1146|%s ya no está: no ocurre nada.
+1147|cualquiera
+1150|Ahora no es posible
+1151|Ahora no puede ser este tipo de carta
+1153|el héroe elegido
+1154|Trampa
+1155|Ahora puedes jugar una carta adicional. Se descubre de inmediato. Tipo:
+1156|Refuerzo
+1157|Plaga
+1158|Táctica

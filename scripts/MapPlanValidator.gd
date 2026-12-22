@@ -461,6 +461,8 @@ static func _check_blank_conditions(mission: MissionData, result: Dictionary) ->
 	var pieces: Array = result["pieces"]
 	for index in pieces.size():
 		piece_of[str(pieces[index].get("node_id", ""))] = index
+	for card in mission.overlord_cards:
+		_flag_blank(result, card.conditions, "The overlord card \"%s\"" % card.label(), -1)
 	var trigger_number := 1
 	for trigger in mission.triggers:
 		_flag_blank(result, trigger.conditions, "Trigger %d" % trigger_number, -1)
