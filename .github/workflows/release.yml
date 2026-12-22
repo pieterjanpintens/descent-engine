@@ -142,7 +142,8 @@ jobs:
   sign-macos:
     name: macOS Sign
     needs: [export-macos]
-    runs-on: macos-15
+    # Intel: codesign signs the universal app the same on both, and GitHub often has no Apple silicon machine free (it then drops the job).
+    runs-on: macos-15-intel
     steps:
       - name: Download the export
         uses: actions/download-artifact@v4
