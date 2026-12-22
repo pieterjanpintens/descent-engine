@@ -97,3 +97,18 @@
 1179|El señor supremo está preparando su mano de cartas.
 1180|Élite
 1181|Única
+1182|Llegan %d monstruos más a una zona de aparición que los héroes ya han encontrado.
+1183|%s se aparta a tiempo.
+1184|%s queda bajo los escombros y sufre %d de daño.
+1185|Emboscada
+1186|Como máximo una carta Única.
+1187|Peste negra
+1188|Derrumbe
+1189|Resurrección oscura
+1190|Cada héroe debe superar una prueba de Agilidad o sufrir %d de daño.
+1191|Cada héroe sufre %d de daño y coloca 1 de fatiga.
+1192|Cada monstruo inflige %d de daño adicional y tiene %d de velocidad adicional esta ronda.
+1193|Frenesí
+1194|Todavía no se ha derrotado a ningún monstruo corriente
+1195|El último monstruo corriente derrotado vuelve en una zona de aparición, con la mitad de su salud. Solo una vez por misión.
+1196|El señor supremo toma una nueva mano de cartas.

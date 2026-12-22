@@ -1064,6 +1064,8 @@ func mark_spawn_batch(spawned: Array[RuntimeMonster], request: Dictionary) -> vo
 		monster.spawn_batch = batch
 		monster.spawn_group_id = str(request.get("group_id", ""))
 		monster.spawn_area_id = str(request.get("spawn_id", ""))
+		if request.has("health_percent"):  # (Dark Resurrection)
+			monster.hitpoints = maxi(1, ceili(monster.max_hitpoints * int(request["health_percent"]) / 100.0))
 		monster.unaware = bool(request.get("unaware", false))
 		if monster.unaware:
 			monster.wake_on_attack = bool(request.get("wake_on_attack", true))
@@ -1550,6 +1552,12 @@ func apply_effect(effect: Effect, hero_name: String = "") -> void:
 		return
 	if effect.type == Effect.Type.MONSTER_TARGET:
 		_set_monster_target(effect)
+		return
+	if effect.type == Effect.Type.OVERLORD_NEW_HAND:
+		var preparer: Overlord = overlord_ref.get_ref() if overlord_ref != null else null
+		if preparer != null:
+			await _flush_world()
+			await preparer.new_hand()
 		return
 	if effect.type == Effect.Type.OVERLORD_PLAY:
 		var overlord: Overlord = overlord_ref.get_ref() if overlord_ref != null else null

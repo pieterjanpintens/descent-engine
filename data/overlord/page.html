@@ -117,16 +117,18 @@ function draw() {
   $('play').disabled = !now || (now.needs_target && !target);
 }
 function drawPreparation(s) {
+  picked = picked.filter(id => s.cards.some(c => c.id === id));
   const next = JSON.stringify([s, picked]);
   if (next === shown) return;
   shown = next;
   const used = picked.reduce((sum, id) => sum + s.cards.find(c => c.id === id).cost, 0);
-  $('status').textContent = T.prepare;
+  const unique = picked.some(id => s.cards.find(c => c.id === id).rank === 'unique');
+  $('status').textContent = T.prepare + ' ' + T.unique;
   $('cards').replaceChildren(...s.cards.map(c => {
     const on = picked.includes(c.id);
     const b = el('button', 'card ' + c.rank + (on ? ' chosen' : ''));
     b.append(el('strong', '', c.name), document.createTextNode(c.text), el('small', '', c.cost + ' XP - ' + (c.type ? c.type + ' - ' : '') + c.moment));
-    b.disabled = !on && (picked.length >= s.limit || used + c.cost > s.xp);
+    b.disabled = !on && (picked.length >= s.limit || used + c.cost > s.xp || (unique && c.rank === 'unique'));
     b.setAttribute('aria-pressed', on);
     b.onclick = () => { picked = on ? picked.filter(id => id !== c.id) : [...picked, c.id]; draw(); };
     return b;

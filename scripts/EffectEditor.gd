@@ -383,7 +383,7 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 			["Math", Effect.Type.MATH], ["Spawn Monsters", Effect.Type.SPAWN_MONSTERS], ["Spawn Random Monsters", Effect.Type.SPAWN_RANDOM_MONSTERS], ["Loot", Effect.Type.LOOT],
 			["Show Object", Effect.Type.SHOW_OBJECT], ["Hide Object", Effect.Type.HIDE_OBJECT], ["Wake Monsters", Effect.Type.WAKE_MONSTERS], ["Ask Question", Effect.Type.ASK_QUESTION], ["If / Else", Effect.Type.IF_ELSE], ["Repeat", Effect.Type.REPEAT], ["Switch Table", Effect.Type.SWITCH_TABLE], ["Highlight Area", Effect.Type.HIGHLIGHT_AREA],
 			["Condition on Monsters", Effect.Type.CONDITION_MONSTERS], ["Damage Monsters", Effect.Type.DAMAGE_MONSTERS], ["Monster Boon", Effect.Type.MONSTER_BOON], ["Monster Target", Effect.Type.MONSTER_TARGET], ["Move Monsters", Effect.Type.MOVE_MONSTERS],
-			["Move Floor Tile", Effect.Type.MOVE_FLOOR_TILE], ["Monster Escapes", Effect.Type.MONSTER_ESCAPES], ["Encounter", Effect.Type.ENCOUNTER], ["Overlord Cards", Effect.Type.OVERLORD_CARDS], ["Overlord Plays a Card", Effect.Type.OVERLORD_PLAY]]:
+			["Move Floor Tile", Effect.Type.MOVE_FLOOR_TILE], ["Monster Escapes", Effect.Type.MONSTER_ESCAPES], ["Encounter", Effect.Type.ENCOUNTER], ["Overlord Cards", Effect.Type.OVERLORD_CARDS], ["Overlord Plays a Card", Effect.Type.OVERLORD_PLAY], ["Overlord New Hand", Effect.Type.OVERLORD_NEW_HAND]]:
 		if entry[1] == Effect.Type.MONSTER_ESCAPES and not is_same(effects_list, _defeat_list) and effect.type != entry[1]:
 			continue  # only a monster's own "When defeated" list can use it
 		if allowed_effect_types.is_empty() or allowed_effect_types.has(entry[1]):

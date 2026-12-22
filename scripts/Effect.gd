@@ -81,7 +81,11 @@ enum Type {
 	ENCOUNTER,
 	OVERLORD_CARDS,
 	OVERLORD_PLAY,
+	OVERLORD_NEW_HAND,
 }
+
+## OVERLORD_NEW_HAND (appended, 2026-12-22): the overlord chooses a new hand, like at the preparation (Overlord.new_hand()). No fields; nothing
+## happens without an overlord.
 
 ## OVERLORD_PLAY (appended, 2026-12-22): the overlord may play a card of the type `overlord_card_type` (Overlord.CardType, -1 = any) from the hand
 ## right now, on top of the round's own card; it is turned over at once (Overlord.play_extra()). Nothing happens without an overlord.

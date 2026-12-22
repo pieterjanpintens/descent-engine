@@ -246,6 +246,7 @@ func _texts() -> Dictionary:
 		"offline": tr("Waiting for the game..."),
 		"round": tr("Round"),
 		"prepare": tr("Choose your cards for this mission. Regroup is always in your hand and costs nothing."),
+		"unique": tr("At most one Unique card."),
 		"cards": tr("Cards"),
 		"ready": tr("Ready"),
 		"your_turn": tr("Play one card before the heroes move."),

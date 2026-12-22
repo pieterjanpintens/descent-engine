@@ -1179,6 +1179,21 @@
 1179|The overlord is preparing a hand of cards.
 1180|Elite
 1181|Unique
+1182|%d more monsters arrive at a spawn area the heroes have already found.
+1183|%s gets out of the way.
+1184|%s is buried under rubble and suffers %d damage.
+1185|Ambush
+1186|At most one Unique card.
+1187|Black Plague
+1188|Collapsing Ceiling
+1189|Dark Resurrection
+1190|Every hero must pass an Agility test or suffer %d damage.
+1191|Every hero suffers %d damage and places 1 fatigue.
+1192|Every monster deals %d extra damage and has %d extra speed this round.
+1193|Frenzy
+1194|No ordinary monster has been defeated yet
+1195|The last ordinary monster that was defeated returns at a spawn area, with half its health. Only once per mission.
+1196|The overlord takes a new hand of cards.
 P1| (%d for %d player)| (%d for %d players)
 P2|+%d success|+%d successes
 P3|lost %d status, %d damage|lost %d statuses, %d damage

@@ -97,3 +97,18 @@
 1179|De overlord stelt een hand kaarten samen.
 1180|Elite
 1181|Uniek
+1182|Er komen %d extra monsters bij een startplek die de helden al gevonden hebben.
+1183|%s springt op tijd opzij.
+1184|%s wordt bedolven onder het puin en lijdt %d schade.
+1185|Hinderlaag
+1186|Hoogstens één unieke kaart.
+1187|Zwarte pest
+1188|Instortend plafond
+1189|Duistere herrijzenis
+1190|Elke held moet slagen voor een Behendigheidstest of lijdt %d schade.
+1191|Elke held lijdt %d schade en legt 1 vermoeidheid.
+1192|Elk monster doet deze ronde %d extra schade en heeft %d extra snelheid.
+1193|Razernij
+1194|Er is nog geen gewoon monster verslagen
+1195|Het laatste gewone monster dat verslagen werd, keert terug op een startplek met de helft van zijn levenspunten. Eén keer per missie.
+1196|De overlord neemt een nieuwe hand kaarten.

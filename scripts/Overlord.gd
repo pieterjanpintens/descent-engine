@@ -7,7 +7,7 @@ extends RefCounted
 ##
 ## PREPARATION: before the mission starts the overlord chooses a hand of at most HAND_SIZE cards from the mission's cards (`pool`). Every card
 ## costs XP and the hand may cost at most `xp` = BASE_XP + the party's XP (a campaign's counter) + what the mission adds, so the overlord
-## grows with the heroes. Regroup is free and always there; a leader's cards and those an effect adds come on top.
+## grows with the heroes. At most one UNIQUE card. Regroup is free and always there; a leader's cards and those an effect adds come on top.
 ##
 ## The rules: before the heroes move the overlord plays ONE card face down (or none). The table only hears that a card was played; it is
 ## turned over at its own moment of the round (`Moment`). A played card is gone until REGROUP, which takes every played card back and is
@@ -39,12 +39,17 @@ const BLOODLUST_DAMAGE := 1
 const MARCH_SPEED := 2
 const MEND_PERCENT := 25
 const FESTER_DAMAGE := 1
+const FRENZY_DAMAGE := 2
+const FRENZY_SPEED := 1
+const AMBUSH_MONSTERS := 2
+const BLACK_PLAGUE_DAMAGE := 1
 const SHIELD_DEFENSE := 2
 ## The trap cards: what the chosen hero tests, the successes needed (never told to the table) and the damage of failing.
 const TRAPS := {
 	"tripwire": {"test": PlayerAttribute.Attribute.AGILITY, "successes": 3, "damage": 3},
 	"falling_rocks": {"test": PlayerAttribute.Attribute.STRENGTH, "successes": 3, "damage": 2},
 	"cursed_rune": {"test": PlayerAttribute.Attribute.WILL, "successes": 3, "damage": 0},
+	"collapsing_ceiling": {"test": PlayerAttribute.Attribute.AGILITY, "successes": 3, "damage": 3},  # every hero
 }
 
 ## card id -> when it is turned over and what the overlord has to choose with it ("" / "hero" / "monsters" = a monster type / "spawn").
@@ -61,6 +66,11 @@ const CARDS := {
 	"festering_wounds": {"cost": 1, "types": [CardType.PLAGUE], "moment": Moment.PLAYER_END, "target": ""},
 	"exhaustion": {"cost": 1, "types": [CardType.PLAGUE], "moment": Moment.NOW, "target": "hero"},
 	"creeping_dread": {"cost": 1, "types": [CardType.PLAGUE], "moment": Moment.NOW, "target": ""},
+	"frenzy": {"cost": 2, "types": [CardType.BOON, CardType.ELITE], "moment": Moment.MONSTER_START, "target": ""},
+	"ambush": {"cost": 3, "types": [CardType.TACTICAL, CardType.ELITE], "moment": Moment.PLAYER_END, "target": "spawn"},
+	"collapsing_ceiling": {"cost": 3, "types": [CardType.TRAP, CardType.ELITE], "moment": Moment.PLAYER_END, "target": ""},
+	"black_plague": {"cost": 3, "types": [CardType.PLAGUE, CardType.ELITE], "moment": Moment.NOW, "target": ""},
+	"dark_resurrection": {"cost": 5, "types": [CardType.TACTICAL, CardType.UNIQUE], "moment": Moment.PLAYER_END, "target": "spawn", "once": true},
 	REGROUP: {"cost": 0, "types": [], "moment": Moment.NOW, "target": ""},
 }
 
@@ -87,6 +97,7 @@ var runtime: MissionRuntime
 var roster: Array[int] = []
 var rng := RandomNumberGenerator.new()
 var blocked: Array[String] = []  ## cards that stay out: played single-use ones, and those an effect took away
+var fallen := -1  ## the last ordinary monster that was defeated: its index in MissionData.collect_monster_templates() (Dark Resurrection), -1 = none
 var _damage := {}  ## hero slot -> damage the cards did since take_damage()
 var _marked: Array[Dictionary] = []  ## {monster, rule before a card changed who it goes for}, put back at the end of the round
 
@@ -105,6 +116,7 @@ func _init(p_mode: int, p_runtime: MissionRuntime, p_roster: Array[int]) -> void
 	pool.assign(deck.filter(func(id: String) -> bool: return id != REGROUP))
 	rng.randomize()
 	runtime.overlord_cards_changed.connect(_on_cards_changed)
+	runtime.monster_defeated.connect(_on_monster_defeated)
 	runtime.overlord_ref = weakref(self)
 	runtime.set_variable("overlord_available", true)
 
@@ -112,6 +124,7 @@ func _init(p_mode: int, p_runtime: MissionRuntime, p_roster: Array[int]) -> void
 ## Nobody plays the overlord any more.
 func stop() -> void:
 	runtime.overlord_cards_changed.disconnect(_on_cards_changed)
+	runtime.monster_defeated.disconnect(_on_monster_defeated)
 	runtime.overlord_ref = null
 	runtime.set_variable("overlord_available", false)
 
@@ -164,6 +177,19 @@ func has_leader(card: OverlordCard) -> bool:
 	return card.leader == "" or runtime.monsters.any(func(monster: RuntimeMonster) -> bool: return not monster.unaware and monster.is_named(card.leader))
 
 
+## Remembers who Dark Resurrection can bring back: an ordinary monster (not large, the story does not react to its defeat, not one of a kind).
+func _on_monster_defeated(monster: RuntimeMonster) -> void:
+	if monster.escaped:
+		return
+	var templates := runtime.mission.collect_monster_templates()
+	for index in templates.size():
+		var template := templates[index]
+		if template.folder == monster.folder and template.defeat_effects.is_empty() and not template.bot_focus and monster.size < 2 \
+				and template.all_names().any(monster.is_named):
+			fallen = index
+			return
+
+
 ## An Overlord Cards effect (Effect.Type.OVERLORD_CARDS).
 func _on_cards_changed(added: Array[String], removed: Array[String]) -> void:
 	for id in removed:
@@ -207,6 +233,11 @@ static func card_name(id: String) -> String:
 		"festering_wounds": return TranslationServer.translate("Festering Wounds")
 		"exhaustion": return TranslationServer.translate("Exhaustion")
 		"creeping_dread": return TranslationServer.translate("Creeping Dread")
+		"frenzy": return TranslationServer.translate("Frenzy")
+		"ambush": return TranslationServer.translate("Ambush")
+		"collapsing_ceiling": return TranslationServer.translate("Collapsing Ceiling")
+		"black_plague": return TranslationServer.translate("Black Plague")
+		"dark_resurrection": return TranslationServer.translate("Dark Resurrection")
 		REGROUP: return TranslationServer.translate("Regroup")
 	return id
 
@@ -225,6 +256,11 @@ static func card_text(id: String) -> String:
 		"festering_wounds": return TranslationServer.translate("Every hero with a wound suffers %d damage.") % FESTER_DAMAGE
 		"exhaustion": return TranslationServer.translate("One hero cannot discard fatigue this round.")
 		"creeping_dread": return TranslationServer.translate("Every hero places 1 fatigue.")
+		"frenzy": return TranslationServer.translate("Every monster deals %d extra damage and has %d extra speed this round.") % [FRENZY_DAMAGE, FRENZY_SPEED]
+		"ambush": return TranslationServer.translate("%d more monsters arrive at a spawn area the heroes have already found.") % AMBUSH_MONSTERS
+		"collapsing_ceiling": return TranslationServer.translate("Every hero must pass an Agility test or suffer %d damage.") % TRAPS[id]["damage"]
+		"black_plague": return TranslationServer.translate("Every hero suffers %d damage and places 1 fatigue.") % BLACK_PLAGUE_DAMAGE
+		"dark_resurrection": return TranslationServer.translate("The last ordinary monster that was defeated returns at a spawn area, with half its health. Only once per mission.")
 		REGROUP: return TranslationServer.translate("Take all your played cards back. If this is the last card in your hand, you may play another card at once.")
 	return ""
 
@@ -269,9 +305,18 @@ func cost_of(ids: Array) -> int:
 	return ids.reduce(func(total: int, id: String) -> int: return total + int(info(id)["cost"]), 0)
 
 
+func is_unique(id: String) -> bool:
+	return (info(id)["types"] as Array).has(CardType.UNIQUE)
+
+
+## At most HAND_SIZE cards, at most one unique, within the XP.
+func fits(ids: Array) -> bool:
+	return ids.size() <= HAND_SIZE and cost_of(ids) <= xp and ids.filter(is_unique).size() <= 1
+
+
 ## The fewest cards a hand needs (else Regroup could never be played), less when the overlord cannot afford them.
 func least_cards() -> int:
-	var costs := pool.map(func(id: String) -> int: return int(info(id)["cost"]))
+	var costs := pool.filter(func(id: String) -> bool: return not is_unique(id)).map(func(id: String) -> int: return int(info(id)["cost"]))
 	costs.sort()
 	var count := 0
 	var spent := 0
@@ -285,9 +330,10 @@ func least_cards() -> int:
 
 ## Before the first round: a player chooses on their phone while the table waits, the app at once. Nothing to choose when everything fits.
 func prepare_hand() -> void:
-	if pool.size() <= HAND_SIZE and cost_of(pool) <= xp:
-		return
 	preparing = true
+	if fits(pool):
+		prepare(pool)
+		return
 	if mode == Mode.APP or runtime.dialog == null:
 		prepare_for_app()
 		return
@@ -307,14 +353,31 @@ func prepare(ids: Array) -> bool:
 		if not pool.has(str(id)) or chosen.has(str(id)):
 			return false
 		chosen.append(str(id))
-	if not preparing or chosen.size() > HAND_SIZE or chosen.size() < least_cards() or cost_of(chosen) > xp:
+	if not preparing or not fits(chosen) or chosen.size() < mini(least_cards(), pool.size()):
 		return false
 	chosen.append(REGROUP)
+	for id in deck:  # a leader's cards and those an effect added stay (a new hand during the mission)
+		if id != REGROUP and not pool.has(id):
+			chosen.append(id)
 	deck = chosen
+	played.clear()
 	hand.assign(deck)
 	preparing = false
 	prepared.emit()
 	return true
+
+
+## An Overlord New Hand effect: the preparation once more, in the middle of the mission. Every card is back (used up ones are not) and the
+## same XP counts; a card that lies face down is still turned over.
+func new_hand() -> void:
+	if turn_open or preparing:
+		return
+	update_leaders()
+	pool.assign(pool.filter(func(id: String) -> bool: return not blocked.has(id)))
+	await _tell(func() -> String: return TranslationServer.translate("The overlord takes a new hand of cards."))
+	await prepare_hand()
+	# the card that is still face down is not in the hand as well
+	hand.erase(face_down)
 
 
 ## The app's hand: random, as full as possible, spending spare XP on the stronger cards.
@@ -324,7 +387,8 @@ func prepare_for_app() -> void:
 	var chosen: Array[String] = []
 	while chosen.size() < HAND_SIZE:
 		var spare := xp - cost_of(chosen)
-		var affordable := left.filter(func(id: String) -> bool: return int(info(id)["cost"]) <= spare)
+		var has_unique := chosen.any(is_unique)
+		var affordable := left.filter(func(id: String) -> bool: return int(info(id)["cost"]) <= spare and not (has_unique and is_unique(id)))
 		if affordable.is_empty():
 			break
 		# leave enough for a cheap card in every other place
@@ -400,6 +464,8 @@ func problem(id: String) -> String:
 	var card := own_card(id)
 	if card != null and not (has_leader(card) and runtime.evaluate_conditions(card.conditions)):
 		return TranslationServer.translate("Not possible right now")
+	if id == "dark_resurrection" and _fallen_template() == null:
+		return TranslationServer.translate("No ordinary monster has been defeated yet")
 	if str(info(id)["target"]) != "" and targets(id).is_empty():
 		return TranslationServer.translate("Nothing to choose right now")
 	return ""
@@ -421,7 +487,7 @@ func targets(id: String) -> Array[Dictionary]:
 		"spawn":
 			for index in runtime.mission.monster_spawns.size():
 				var spawn := runtime.mission.monster_spawns[index]
-				if _is_found(spawn) and not runtime.pick_random_monsters(_reinforcement(spawn.id)).is_empty():
+				if _is_found(spawn) and (id == "dark_resurrection" or not runtime.pick_random_monsters(_reinforcement(spawn.id)).is_empty()):
 					var label := spawn.reference_name if spawn.reference_name != "" else TranslationServer.translate("Spawn area %d") % (index + 1)
 					result.append({"id": spawn.id, "label": label})
 	return result
@@ -487,7 +553,7 @@ func play_for_app() -> void:
 
 func _is_useful(id: String) -> bool:
 	match id:
-		"bloodlust", "marked", "shield_wall":
+		"bloodlust", "marked", "shield_wall", "frenzy":
 			return runtime.monsters.any(func(monster: RuntimeMonster) -> bool: return not monster.unaware)
 		"festering_wounds":
 			return roster.any(func(slot: int) -> bool: return runtime.wound_count(slot) > 0)
@@ -508,14 +574,14 @@ func resolve(moment: int) -> void:
 	face_down = ""
 	target = ""
 	var own := own_card(id)
-	if own != null and own.single_use:
+	if (own != null and own.single_use) or bool(info(id).get("once", false)):
 		deck.erase(id)
 		blocked.append(id)
 	elif deck.has(id):
 		played.append(id)
 	var lines: Array[Callable] = []  # what happened, built once per log language (LogText)
 	var arrival: Effect = null
-	var tested := -1
+	var tested: Array[int] = []
 	match id:
 		"bloodlust":
 			for monster in runtime.monsters:
@@ -544,8 +610,23 @@ func resolve(moment: int) -> void:
 						TranslationServer.translate("%s (%s chip)") % [who, MonsterChip.display_name(chip)], healed, now])
 			if lines.is_empty():
 				lines.append(func() -> String: return TranslationServer.translate("No monster is wounded: nothing happens."))
-		"reinforcements":
-			arrival = _reinforcement(chosen)
+		"frenzy":
+			for monster in runtime.monsters:
+				monster.damage_round_bonus += FRENZY_DAMAGE
+				monster.speed_round_bonus += FRENZY_SPEED
+		"black_plague":
+			for slot in roster:
+				_hurt(slot, BLACK_PLAGUE_DAMAGE)
+		"dark_resurrection":
+			var template := _fallen_template()
+			if template == null:
+				lines.append(func() -> String: return TranslationServer.translate("No monster can come: nothing happens."))
+			else:
+				lines.append(func() -> String: return TranslationServer.translate("Monsters: %s") % template.full_name())
+				runtime._pending_monster_spawns.append({"spawn_id": chosen, "monsters": [template] as Array[MonsterTemplate], "health_percent": 50})
+				fallen = -1
+		"reinforcements", "ambush":
+			arrival = _reinforcement(chosen, AMBUSH_MONSTERS if id == "ambush" else 1)
 			if runtime.pick_random_monsters(arrival).is_empty():
 				arrival = null
 				lines.append(func() -> String: return TranslationServer.translate("No monster can come: nothing happens."))
@@ -562,8 +643,10 @@ func resolve(moment: int) -> void:
 		"exhaustion":
 			lines.append(func() -> String: return TranslationServer.translate("Hero: %s") % HeroCatalog.slot_name(int(chosen)))
 		"tripwire", "falling_rocks", "cursed_rune":
-			tested = int(chosen)
-			lines.append(func() -> String: return TranslationServer.translate("Hero: %s") % HeroCatalog.slot_name(tested))
+			tested.append(int(chosen))
+			lines.append(func() -> String: return TranslationServer.translate("Hero: %s") % HeroCatalog.slot_name(int(chosen)))
+		"collapsing_ceiling":
+			tested.assign(roster)
 	var works := own != null and has_leader(own)
 	if own != null and not works:
 		lines.append(func() -> String: return TranslationServer.translate("%s is gone: nothing happens.") % own.leader)
@@ -586,8 +669,8 @@ func resolve(moment: int) -> void:
 		for monster: RuntimeMonster in rules:
 			if monster.forced_target_rule != rules[monster]:
 				_marked.append({"monster": monster, "rule": rules[monster]})  # like every card: for this round
-	if tested >= 0:
-		await _run_trap(id, tested)
+	for slot in tested:
+		await _run_trap(id, slot)
 
 
 ## A trap: the hero's test, then what it does when they fail (a cancelled test does nothing).
@@ -608,6 +691,9 @@ func _run_trap(id: String, slot: int) -> void:
 	await _tell(func() -> String:
 		var who := HeroCatalog.slot_name(slot)
 		match id:
+			"collapsing_ceiling":
+				return TranslationServer.translate("%s gets out of the way.") % who if passed \
+					else TranslationServer.translate("%s is buried under rubble and suffers %d damage.") % [who, damage]
 			"falling_rocks":
 				return TranslationServer.translate("%s holds the rocks back.") % who if passed \
 					else TranslationServer.translate("%s is hit by the rocks, suffers %d damage and places 1 fatigue.") % [who, damage]
@@ -666,14 +752,19 @@ func _is_found(spawn: MonsterSpawn) -> bool:
 	return MissionSight.build(mission)["squares"].has(Vector3i(spawn.cells[0].x - 1, spawn.cells[0].y, spawn.cells[0].z - 1))
 
 
-## One random monster at a spawn area, out of the ordinary monsters this mission uses: nothing large and nothing the story reacts to when it is
+func _fallen_template() -> MonsterTemplate:
+	var templates := runtime.mission.collect_monster_templates()
+	return templates[fallen] if fallen >= 0 and fallen < templates.size() else null
+
+
+## Random monsters (`count`) at a spawn area, out of the ordinary monsters this mission uses: nothing large and nothing the story reacts to when it is
 ## defeated. A name usually means somebody in particular, so unnamed monsters come first; when the mission names them all, the lowest-level
 ## ones come as plain monsters without the name.
-func _reinforcement(spawn_id: String) -> Effect:
+func _reinforcement(spawn_id: String, count: int = 1) -> Effect:
 	var effect := Effect.new()
 	effect.type = Effect.Type.SPAWN_RANDOM_MONSTERS
 	effect.target_object_id = spawn_id
-	effect.random_spawn_count = "1"
+	effect.random_spawn_count = str(count)
 	var named: Array[MonsterTemplate] = []
 	for template in runtime.mission.collect_monster_templates():
 		if not template.defeat_effects.is_empty() or template.bot_focus \
@@ -696,13 +787,14 @@ func _reinforcement(spawn_id: String) -> Effect:
 # ---------------------------------------------------------------- saving
 
 func to_dict() -> Dictionary:
-	return {"mode": mode, "xp": xp, "pool": pool.duplicate(), "deck": deck.duplicate(), "hand": hand.duplicate(), "played": played.duplicate(), "face_down": face_down, "target": target, "blocked": blocked.duplicate()}
+	return {"mode": mode, "xp": xp, "fallen": fallen, "pool": pool.duplicate(), "deck": deck.duplicate(), "hand": hand.duplicate(), "played": played.duplicate(), "face_down": face_down, "target": target, "blocked": blocked.duplicate()}
 
 
 func load_dict(data: Dictionary) -> void:
 	var known := func(id: Variant) -> bool: return exists(str(id))
 	mode = int(data.get("mode", mode))
 	xp = int(data.get("xp", xp))
+	fallen = int(data.get("fallen", -1))
 	pool.assign((data.get("pool", pool) as Array).filter(known))
 	deck.assign((data.get("deck", deck) as Array).filter(known))
 	hand.assign((data.get("hand", deck) as Array).filter(known))

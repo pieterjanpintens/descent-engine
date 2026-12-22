@@ -3330,6 +3330,51 @@ msgstr "Élite"
 msgid "Unique"
 msgstr "Única"
 
+msgid "%d more monsters arrive at a spawn area the heroes have already found."
+msgstr "Llegan %d monstruos más a una zona de aparición que los héroes ya han encontrado."
+
+msgid "%s gets out of the way."
+msgstr "%s se aparta a tiempo."
+
+msgid "%s is buried under rubble and suffers %d damage."
+msgstr "%s queda bajo los escombros y sufre %d de daño."
+
+msgid "Ambush"
+msgstr "Emboscada"
+
+msgid "At most one Unique card."
+msgstr "Como máximo una carta Única."
+
+msgid "Black Plague"
+msgstr "Peste negra"
+
+msgid "Collapsing Ceiling"
+msgstr "Derrumbe"
+
+msgid "Dark Resurrection"
+msgstr "Resurrección oscura"
+
+msgid "Every hero must pass an Agility test or suffer %d damage."
+msgstr "Cada héroe debe superar una prueba de Agilidad o sufrir %d de daño."
+
+msgid "Every hero suffers %d damage and places 1 fatigue."
+msgstr "Cada héroe sufre %d de daño y coloca 1 de fatiga."
+
+msgid "Every monster deals %d extra damage and has %d extra speed this round."
+msgstr "Cada monstruo inflige %d de daño adicional y tiene %d de velocidad adicional esta ronda."
+
+msgid "Frenzy"
+msgstr "Frenesí"
+
+msgid "No ordinary monster has been defeated yet"
+msgstr "Todavía no se ha derrotado a ningún monstruo corriente"
+
+msgid "The last ordinary monster that was defeated returns at a spawn area, with half its health. Only once per mission."
+msgstr "El último monstruo corriente derrotado vuelve en una zona de aparición, con la mitad de su salud. Solo una vez por misión."
+
+msgid "The overlord takes a new hand of cards."
+msgstr "El señor supremo toma una nueva mano de cartas."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d para %d jugador)"

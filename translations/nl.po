@@ -3330,6 +3330,51 @@ msgstr "Elite"
 msgid "Unique"
 msgstr "Uniek"
 
+msgid "%d more monsters arrive at a spawn area the heroes have already found."
+msgstr "Er komen %d extra monsters bij een startplek die de helden al gevonden hebben."
+
+msgid "%s gets out of the way."
+msgstr "%s springt op tijd opzij."
+
+msgid "%s is buried under rubble and suffers %d damage."
+msgstr "%s wordt bedolven onder het puin en lijdt %d schade."
+
+msgid "Ambush"
+msgstr "Hinderlaag"
+
+msgid "At most one Unique card."
+msgstr "Hoogstens één unieke kaart."
+
+msgid "Black Plague"
+msgstr "Zwarte pest"
+
+msgid "Collapsing Ceiling"
+msgstr "Instortend plafond"
+
+msgid "Dark Resurrection"
+msgstr "Duistere herrijzenis"
+
+msgid "Every hero must pass an Agility test or suffer %d damage."
+msgstr "Elke held moet slagen voor een Behendigheidstest of lijdt %d schade."
+
+msgid "Every hero suffers %d damage and places 1 fatigue."
+msgstr "Elke held lijdt %d schade en legt 1 vermoeidheid."
+
+msgid "Every monster deals %d extra damage and has %d extra speed this round."
+msgstr "Elk monster doet deze ronde %d extra schade en heeft %d extra snelheid."
+
+msgid "Frenzy"
+msgstr "Razernij"
+
+msgid "No ordinary monster has been defeated yet"
+msgstr "Er is nog geen gewoon monster verslagen"
+
+msgid "The last ordinary monster that was defeated returns at a spawn area, with half its health. Only once per mission."
+msgstr "Het laatste gewone monster dat verslagen werd, keert terug op een startplek met de helft van zijn levenspunten. Eén keer per missie."
+
+msgid "The overlord takes a new hand of cards."
+msgstr "De overlord neemt een nieuwe hand kaarten."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d voor %d speler)"
