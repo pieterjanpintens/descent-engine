@@ -3474,6 +3474,9 @@ msgstr "Haal %s van het bord."
 msgid "Use %s for it."
 msgstr "Gebruik hiervoor %s."
 
+msgid "%s attacks the closest figure: hero, ally or monster. Who is that?"
+msgstr "%s valt de dichtstbijzijnde figuur aan: held, bondgenoot of monster. Wie is dat?"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d voor %d speler)"

@@ -31,3 +31,4 @@
 1227|Colocadlo donde estaba %s.
 1228|Retirad %s del tablero.
 1229|Usad %s para representarlo.
+1230|%s ataca a la figura más cercana: héroe, aliado o monstruo. ¿Quién es?

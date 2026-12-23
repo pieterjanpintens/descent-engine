@@ -1154,6 +1154,7 @@
 1227|Put it where %s stood.
 1228|Take %s off the board.
 1229|Use %s for it.
+1230|%s attacks the closest figure: hero, ally or monster. Who is that?
 P1| (%d for %d player)| (%d for %d players)
 P2|+%d success|+%d successes
 P3|lost %d status, %d damage|lost %d statuses, %d damage

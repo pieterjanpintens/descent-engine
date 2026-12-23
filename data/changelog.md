@@ -5,6 +5,7 @@
 - New effects Change Ally (for example: he can attack once he is armed) and Remove Ally. Actions of objects have a new tick, "Allies may do this too".
 - Monsters can do something when their health drops below a value you choose, in % or hitpoints. It is a list: every entry has its own value, conditions and effects. Together with allies this makes a werewolf that turns back into a man when the heroes wound it.
 - Fixed: effects on monsters (damage, condition, boon, target) now also reach monsters spawned just before them in the same list.
+- New target rule for monsters: Nearest Anyone. The monster goes for the closest figure, whether that is a hero, an ally or another monster. Set it in the monster template, or with a Monster Target effect.
 - "Self" now also works in the effects of a monster: take the monster itself off the board, change only this monster, or let an ally appear where it stood. Spawn Monsters can use the place of an object, a monster or a defeated ally the same way.
 
 ## v0.0.112 - 2026-12-22

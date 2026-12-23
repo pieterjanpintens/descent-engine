@@ -62,7 +62,7 @@ var _portrait: Texture2D
 
 
 static func is_ally(hero_slot: int) -> bool:
-	return hero_slot >= FIRST_SLOT
+	return hero_slot >= FIRST_SLOT and hero_slot < MissionRuntime.MONSTER_SLOT
 
 
 func may_attack() -> bool:

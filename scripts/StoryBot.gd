@@ -543,7 +543,7 @@ func _monster_phase() -> bool:
 			return false
 		if not _runtime.monsters.has(monster) or monster.unaware:
 			continue
-		var targets := _runtime.target_roster(roster)
+		var targets := _runtime.anyone_but(monster, roster) if TargetRule.goes_for_anyone(monster) else _runtime.target_roster(roster)
 		var slot: int = targets[_rng.randi() % targets.size()]
 		if _walking and monster.placed:
 			var plan := _runtime.plan_activation(monster, _get_board(), roster, _hero_weapons, _rng)
@@ -557,6 +557,13 @@ func _monster_phase() -> bool:
 				if plan["end"] != before:
 					_note("%s moves %d squares%s" % [monster.display_name(), (plan["path"] as Array).size() - 1, " towards " + HeroCatalog.slot_name(target) if target >= 0 else ""])
 				continue
+		var victim := _runtime.monster_at_slot(slot)
+		if victim != null:
+			var bite := _runtime.damage_monster(victim, monster.effective_attack_power())
+			_note("  %s takes %d damage (%d hitpoints left)" % [victim.display_name(), monster.effective_attack_power(), int(bite["hitpoints"])])
+			if not await _after_change(null):
+				return false
+			continue
 		if Ally.is_ally(slot):
 			var ally := _runtime.ally_at(slot)
 			var ally_damage: int = monster.effective_attack_power()

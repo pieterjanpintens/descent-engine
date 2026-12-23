@@ -2050,7 +2050,7 @@ func _run_tactics_step() -> void:
 	for monster in _runtime.monsters:
 		if monster.prepared_tactic >= 0:
 			return
-		if not monster.tactics.is_empty() and not monster.unaware and not monster.conditions.has(MonsterCondition.Kind.CONFUSED):
+		if not monster.tactics.is_empty() and not monster.unaware and not TargetRule.goes_for_anyone(monster) and not monster.conditions.has(MonsterCondition.Kind.CONFUSED):
 			eligible.append(monster)
 	if eligible.is_empty():
 		return
@@ -2161,7 +2161,8 @@ func _monster_attack(monster: RuntimeMonster) -> void:
 	for attack_number in range(1, MAX_ATTACKS_PER_TURN + 1):
 		var roster := _runtime.target_roster(player_roster)
 		roster.erase(excluded_slot)
-		var slot := _runtime.choose_target(monster, roster, player_weapons)
+		var anyone := TargetRule.goes_for_anyone(monster)
+		var slot := await _ask_closest(monster) if anyone else _runtime.choose_target(monster, roster, player_weapons)
 		if slot < 0:
 			return
 		var hero_name := HeroCatalog.slot_name(slot)
@@ -2175,7 +2176,7 @@ func _monster_attack(monster: RuntimeMonster) -> void:
 		if monster.next_activation_damage > 0:
 			lines.append(tr("(+%d damage from a defense ability this activation)") % monster.next_activation_damage)
 		var cfg := _attack_turn_cfg(monster, hero_name, lines, monster.effective_attack_power())
-		if attack_number == 1:
+		if attack_number == 1 and not anyone:
 			_offer_allies(cfg, slot)
 		if not await _show_monster_dialog(monster, cfg, who, func() -> String: return tr("attack %s") % hero_name):
 			return
@@ -2188,6 +2189,9 @@ func _monster_attack(monster: RuntimeMonster) -> void:
 		var victim_name := hero_name
 		journal.add("Monster attack", [func() -> String: return tr("%s attacks %s (damage %d, %s).") % [_who(monster), victim_name, attack_damage, _range_text_for(attack_range, attack_reach)]])
 		await _ally_defends(slot, monster, attack_damage)
+		if slot >= MissionRuntime.MONSTER_SLOT:
+			monster.next_activation_damage = 0
+			return
 		monster.next_activation_damage = 0  # used up by this activation
 		# Bloodlust: after the attack it may attack a second hero (the table knows whether one is in reach).
 		if attack_number == 1 and ActivationRules.has_second_attack(monster) and player_roster.size() > 1:
@@ -2561,6 +2565,8 @@ func _push_hero(slot: int, monster: RuntimeMonster, spaces: int) -> String:
 ## After the first attack of a tracked turn: Bloodlust (a second, different hero) and "attack again on damage" - only heroes the monster can
 ## attack from where it stands now.
 func _follow_up_attacks(monster: RuntimeMonster, who: String, first_target: int) -> void:
+	if first_target >= MissionRuntime.MONSTER_SLOT:
+		return  # it attacked another monster
 	var last := first_target
 	for attack_number in range(2, MAX_ATTACKS_PER_TURN + 1):
 		var board := MonsterMovement.build_board(mission, layered_map.held_back)
@@ -2760,10 +2766,29 @@ func _offer_allies(cfg: Dictionary, target: int) -> void:
 	cfg["allies"] = slots.map(func(slot: int) -> String: return HeroCatalog.slot_name(slot))
 
 
+## A monster that goes for the closest figure, whoever that is, without position tracking: the table says who. -1 = nobody is there.
+func _ask_closest(monster: RuntimeMonster) -> int:
+	var slots := _runtime.anyone_but(monster, player_roster)
+	if slots.size() <= 1:
+		return slots[0] if not slots.is_empty() else -1
+	var names: Array[String] = []
+	for slot in slots:
+		names.append(HeroCatalog.slot_name(slot))
+	var picked := await dialog.ask_choice(tr("%s attacks the closest figure: hero, ally or monster. Who is that?") % _who(monster), names, [], false)
+	return slots[maxi(picked, 0)]
+
+
 ## A monster attacks slot `slot` for `damage`: for an ally the table rolls its defense dice and the app decides whether it is defeated (all or
 ## nothing, damage is not tracked). Nothing happens for a hero.
 func _ally_defends(slot: int, monster: RuntimeMonster, damage: int) -> void:
 	_ally_fell = false
+	var victim := _runtime.monster_at_slot(slot)
+	if victim != null:  # another monster (TargetRule.goes_for_anyone()): the app knows its health, like Friendly fire
+		var victim_who := _who(victim)
+		var hit := _runtime.damage_monster(victim, damage)
+		if not hit["defeated"]:
+			await dialog.ask_ok(func() -> String: return tr("%s takes %d damage (%d hitpoints left).") % [victim_who, damage, hit["hitpoints"]], true, false, "Monster attack")
+		return
 	var ally := _runtime.ally_at(slot)
 	if ally == null or not ally.is_target() or damage <= 0:
 		return

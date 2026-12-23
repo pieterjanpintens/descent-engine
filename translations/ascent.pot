@@ -49,7 +49,7 @@ msgstr ""
 msgid " - not imported yet"
 msgstr ""
 
-#: MonsterTemplate.gd:308
+#: MonsterTemplate.gd:304
 msgid " - only if %d condition(s)"
 msgstr ""
 
@@ -57,7 +57,7 @@ msgstr ""
 msgid " = %d damage\nDefense roll: -%d\n\n%d damage dealt"
 msgstr ""
 
-#: MissionPlayer.gd:984
+#: MissionPlayer.gd:986
 msgid " Not spawned: %s."
 msgstr ""
 
@@ -93,11 +93,11 @@ msgstr ""
 msgid "%d from the community to install."
 msgstr ""
 
-#: CampaignPlayer.gd:735 CampaignState.gd:174 MissionRuntime.gd:1441
+#: CampaignPlayer.gd:735 CampaignState.gd:174 MissionRuntime.gd:1465
 msgid "%d gold"
 msgstr ""
 
-#: MissionRuntime.gd:1367
+#: MissionRuntime.gd:1391
 msgid "%d gold (Dead Man's Compass)"
 msgstr ""
 
@@ -109,11 +109,11 @@ msgstr ""
 msgid "%d min"
 msgstr ""
 
-#: MissionPlayer.gd:982
+#: MissionPlayer.gd:984
 msgid "%d monster(s) spawned."
 msgstr ""
 
-#: MissionPlayer.gd:3000
+#: MissionPlayer.gd:3032
 msgid "%d monster(s) woke up."
 msgstr ""
 
@@ -129,15 +129,15 @@ msgstr ""
 msgid "%d of the current objectives no longer exist."
 msgstr ""
 
-#: MissionPlayer.gd:1063
+#: MissionPlayer.gd:1070
 msgid "%d square(s) highlighted."
 msgstr ""
 
-#: MissionPlayer.gd:1881
+#: MissionPlayer.gd:1888
 msgid "%d x %d tiles"
 msgstr ""
 
-#: MissionPlayer.gd:1454 MissionRuntime.gd:1441 MissionRuntime.gd:1488
+#: MissionPlayer.gd:1461 MissionRuntime.gd:1465 MissionRuntime.gd:1512
 msgid "%dx %s"
 msgstr ""
 
@@ -145,11 +145,11 @@ msgstr ""
 msgid "%s  -  XP %d,  gold %d"
 msgstr ""
 
-#: MonsterTemplate.gd:238
+#: MonsterTemplate.gd:234
 msgid "%s %d (no table rows)"
 msgstr ""
 
-#: MissionPlayer.gd:2131 MissionPlayer.gd:2890 MissionRuntime.gd:1015
+#: MissionPlayer.gd:2138 MissionPlayer.gd:2922 MissionRuntime.gd:1013
 msgid "%s (%s chip)"
 msgstr ""
 
@@ -169,7 +169,7 @@ msgstr ""
 msgid "%s +%d until the end of the round"
 msgstr ""
 
-#: MissionPlayer.gd:993
+#: MissionPlayer.gd:995
 msgid "%s - %s chip"
 msgstr ""
 
@@ -209,11 +209,11 @@ msgstr ""
 msgid "%s - buy for %d gold, sell for %d"
 msgstr ""
 
-#: MonsterTemplate.gd:306
+#: MonsterTemplate.gd:302
 msgid "%s - HP %d, Lv %d, Def %d, Atk %d"
 msgstr ""
 
-#: MonsterTemplate.gd:215
+#: MonsterTemplate.gd:211
 msgid "%s - level %d"
 msgstr ""
 
@@ -229,11 +229,11 @@ msgstr ""
 msgid "%s attacks %s (%d damage per success)\n"
 msgstr ""
 
-#: MissionPlayer.gd:2235 MissionPlayer.gd:2590
+#: MissionPlayer.gd:2246 MissionPlayer.gd:2603
 msgid "%s attacks %s (damage %d)."
 msgstr ""
 
-#: MissionPlayer.gd:2182
+#: MissionPlayer.gd:2190
 msgid "%s attacks %s (damage %d, %s)."
 msgstr ""
 
@@ -241,7 +241,7 @@ msgstr ""
 msgid "%s attacks %s - choose a weapon"
 msgstr ""
 
-#: MissionPlayer.gd:2763
+#: MissionPlayer.gd:2795
 msgid "%s attacks %s for %d damage.\n%s defends with %s. How many successes?"
 msgstr ""
 
@@ -253,15 +253,19 @@ msgstr ""
 msgid "%s attacks %s\nwith the %s (damage %d)\n"
 msgstr ""
 
+#: MissionPlayer.gd:2777
+msgid "%s attacks the closest figure: hero, ally or monster. Who is that?"
+msgstr ""
+
 #: PlayerInteractionController.gd:572
 msgid "%s cannot attack."
 msgstr ""
 
-#: MissionPlayer.gd:2549
+#: MissionPlayer.gd:2560
 msgid "%s cannot be pushed back."
 msgstr ""
 
-#: MissionRuntime.gd:1017
+#: MissionRuntime.gd:1015
 msgid "%s cannot move: there is no room."
 msgstr ""
 
@@ -269,23 +273,23 @@ msgstr ""
 msgid "%s cannot shift"
 msgstr ""
 
-#: HeroGrowthDialog.gd:434 MissionPlayer.gd:3077
+#: HeroGrowthDialog.gd:434 MissionPlayer.gd:3109
 msgid "%s completed the feat \"%s\"!"
 msgstr ""
 
-#: MissionRuntime.gd:937
+#: MissionRuntime.gd:935
 msgid "%s deals %d extra damage until the end of the round."
 msgstr ""
 
-#: MissionPlayer.gd:2957
+#: MissionPlayer.gd:2989
 msgid "%s dropped something usable. %s"
 msgstr ""
 
-#: MissionPlayer.gd:2952
+#: MissionPlayer.gd:2984
 msgid "%s dropped: %s."
 msgstr ""
 
-#: MissionPlayer.gd:3142
+#: MissionPlayer.gd:3174
 msgid "%s escapes! Remove it from the board - it takes its loot with it."
 msgstr ""
 
@@ -297,15 +301,15 @@ msgstr ""
 msgid "%s gets out of the way."
 msgstr ""
 
-#: MissionRuntime.gd:941
+#: MissionRuntime.gd:939
 msgid "%s has %d extra defense until the end of the round."
 msgstr ""
 
-#: MissionRuntime.gd:939
+#: MissionRuntime.gd:937
 msgid "%s has %d extra speed until the end of the round."
 msgstr ""
 
-#: MissionPlayer.gd:3115
+#: MissionPlayer.gd:3147
 msgid "%s has been defeated."
 msgstr ""
 
@@ -317,7 +321,7 @@ msgstr ""
 msgid "%s holds the rocks back."
 msgstr ""
 
-#: MissionPlayer.gd:3182 MonsterManageDialog.gd:177
+#: MissionPlayer.gd:3214 MonsterManageDialog.gd:177
 msgid "%s is %s."
 msgstr ""
 
@@ -329,23 +333,23 @@ msgstr ""
 msgid "%s is caught by the tripwire and suffers %d damage."
 msgstr ""
 
-#: MissionPlayer.gd:2394 MissionPlayer.gd:2703
+#: MissionPlayer.gd:2405 MissionPlayer.gd:2716
 msgid "%s is confused!"
 msgstr ""
 
-#: MissionPlayer.gd:2413 MissionPlayer.gd:2707
+#: MissionPlayer.gd:2424 MissionPlayer.gd:2720
 msgid "%s is confused: %s."
 msgstr ""
 
-#: MissionPlayer.gd:2828
+#: MissionPlayer.gd:2860
 msgid "%s is defeated"
 msgstr ""
 
-#: MissionPlayer.gd:2783
+#: MissionPlayer.gd:2815
 msgid "%s is defeated!"
 msgstr ""
 
-#: MissionPlayer.gd:2418 MissionPlayer.gd:2504
+#: MissionPlayer.gd:2429 MissionPlayer.gd:2515
 msgid "%s is defeated! Remove it from the board."
 msgstr ""
 
@@ -369,7 +373,7 @@ msgstr ""
 msgid "%s is no longer %s."
 msgstr ""
 
-#: MissionPlayer.gd:2796
+#: MissionPlayer.gd:2828
 msgid "%s is no longer with you. Take the figure off the board."
 msgstr ""
 
@@ -381,7 +385,7 @@ msgstr ""
 msgid "%s is not next to %s"
 msgstr ""
 
-#: MissionRuntime.gd:945
+#: MissionRuntime.gd:943
 msgid "%s is now %s."
 msgstr ""
 
@@ -389,7 +393,7 @@ msgstr ""
 msgid "%s is now next to %s"
 msgstr ""
 
-#: MissionPlayer.gd:2551
+#: MissionPlayer.gd:2562
 msgid "%s is pushed back %d space(s) - move the figure to its token."
 msgstr ""
 
@@ -397,15 +401,15 @@ msgstr ""
 msgid "%s is unaware and cannot be attacked."
 msgstr ""
 
-#: MissionPlayer.gd:2058
+#: MissionPlayer.gd:2065
 msgid "%s is up to something..."
 msgstr ""
 
-#: MissionPlayer.gd:2815
+#: MissionPlayer.gd:2847
 msgid "%s joins you!"
 msgstr ""
 
-#: MissionPlayer.gd:2808
+#: MissionPlayer.gd:2840
 msgid "%s joins you."
 msgstr ""
 
@@ -413,31 +417,31 @@ msgstr ""
 msgid "%s jumps clear of the tripwire."
 msgstr ""
 
-#: MissionPlayer.gd:3155
+#: MissionPlayer.gd:3187
 msgid "%s lost all hitpoints. Wound %s?"
 msgstr ""
 
-#: MissionPlayer.gd:2532
+#: MissionPlayer.gd:2543
 msgid "%s moves %d space(s) away from %s."
 msgstr ""
 
-#: MissionPlayer.gd:2464 MissionPlayer.gd:2614
+#: MissionPlayer.gd:2475 MissionPlayer.gd:2627
 msgid "%s moves towards %s (it cannot attack this round)."
 msgstr ""
 
-#: MissionPlayer.gd:2230
+#: MissionPlayer.gd:2241
 msgid "%s moves towards %s."
 msgstr ""
 
-#: MissionPlayer.gd:2084 MissionPlayer.gd:2481
+#: MissionPlayer.gd:2091 MissionPlayer.gd:2492
 msgid "%s performs %s against %s."
 msgstr ""
 
-#: MissionPlayer.gd:3224
+#: MissionPlayer.gd:3256
 msgid "%s receives a benefit: %s."
 msgstr ""
 
-#: MissionRuntime.gd:943 Overlord.gd:609
+#: MissionRuntime.gd:941 Overlord.gd:609
 msgid "%s recovers %d hitpoints (now %d)."
 msgstr ""
 
@@ -453,11 +457,11 @@ msgstr ""
 msgid "%s shifts %s - move its figure to its token"
 msgstr ""
 
-#: MissionPlayer.gd:2402 MissionPlayer.gd:2617
+#: MissionPlayer.gd:2413 MissionPlayer.gd:2630
 msgid "%s stays where it is."
 msgstr ""
 
-#: MissionRuntime.gd:2856
+#: MissionRuntime.gd:2988
 msgid "%s steps on spikes: %d damage."
 msgstr ""
 
@@ -465,27 +469,27 @@ msgstr ""
 msgid "%s suffers %d damage"
 msgstr ""
 
-#: MissionPlayer.gd:2896
+#: MissionPlayer.gd:2928
 msgid "%s takes %d affliction damage (%d hitpoints left)."
 msgstr ""
 
-#: MissionPlayer.gd:2892
+#: MissionPlayer.gd:2924
 msgid "%s takes %d affliction damage and escapes! Remove it from the board."
 msgstr ""
 
-#: MissionPlayer.gd:2894
+#: MissionPlayer.gd:2926
 msgid "%s takes %d affliction damage and is defeated! Remove it from the board."
 msgstr ""
 
-#: MissionRuntime.gd:949
+#: MissionPlayer.gd:2790 MissionRuntime.gd:947
 msgid "%s takes %d damage (%d hitpoints left)."
 msgstr ""
 
-#: MissionRuntime.gd:947
+#: MissionRuntime.gd:945
 msgid "%s takes %d damage and is defeated."
 msgstr ""
 
-#: MissionPlayer.gd:2420
+#: MissionPlayer.gd:2431
 msgid "%s takes %d damage."
 msgstr ""
 
@@ -505,27 +509,27 @@ msgstr ""
 msgid "%s triggered"
 msgstr ""
 
-#: MissionRuntime.gd:2865
+#: MissionRuntime.gd:2997
 msgid "%s walks through embers: %s."
 msgstr ""
 
-#: MissionRuntime.gd:2859
+#: MissionRuntime.gd:2991
 msgid "%s walks through poison: Enfeebled."
 msgstr ""
 
-#: MissionPlayer.gd:2365 MissionPlayer.gd:2722
+#: MissionPlayer.gd:2376 MissionPlayer.gd:2735
 msgid "%s was defeated during an interrupt before it could %s."
 msgstr ""
 
-#: MissionPlayer.gd:3174
+#: MissionPlayer.gd:3206
 msgid "%s was wounded a third time."
 msgstr ""
 
-#: MissionPlayer.gd:2770
+#: MissionPlayer.gd:2802
 msgid "%s withstands the attack."
 msgstr ""
 
-#: MissionPlayer.gd:2368 MissionPlayer.gd:2725
+#: MissionPlayer.gd:2379 MissionPlayer.gd:2738
 msgid "%s wounded a hero - its turn is over."
 msgstr ""
 
@@ -553,15 +557,15 @@ msgstr ""
 msgid "%s: loot x%d (+%s)"
 msgstr ""
 
-#: MissionRuntime.gd:1021
+#: MissionRuntime.gd:1019
 msgid "%s: move its figure to a highlighted square."
 msgstr ""
 
-#: MissionRuntime.gd:1019
+#: MissionRuntime.gd:1017
 msgid "%s: move its figure to where its token is now."
 msgstr ""
 
-#: MissionRuntime.gd:1023
+#: MissionRuntime.gd:1021
 msgid "%s: move its figure."
 msgstr ""
 
@@ -569,7 +573,7 @@ msgstr ""
 msgid "%s: needs %d, you have %d"
 msgstr ""
 
-#: MissionRuntime.gd:1885
+#: MissionRuntime.gd:1911
 msgid "%s: perform a %s test - how many successes?"
 msgstr ""
 
@@ -593,23 +597,23 @@ msgstr ""
 msgid "%s\n\nYou chose: %s"
 msgstr ""
 
-#: MissionPlayer.gd:2169 MissionPlayer.gd:2610
+#: MissionPlayer.gd:2177 MissionPlayer.gd:2623
 msgid "(+%d damage from a defense ability this activation)"
 msgstr ""
 
-#: MissionPlayer.gd:2585 MissionPlayer.gd:2606
+#: MissionPlayer.gd:2598 MissionPlayer.gd:2619
 msgid "(+%d: fire / barricade)"
 msgstr ""
 
-#: MissionRuntime.gd:1887
+#: MissionRuntime.gd:1913
 msgid "(An ally rolls two black dice.)"
 msgstr ""
 
-#: MissionPlayer.gd:2163 MissionPlayer.gd:2583
+#: MissionPlayer.gd:2171 MissionPlayer.gd:2596
 msgid "(attacks again)"
 msgstr ""
 
-#: MissionPlayer.gd:2165 MissionPlayer.gd:2608
+#: MissionPlayer.gd:2173 MissionPlayer.gd:2621
 msgid "(Enfeebled: damage reduced from %d)"
 msgstr ""
 
@@ -617,7 +621,7 @@ msgstr ""
 msgid "(ignored) %s"
 msgstr ""
 
-#: MissionPlayer.gd:1319
+#: MissionPlayer.gd:1326
 msgid "(no network found)"
 msgstr ""
 
@@ -673,7 +677,7 @@ msgstr ""
 msgid "\n%d successes x %d weapon damage"
 msgstr ""
 
-#: MissionPlayer.gd:3184
+#: MissionPlayer.gd:3216
 msgid "\n\n%s gains the \"%s\" injury: put its card in your play area."
 msgstr ""
 
@@ -685,15 +689,15 @@ msgstr ""
 msgid "\n\n%s is defeated! Remove it from the board."
 msgstr ""
 
-#: MissionPlayer.gd:3186
+#: MissionPlayer.gd:3218
 msgid "\n\n%s must flip their injury card (%s) to its major side."
 msgstr ""
 
-#: MissionPlayer.gd:3186
+#: MissionPlayer.gd:3218
 msgid "\n\n%s must flip their injury card to its major side."
 msgstr ""
 
-#: MissionPlayer.gd:3189
+#: MissionPlayer.gd:3221
 msgid "\n\nRemembrance Hilt: set %s's health to %d instead."
 msgstr ""
 
@@ -705,11 +709,11 @@ msgstr ""
 msgid "\n\nThe mission you are playing will be closed - save it first (Options > Save), or choose Later."
 msgstr ""
 
-#: MissionPlayer.gd:3157
+#: MissionPlayer.gd:3189
 msgid "\n\nThis is %s's third wound - the game will be lost!"
 msgstr ""
 
-#: MissionPlayer.gd:2029
+#: MissionPlayer.gd:2036
 msgid "\n\nWanderer's Stone - each hero may choose their alternate benefit instead of discarding 1 [fatigue]:"
 msgstr ""
 
@@ -741,11 +745,11 @@ msgstr ""
 msgid "\nIn development (a draft)"
 msgstr ""
 
-#: MissionPlayer.gd:3120 PlayerInteractionController.gd:763
+#: MissionPlayer.gd:3152 PlayerInteractionController.gd:763
 msgid "\nLoot for the party: %s."
 msgstr ""
 
-#: MissionPlayer.gd:1048
+#: MissionPlayer.gd:1055
 msgid "\nNo free spawn tile for: %s - place them next to the others."
 msgstr ""
 
@@ -793,11 +797,11 @@ msgstr ""
 msgid "A campaign"
 msgstr ""
 
-#: MissionPlayer.gd:2993
+#: MissionPlayer.gd:3025
 msgid "A condition was put on one of them."
 msgstr ""
 
-#: MissionPlayer.gd:2053 MissionPlayer.gd:2456
+#: MissionPlayer.gd:2060 MissionPlayer.gd:2467
 msgid "a hero"
 msgstr ""
 
@@ -821,11 +825,11 @@ msgstr ""
 msgid "A new act begins."
 msgstr ""
 
-#: MissionPlayer.gd:1460 MissionPlayer.gd:1485
+#: MissionPlayer.gd:1467 MissionPlayer.gd:1492
 msgid "a new area"
 msgstr ""
 
-#: MissionPlayer.gd:1682
+#: MissionPlayer.gd:1689
 msgid "a new table"
 msgstr ""
 
@@ -869,7 +873,7 @@ msgstr ""
 msgid "a trinket upgrade"
 msgstr ""
 
-#: MissionPlayer.gd:2365 MissionPlayer.gd:2704
+#: MissionPlayer.gd:2376 MissionPlayer.gd:2717
 msgid "act"
 msgstr ""
 
@@ -881,7 +885,7 @@ msgstr ""
 msgid "actions"
 msgstr ""
 
-#: MissionPlayer.gd:2167 MissionPlayer.gd:2621
+#: MissionPlayer.gd:2175 MissionPlayer.gd:2634
 msgid "Activation: "
 msgstr ""
 
@@ -913,7 +917,7 @@ msgstr ""
 msgid "Afflicted"
 msgstr ""
 
-#: MissionPlayer.gd:2898
+#: MissionPlayer.gd:2930
 msgid "Affliction"
 msgstr ""
 
@@ -945,7 +949,7 @@ msgstr ""
 msgid "All set"
 msgstr ""
 
-#: MissionPlayer.gd:2770 MissionPlayer.gd:2783 MissionPlayer.gd:2796
+#: MissionPlayer.gd:2802 MissionPlayer.gd:2815 MissionPlayer.gd:2828
 msgid "Ally"
 msgstr ""
 
@@ -1057,11 +1061,11 @@ msgstr ""
 msgid "Attack"
 msgstr ""
 
-#: MissionPlayer.gd:2173 MissionPlayer.gd:2588
+#: MissionPlayer.gd:2181 MissionPlayer.gd:2601
 msgid "attack %s"
 msgstr ""
 
-#: MonsterTemplate.gd:227
+#: MonsterTemplate.gd:223
 msgid "Attack abilities: %s"
 msgstr ""
 
@@ -1229,7 +1233,7 @@ msgstr ""
 msgid "Campaigns and missions are shown in the first language of this list that they have. The app itself (menus and dialogs) is shown in the first language that it is translated into - %s so far."
 msgstr ""
 
-#: MissionPlayer.gd:2187
+#: MissionPlayer.gd:2198
 msgid "Can %s attack a second hero?"
 msgstr ""
 
@@ -1337,7 +1341,7 @@ msgstr ""
 msgid "Choose:"
 msgstr ""
 
-#: MissionRuntime.gd:1990
+#: MissionRuntime.gd:2016
 msgid "Chosen: %s"
 msgstr ""
 
@@ -1357,7 +1361,7 @@ msgstr ""
 msgid "Cloth"
 msgstr ""
 
-#: MissionPlayer.gd:1322
+#: MissionPlayer.gd:1329
 msgid "Code: %s"
 msgstr ""
 
@@ -1533,7 +1537,7 @@ msgstr ""
 msgid "Current objective"
 msgstr ""
 
-#: MissionPlayer.gd:1384
+#: MissionPlayer.gd:1391
 msgid "Current Objective:"
 msgstr ""
 
@@ -1593,11 +1597,11 @@ msgstr ""
 msgid "Defeat (debug)"
 msgstr ""
 
-#: CampaignPlayer.gd:1127 MissionPlayer.gd:3239
+#: CampaignPlayer.gd:1127 MissionPlayer.gd:3271
 msgid "Defeat."
 msgstr ""
 
-#: MissionPlayer.gd:3126 MissionRuntime.gd:1315
+#: MissionPlayer.gd:3158 MissionRuntime.gd:1339
 msgid "Defeated"
 msgstr ""
 
@@ -1609,7 +1613,7 @@ msgstr ""
 msgid "defense %+d until the end of the round (now %d)"
 msgstr ""
 
-#: MissionRuntime.gd:771
+#: MissionRuntime.gd:769
 msgid "defense +%d during this attack"
 msgstr ""
 
@@ -1625,7 +1629,7 @@ msgstr ""
 msgid "defense -%d this round"
 msgstr ""
 
-#: MonsterTemplate.gd:228
+#: MonsterTemplate.gd:224
 msgid "Defense abilities: %s"
 msgstr ""
 
@@ -1657,11 +1661,11 @@ msgstr ""
 msgid "Depth (cm)"
 msgstr ""
 
-#: MissionPlayer.gd:2777
+#: MissionPlayer.gd:2809
 msgid "Did %s deal damage to %s?"
 msgstr ""
 
-#: MissionPlayer.gd:2087 MissionPlayer.gd:2486
+#: MissionPlayer.gd:2094 MissionPlayer.gd:2497
 msgid "Did %s pass the test?"
 msgstr ""
 
@@ -1757,7 +1761,7 @@ msgstr ""
 msgid "Elite"
 msgstr ""
 
-#: MissionPlayer.gd:2630
+#: MissionPlayer.gd:2643
 msgid "embers (Doomed, Afflicted)"
 msgstr ""
 
@@ -1765,7 +1769,7 @@ msgstr ""
 msgid "Enable voice"
 msgstr ""
 
-#: MissionRuntime.gd:2009
+#: MissionRuntime.gd:2035
 msgid "Encounter"
 msgstr ""
 
@@ -1781,7 +1785,7 @@ msgstr ""
 msgid "Enter the code on the game's screen"
 msgstr ""
 
-#: MissionPlayer.gd:3143
+#: MissionPlayer.gd:3175
 msgid "Escaped"
 msgstr ""
 
@@ -1861,7 +1865,7 @@ msgstr ""
 msgid "fatigue"
 msgstr ""
 
-#: HeroGrowthDialog.gd:441 MissionPlayer.gd:3085
+#: HeroGrowthDialog.gd:441 MissionPlayer.gd:3117
 msgid "Feat completed"
 msgstr ""
 
@@ -1909,7 +1913,7 @@ msgstr ""
 msgid "Fits a small table (%d x %d cm)."
 msgstr ""
 
-#: TargetRule.gd:66
+#: TargetRule.gd:69
 msgid "Fixed hero (%s)"
 msgstr ""
 
@@ -1917,7 +1921,7 @@ msgstr ""
 msgid "Flip your hero card"
 msgstr ""
 
-#: MissionPlayer.gd:1434
+#: MissionPlayer.gd:1441
 msgid "Floor tiles"
 msgstr ""
 
@@ -2009,7 +2013,7 @@ msgstr ""
 msgid "General"
 msgstr ""
 
-#: MissionPlayer.gd:1338
+#: MissionPlayer.gd:1345
 msgid "Give the overlord's place to another phone? The phone that has it now is out."
 msgstr ""
 
@@ -2089,7 +2093,7 @@ msgstr ""
 msgid "health"
 msgstr ""
 
-#: MissionRuntime.gd:1310
+#: MissionRuntime.gd:1334
 msgid "Healthy"
 msgstr ""
 
@@ -2105,7 +2109,7 @@ msgstr ""
 msgid "Heard: %s"
 msgstr ""
 
-#: MissionRuntime.gd:1314
+#: MissionRuntime.gd:1338
 msgid "Heavily wounded"
 msgstr ""
 
@@ -2157,11 +2161,11 @@ msgstr ""
 msgid "Hold %s to talk"
 msgstr ""
 
-#: MissionPlayer.gd:3226
+#: MissionPlayer.gd:3258
 msgid "Horn of Courage"
 msgstr ""
 
-#: MissionPlayer.gd:3222
+#: MissionPlayer.gd:3254
 msgid "Horn of Courage - %s was wounded."
 msgstr ""
 
@@ -2173,7 +2177,7 @@ msgstr ""
 msgid "How the line of sight tool decides whether two squares see each other. Centre to corner: a line from the middle of the viewer's square to any corner of the target."
 msgstr ""
 
-#: MissionPlayer.gd:1322
+#: MissionPlayer.gd:1329
 msgid "If the phone cannot open it, allow the app in this computer's firewall."
 msgstr ""
 
@@ -2189,7 +2193,7 @@ msgstr ""
 msgid "immune to %s"
 msgstr ""
 
-#: MonsterTemplate.gd:226
+#: MonsterTemplate.gd:222
 msgid "Immune to conditions: %s"
 msgstr ""
 
@@ -2197,7 +2201,7 @@ msgstr ""
 msgid "Immune to: "
 msgstr ""
 
-#: MonsterTemplate.gd:225
+#: MonsterTemplate.gd:221
 msgid "Immune: %s"
 msgstr ""
 
@@ -2281,7 +2285,7 @@ msgstr ""
 msgid "Interrupt"
 msgstr ""
 
-#: MissionPlayer.gd:2853
+#: MissionPlayer.gd:2885
 msgid "Interrupt - the players act"
 msgstr ""
 
@@ -2305,7 +2309,7 @@ msgstr ""
 msgid "It happened once more (marked by hand)"
 msgstr ""
 
-#: MissionPlayer.gd:2396
+#: MissionPlayer.gd:2407
 msgid "It lashes out at %s: %d damage."
 msgstr ""
 
@@ -2365,11 +2369,11 @@ msgstr ""
 msgid "Let the app choose the cards"
 msgstr ""
 
-#: MissionPlayer.gd:1306
+#: MissionPlayer.gd:1313
 msgid "Let the app play the overlord"
 msgstr ""
 
-#: MissionPlayer.gd:1459
+#: MissionPlayer.gd:1466
 msgid "Level %d - "
 msgstr ""
 
@@ -2417,15 +2421,15 @@ msgstr ""
 msgid "Looking for shared campaigns…"
 msgstr ""
 
-#: MissionPlayer.gd:2952 MissionPlayer.gd:2957 MissionRuntime.gd:1696
+#: MissionPlayer.gd:2984 MissionPlayer.gd:2989 MissionRuntime.gd:1722
 msgid "Loot"
 msgstr ""
 
-#: MissionRuntime.gd:1692
+#: MissionRuntime.gd:1718
 msgid "Loot for the party: "
 msgstr ""
 
-#: MissionRuntime.gd:1898
+#: MissionRuntime.gd:1924
 msgid "Lucky Charm"
 msgstr ""
 
@@ -2477,11 +2481,11 @@ msgstr ""
 msgid "Medium"
 msgstr ""
 
-#: Ally.gd:153 MissionPlayer.gd:2698
+#: Ally.gd:153 MissionPlayer.gd:2711
 msgid "melee"
 msgstr ""
 
-#: MissionRuntime.gd:1652
+#: MissionRuntime.gd:1678
 msgid "Message"
 msgstr ""
 
@@ -2517,11 +2521,11 @@ msgstr ""
 msgid "Monster"
 msgstr ""
 
-#: MissionPlayer.gd:2413 MissionPlayer.gd:2418 MissionPlayer.gd:2420
+#: MissionPlayer.gd:2424 MissionPlayer.gd:2429 MissionPlayer.gd:2431
 msgid "Monster action"
 msgstr ""
 
-#: MissionPlayer.gd:2182 MissionPlayer.gd:2230 MissionPlayer.gd:2235
+#: MissionPlayer.gd:2190 MissionPlayer.gd:2241 MissionPlayer.gd:2246
 msgid "Monster attack"
 msgstr ""
 
@@ -2533,23 +2537,23 @@ msgstr ""
 msgid "Monster movement"
 msgstr ""
 
-#: MissionPlayer.gd:1963
+#: MissionPlayer.gd:1970
 msgid "Monster phase"
 msgstr ""
 
-#: MissionPlayer.gd:1966
+#: MissionPlayer.gd:1973
 msgid "Monster Phase"
 msgstr ""
 
-#: MissionPlayer.gd:2084 MissionPlayer.gd:2481 MissionPlayer.gd:2484
+#: MissionPlayer.gd:2091 MissionPlayer.gd:2492 MissionPlayer.gd:2495
 msgid "Monster tactic"
 msgstr ""
 
-#: MissionPlayer.gd:3285 MissionRuntime.gd:1032 MissionRuntime.gd:954
+#: MissionPlayer.gd:3319 MissionRuntime.gd:1030 MissionRuntime.gd:952
 msgid "Monsters"
 msgstr ""
 
-#: MissionPlayer.gd:1003
+#: MissionPlayer.gd:1005
 msgid "Monsters appear"
 msgstr ""
 
@@ -2581,7 +2585,7 @@ msgstr ""
 msgid "Monsters on the board"
 msgstr ""
 
-#: MissionPlayer.gd:3002
+#: MissionPlayer.gd:3034
 msgid "Monsters wake"
 msgstr ""
 
@@ -2613,11 +2617,11 @@ msgstr ""
 msgid "Move down"
 msgstr ""
 
-#: MissionPlayer.gd:2604
+#: MissionPlayer.gd:2617
 msgid "Move the figure along the orange line to the marked square, then it attacks."
 msgstr ""
 
-#: MissionPlayer.gd:2398 MissionPlayer.gd:2466 MissionPlayer.gd:2615
+#: MissionPlayer.gd:2409 MissionPlayer.gd:2477 MissionPlayer.gd:2628
 msgid "Move the figure along the orange line to the marked square."
 msgstr ""
 
@@ -2697,7 +2701,7 @@ msgstr ""
 msgid "Next (or skip)"
 msgstr ""
 
-#: HeroGrowthDialog.gd:440 MissionPlayer.gd:3083
+#: HeroGrowthDialog.gd:440 MissionPlayer.gd:3115
 msgid "Next feat: %s"
 msgstr ""
 
@@ -2713,7 +2717,7 @@ msgstr ""
 msgid "No %s."
 msgstr ""
 
-#: MissionPlayer.gd:1001
+#: MissionPlayer.gd:1003
 msgid "No base template for: %s - not spawned (fix the mission in the Creator)."
 msgstr ""
 
@@ -2729,7 +2733,7 @@ msgstr ""
 msgid "No card this round"
 msgstr ""
 
-#: MissionPlayer.gd:999
+#: MissionPlayer.gd:1001
 msgid "No colour chip left for: %s - not spawned."
 msgstr ""
 
@@ -2821,7 +2825,7 @@ msgstr ""
 msgid "Not possible right now"
 msgstr ""
 
-#: MissionPlayer.gd:1618
+#: MissionPlayer.gd:1625
 msgid "Not sure about: %s."
 msgstr ""
 
@@ -2869,7 +2873,7 @@ msgstr ""
 msgid "Notice"
 msgstr ""
 
-#: MissionPlayer.gd:1382
+#: MissionPlayer.gd:1389
 msgid "Objective"
 msgstr ""
 
@@ -2893,7 +2897,7 @@ msgstr ""
 msgid "ok"
 msgstr ""
 
-#: MissionPlayer.gd:2632
+#: MissionPlayer.gd:2645
 msgid "On the way: "
 msgstr ""
 
@@ -2925,7 +2929,7 @@ msgstr ""
 msgid "Only asks GitHub which version is the latest. Nothing is downloaded or installed without your click."
 msgstr ""
 
-#: MissionPlayer.gd:3015
+#: MissionPlayer.gd:3047
 msgid "Only available in a campaign."
 msgstr ""
 
@@ -2937,15 +2941,15 @@ msgstr ""
 msgid "Open the full photo"
 msgstr ""
 
-#: MissionPlayer.gd:1399 MissionPlayer.gd:1401
+#: MissionPlayer.gd:1406 MissionPlayer.gd:1408
 msgid "Optional objective"
 msgstr ""
 
-#: MissionPlayer.gd:1397
+#: MissionPlayer.gd:1404
 msgid "Optional objective completed:\n%s"
 msgstr ""
 
-#: MissionPlayer.gd:1386
+#: MissionPlayer.gd:1393
 msgid "Optional:"
 msgstr ""
 
@@ -2961,7 +2965,7 @@ msgstr ""
 msgid "Options"
 msgstr ""
 
-#: MissionPlayer.gd:1319
+#: MissionPlayer.gd:1326
 msgid "or"
 msgstr ""
 
@@ -2973,7 +2977,7 @@ msgstr ""
 msgid "Orange"
 msgstr ""
 
-#: MissionPlayer.gd:1434
+#: MissionPlayer.gd:1441
 msgid "Overlays"
 msgstr ""
 
@@ -3001,11 +3005,11 @@ msgstr ""
 msgid "Parts (B and C)"
 msgstr ""
 
-#: MissionPlayer.gd:2077
+#: MissionPlayer.gd:2084
 msgid "perform %s"
 msgstr ""
 
-#: MissionRuntime.gd:1885
+#: MissionRuntime.gd:1911
 msgid "Perform a %s test - how many successes?"
 msgstr ""
 
@@ -3021,15 +3025,15 @@ msgstr ""
 msgid "Pierce"
 msgstr ""
 
-#: MissionPlayer.gd:1434
+#: MissionPlayer.gd:1441
 msgid "Pillars"
 msgstr ""
 
-#: MissionPlayer.gd:1046
+#: MissionPlayer.gd:1053
 msgid "Place the monsters on the map as shown."
 msgstr ""
 
-#: MissionRuntime.gd:2290
+#: MissionRuntime.gd:2316
 msgid "Place your figure on one of the highlighted squares."
 msgstr ""
 
@@ -3041,7 +3045,7 @@ msgstr ""
 msgid "Place your player figures in the highlighted area, then confirm."
 msgstr ""
 
-#: MissionPlayer.gd:1066
+#: MissionPlayer.gd:1073
 msgid "Placement"
 msgstr ""
 
@@ -3073,19 +3077,19 @@ msgstr ""
 msgid "Play one mission"
 msgstr ""
 
-#: MissionPlayer.gd:1306
+#: MissionPlayer.gd:1313
 msgid "Play without an overlord"
 msgstr ""
 
-#: MissionPlayer.gd:1918
+#: MissionPlayer.gd:1925
 msgid "Player Phase"
 msgstr ""
 
-#: MissionPlayer.gd:1920
+#: MissionPlayer.gd:1927
 msgid "Player phase"
 msgstr ""
 
-#: MissionPlayer.gd:1920
+#: MissionPlayer.gd:1927
 msgid "Player phase - the overlord has played a card"
 msgstr ""
 
@@ -3097,11 +3101,11 @@ msgstr ""
 msgid "Playtest:"
 msgstr ""
 
-#: MissionPlayer.gd:2628
+#: MissionPlayer.gd:2641
 msgid "poison (Enfeebled)"
 msgstr ""
 
-#: MonsterTemplate.gd:232
+#: MonsterTemplate.gd:228
 msgid "Preferred targets: %s"
 msgstr ""
 
@@ -3129,7 +3133,7 @@ msgstr ""
 msgid "Progress lost on \"%s\": %d"
 msgstr ""
 
-#: MissionPlayer.gd:1434
+#: MissionPlayer.gd:1441
 msgid "Props"
 msgstr ""
 
@@ -3141,15 +3145,15 @@ msgstr ""
 msgid "Push to talk (hold %s)"
 msgstr ""
 
-#: MissionPlayer.gd:2814
+#: MissionPlayer.gd:1011 MissionPlayer.gd:2846
 msgid "Put it next to a hero."
 msgstr ""
 
-#: MissionPlayer.gd:2813
+#: MissionPlayer.gd:2845
 msgid "Put it on any of the highlighted squares."
 msgstr ""
 
-#: MissionPlayer.gd:2814
+#: MissionPlayer.gd:1011 MissionPlayer.gd:2846
 msgid "Put it where %s stood."
 msgstr ""
 
@@ -3177,19 +3181,19 @@ msgstr ""
 msgid "Random (from the name)"
 msgstr ""
 
-#: Ally.gd:152 MissionPlayer.gd:2698 PlayerInteractionController.gd:818
+#: Ally.gd:152 MissionPlayer.gd:2711 PlayerInteractionController.gd:818
 msgid "range %d"
 msgstr ""
 
-#: MonsterTemplate.gd:222
+#: MonsterTemplate.gd:218
 msgid "Range %d"
 msgstr ""
 
-#: MissionPlayer.gd:2698
+#: MissionPlayer.gd:2711
 msgid "range %d, reach"
 msgstr ""
 
-#: MonsterTemplate.gd:222
+#: MonsterTemplate.gd:218
 msgid "Range %d, reach"
 msgstr ""
 
@@ -3293,11 +3297,11 @@ msgstr ""
 msgid "Resistance: %s"
 msgstr ""
 
-#: MonsterTemplate.gd:224
+#: MonsterTemplate.gd:220
 msgid "Resistant: %s"
 msgstr ""
 
-#: MissionPlayer.gd:2026
+#: MissionPlayer.gd:2033
 msgid "Resolve infection and terror. Each hero may discard 1 [fatigue]."
 msgstr ""
 
@@ -3309,7 +3313,7 @@ msgstr ""
 msgid "Restart now"
 msgstr ""
 
-#: MissionPlayer.gd:2858
+#: MissionPlayer.gd:2890
 msgid "Resume monster attack"
 msgstr ""
 
@@ -3405,7 +3409,7 @@ msgstr ""
 msgid "Set up the table"
 msgstr ""
 
-#: MissionPlayer.gd:1649
+#: MissionPlayer.gd:1656
 msgid "Set up the table camera first: Options > Table camera."
 msgstr ""
 
@@ -3417,11 +3421,11 @@ msgstr ""
 msgid "Set up your game"
 msgstr ""
 
-#: MissionPlayer.gd:1485
+#: MissionPlayer.gd:1492
 msgid "Setting up %s"
 msgstr ""
 
-#: MissionPlayer.gd:1461
+#: MissionPlayer.gd:1468
 msgid "Setting up '%s'\n%s%s - place these as shown:\n%s"
 msgstr ""
 
@@ -3509,11 +3513,11 @@ msgstr ""
 msgid "Something answered at that address, but it is not the Ascent Camera app."
 msgstr ""
 
-#: MissionPlayer.gd:2995
+#: MissionPlayer.gd:3027
 msgid "Something has alerted them."
 msgstr ""
 
-#: MissionPlayer.gd:2997
+#: MissionPlayer.gd:3029
 msgid "Something has woken them."
 msgstr ""
 
@@ -3541,7 +3545,7 @@ msgstr ""
 msgid "Speed %+d"
 msgstr ""
 
-#: MissionPlayer.gd:2626
+#: MissionPlayer.gd:2639
 msgid "spikes (%d damage)"
 msgstr ""
 
@@ -3605,7 +3609,7 @@ msgstr ""
 msgid "sword"
 msgstr ""
 
-#: MissionPlayer.gd:1686
+#: MissionPlayer.gd:1693
 msgid "Table"
 msgstr ""
 
@@ -3621,7 +3625,7 @@ msgstr ""
 msgid "Table setup"
 msgstr ""
 
-#: MissionPlayer.gd:2091 MissionPlayer.gd:2490
+#: MissionPlayer.gd:2098 MissionPlayer.gd:2501
 msgid "Tactic"
 msgstr ""
 
@@ -3629,11 +3633,11 @@ msgstr ""
 msgid "Tactical"
 msgstr ""
 
-#: MissionPlayer.gd:2059 MissionPlayer.gd:2060
+#: MissionPlayer.gd:2066 MissionPlayer.gd:2067
 msgid "Tactics"
 msgstr ""
 
-#: MissionPlayer.gd:3285
+#: MissionPlayer.gd:3319
 msgid "Take %s off the board."
 msgstr ""
 
@@ -3653,11 +3657,11 @@ msgstr ""
 msgid "Take one back"
 msgstr ""
 
-#: MissionPlayer.gd:1638
+#: MissionPlayer.gd:1645
 msgid "Taking a photo of the new area..."
 msgstr ""
 
-#: MissionPlayer.gd:1597
+#: MissionPlayer.gd:1604
 msgid "Taking a photo of the table..."
 msgstr ""
 
@@ -3785,7 +3789,7 @@ msgstr ""
 msgid "The camera did not answer in time. Is the camera started in the app, and is the phone on the same network as this computer?"
 msgstr ""
 
-#: MissionPlayer.gd:1616
+#: MissionPlayer.gd:1623
 msgid "The camera has put the hero tokens where it sees the figures. Check them, drag any token that is wrong, then confirm."
 msgstr ""
 
@@ -3913,7 +3917,7 @@ msgstr ""
 msgid "The list of shared campaigns that the refresh icon on the New game screen shows. By default the one in the descent-engine-community repository on GitHub."
 msgstr ""
 
-#: MissionPlayer.gd:1680
+#: MissionPlayer.gd:1687
 msgid "the main table"
 msgstr ""
 
@@ -3929,7 +3933,7 @@ msgstr ""
 msgid "The mission of chapter \"%s\" is missing from the new version."
 msgstr ""
 
-#: MissionPlayer.gd:2986
+#: MissionPlayer.gd:3018
 msgid "The monsters wake up!"
 msgstr ""
 
@@ -3961,7 +3965,7 @@ msgstr ""
 msgid "The overlord is preparing a hand of cards."
 msgstr ""
 
-#: MissionPlayer.gd:1318
+#: MissionPlayer.gd:1325
 msgid "The overlord needs a phone on the same Wi-Fi as this computer. Open this address in its browser:"
 msgstr ""
 
@@ -3977,7 +3981,7 @@ msgstr ""
 msgid "The overlord turns over a card: %s"
 msgstr ""
 
-#: MissionPlayer.gd:1290
+#: MissionPlayer.gd:1297
 msgid "The overlord's page could not be opened. The app plays the overlord this time."
 msgstr ""
 
@@ -4005,11 +4009,11 @@ msgstr ""
 msgid "The party owns no trinkets yet - they are bought in a recipe shop or found."
 msgstr ""
 
-#: MissionPlayer.gd:1930
+#: MissionPlayer.gd:1937
 msgid "The phase can't be ended right now."
 msgstr ""
 
-#: MissionPlayer.gd:1321
+#: MissionPlayer.gd:1328
 msgid "The phone that was the overlord before goes on by itself. For another phone: Gear menu > Overlord phone."
 msgstr ""
 
@@ -4045,7 +4049,7 @@ msgstr ""
 msgid "The story, the log and the game's own terms are shown in this language. The menus and buttons of the app follow the list below."
 msgstr ""
 
-#: MissionPlayer.gd:1601
+#: MissionPlayer.gd:1608
 msgid "The table camera could not take a photo: %s"
 msgstr ""
 
@@ -4053,7 +4057,7 @@ msgstr ""
 msgid "the table carries it out"
 msgstr ""
 
-#: MissionPlayer.gd:1686
+#: MissionPlayer.gd:1693
 msgid "The table is reset!\nTake everything off the table and put the pieces back in the box. Next you set up '%s'."
 msgstr ""
 
@@ -4093,11 +4097,11 @@ msgstr ""
 msgid "These corners do not make a usable shape. Start over and click them in the order 1, 2, 3, 4."
 msgstr ""
 
-#: MissionPlayer.gd:997
+#: MissionPlayer.gd:999
 msgid "They have not noticed the heroes: they stay where they are until something wakes them."
 msgstr ""
 
-#: MissionPlayer.gd:2991
+#: MissionPlayer.gd:3023
 msgid "They noticed the attack."
 msgstr ""
 
@@ -4105,7 +4109,7 @@ msgstr ""
 msgid "This app ships without the game's art. If you own \"Descent: Legends of the Dark\", the real pictures, figures and game data can be copied from your own install. Nothing of the game is downloaded and nothing leaves this computer."
 msgstr ""
 
-#: MissionRuntime.gd:750
+#: MissionRuntime.gd:748
 msgid "this attack cannot damage it"
 msgstr ""
 
@@ -4161,11 +4165,11 @@ msgstr ""
 msgid "throwing knives"
 msgstr ""
 
-#: MissionPlayer.gd:2035
+#: MissionPlayer.gd:2042
 msgid "Time passes"
 msgstr ""
 
-#: MissionPlayer.gd:2025
+#: MissionPlayer.gd:2032
 msgid "Time passes.\n\n"
 msgstr ""
 
@@ -4321,7 +4325,7 @@ msgstr ""
 msgid "Usable in this mission: %s. Put them in your play area to use them. They are not added to the inventory and are gone when the mission ends."
 msgstr ""
 
-#: MissionPlayer.gd:2815
+#: MissionPlayer.gd:2847
 msgid "Use %s for it."
 msgstr ""
 
@@ -4365,7 +4369,7 @@ msgstr ""
 msgid "Veteran"
 msgstr ""
 
-#: CampaignPlayer.gd:1127 MissionPlayer.gd:3239
+#: CampaignPlayer.gd:1127 MissionPlayer.gd:3271
 msgid "Victory!"
 msgstr ""
 
@@ -4453,7 +4457,7 @@ msgstr ""
 msgid "weak to %s"
 msgstr ""
 
-#: MonsterTemplate.gd:223
+#: MonsterTemplate.gd:219
 msgid "Weak: %s"
 msgstr ""
 
@@ -4501,7 +4505,7 @@ msgstr ""
 msgid "When a hero has lost all hitpoints, press Wound. The third wound loses the game."
 msgstr ""
 
-#: MissionPlayer.gd:1591
+#: MissionPlayer.gd:1598
 msgid "Where are the heroes? Drag each hero token to the square its figure stands on, then confirm."
 msgstr ""
 
@@ -4509,7 +4513,7 @@ msgstr ""
 msgid "Where to start"
 msgstr ""
 
-#: MissionPlayer.gd:2523
+#: MissionPlayer.gd:2534
 msgid "Which hero has the most fatigue? (A tie: pick one.)"
 msgstr ""
 
@@ -4541,11 +4545,11 @@ msgstr ""
 msgid "Won: %s."
 msgstr ""
 
-#: HeroesDialog.gd:92 MissionPlayer.gd:3191
+#: HeroesDialog.gd:92 MissionPlayer.gd:3223
 msgid "Wound"
 msgstr ""
 
-#: MissionRuntime.gd:1312
+#: MissionRuntime.gd:1336
 msgid "Wounded"
 msgstr ""
 
@@ -4617,7 +4621,7 @@ msgstr ""
 msgid "Your voice ✓"
 msgstr ""
 
-#: MissionRuntime.gd:2290
+#: MissionRuntime.gd:2316
 msgid "{hero}: place your figure on one of the highlighted squares."
 msgstr ""
 
@@ -4641,7 +4645,7 @@ msgid_plural "%d lines are being rendered in the background. They keep going whi
 msgstr[0] ""
 msgstr[1] ""
 
-#: MissionRuntime.gd:1025
+#: MissionRuntime.gd:1023
 msgid "%s: move its figure %d square."
 msgid_plural "%s: move its figure %d squares."
 msgstr[0] ""
@@ -4671,7 +4675,7 @@ msgid_plural "lost %d statuses, %d damage"
 msgstr[0] ""
 msgstr[1] ""
 
-#: MissionRuntime.gd:1898
+#: MissionRuntime.gd:1924
 msgid "Lucky Charm: %d extra success is added to %s's result."
 msgid_plural "Lucky Charm: %d extra successes are added to %s's result."
 msgstr[0] ""

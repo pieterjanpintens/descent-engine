@@ -2898,6 +2898,8 @@ func plan_activation(monster: RuntimeMonster, board: Dictionary, roster: Array[i
 		if other != monster and other.placed:
 			others.append({"square": other.position, "size": other.size})
 	var context := targeting_context(hero_weapons)
+	if stats.is_empty() and TargetRule.goes_for_anyone(monster):
+		return _plan_against_anyone(monster, board, roster, context, rng)
 	var companions: Dictionary = {}  # attacked only when no hero can be
 	var in_the_way: Dictionary = {}
 	for ally in allies:
@@ -2911,6 +2913,59 @@ func plan_activation(monster: RuntimeMonster, board: Dictionary, roster: Array[i
 			in_the_way[ally.slot] = hero_positions[ally.slot]
 	return MonsterMovement.plan_with_companions(board, monster, monster.position, monster.size, placed_heroes(target_roster(roster)), companions,
 		in_the_way, others, context, rng, stats)
+
+
+## Slots of monsters as TARGETS of another monster (TargetRule.goes_for_anyone()): MONSTER_SLOT + the number in their id.
+const MONSTER_SLOT := 1000
+
+
+## The slot of a monster as a target; HeroCatalog.slot_name() then gives its name with the chip.
+func monster_slot(monster: RuntimeMonster) -> int:
+	var slot := MONSTER_SLOT + int(monster.id.get_slice("_", 1))
+	HeroCatalog.ally_names[slot] = tr("%s (%s chip)") % [monster.display_name(), MonsterChip.display_name(monster.chip)]
+	return slot
+
+
+func monster_at_slot(slot: int) -> RuntimeMonster:
+	if slot >= MONSTER_SLOT:
+		for monster in monsters:
+			if monster_slot(monster) == slot:
+				return monster
+	return null
+
+
+## Everybody a monster without friends can go for: heroes, allies that can be attacked, the other monsters.
+func anyone_but(monster: RuntimeMonster, roster: Array[int]) -> Array[int]:
+	var slots := roster.duplicate()
+	for ally in allies:
+		if ally.is_target():
+			slots.append(ally.slot)
+	for other in monsters:
+		if other != monster:
+			slots.append(monster_slot(other))
+	return slots
+
+
+## plan_activation() for a monster that goes for the closest figure: the other monsters are targets like heroes (a large one by the square of
+## its base nearest to it).
+func _plan_against_anyone(monster: RuntimeMonster, board: Dictionary, roster: Array[int], context: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	var figures: Dictionary = {}
+	var in_the_way: Dictionary = {}
+	for slot in anyone_but(monster, roster):
+		var other := monster_at_slot(slot)
+		if other == null:
+			if hero_positions.has(slot):
+				figures[slot] = hero_positions[slot]
+		elif other.placed:
+			var squares := MonsterMovement.block(other.position, other.size)
+			squares.sort_custom(func(a: Vector3i, b: Vector3i) -> bool: return (a - monster.position).length_squared() < (b - monster.position).length_squared())
+			figures[slot] = squares[0]
+			for index in range(1, squares.size()):
+				in_the_way["%d/%d" % [slot, index]] = squares[index]
+	for ally in allies:
+		if hero_positions.has(ally.slot) and not figures.has(ally.slot):
+			in_the_way[ally.slot] = hero_positions[ally.slot]
+	return MonsterMovement.plan_with_companions(board, monster, monster.position, monster.size, figures, {}, in_the_way, [], context, rng)
 
 
 ## The context MonsterTargeting.choose_target() reads.

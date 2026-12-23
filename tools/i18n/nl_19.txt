@@ -31,3 +31,4 @@
 1227|Zet deze waar %s stond.
 1228|Haal %s van het bord.
 1229|Gebruik hiervoor %s.
+1230|%s valt de dichtstbijzijnde figuur aan: held, bondgenoot of monster. Wie is dat?
