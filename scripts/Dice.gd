@@ -20,6 +20,18 @@ const FACES := {
 const TEST_POOL: Array[int] = [Kind.BLACK, Kind.BLACK]
 
 
+## The colour as the players read it.
+static func colour(kind: int) -> String:
+	match kind:
+		Kind.BLACK:
+			return TranslationServer.translate("Black")
+		Kind.BLUE:
+			return TranslationServer.translate("Blue")
+		Kind.ORANGE:
+			return TranslationServer.translate("Orange")
+	return "?"
+
+
 static func label(kind: int) -> String:
 	match kind:
 		Kind.BLACK:

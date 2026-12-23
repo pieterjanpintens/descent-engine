@@ -1121,6 +1121,40 @@
 1194|No ordinary monster has been defeated yet
 1195|The last ordinary monster that was defeated returns at a spawn area, with half its health. Only once per mission.
 1196|The overlord takes a new hand of cards.
+1197|%d damage per success
+1198|%s attacks %s (%d damage per success)\n
+1199|%s attacks %s for %d damage.\n%s defends with %s. How many successes?
+1200|%s cannot attack.
+1201|%s is defeated
+1202|%s is defeated!
+1203|%s is no longer with you. Take the figure off the board.
+1204|%s joins you!
+1205|%s joins you.
+1206|%s rolls: %s
+1207|%s withstands the attack.
+1208|(An ally rolls two black dice.)
+1209|Ally
+1210|An ally is defeated
+1211|an interaction token
+1212|Attacks: %s.
+1213|Black
+1214|Blue
+1215|Can interact with some objects.
+1216|Cannot attack.
+1217|Cannot interact.
+1218|Cannot move.
+1219|Defeated: it cannot do anything.
+1220|Monsters attack it like a hero. Health %d, defense %s.
+1221|Monsters attack it only when they cannot attack a hero. Health %d, defense %s.
+1222|Monsters leave it alone.
+1223|Moves up to %d squares.
+1224|No hero can be attacked? Then attack:
+1225|Put it next to a hero.
+1226|Put it on any of the highlighted squares.
+1227|Put it where %s stood.
+1228|Take %s off the board.
+1229|Use %s for it.
+1230|%s attacks the closest figure: hero, ally or monster. Who is that?
 P1| (%d for %d player)| (%d for %d players)
 P2|+%d success|+%d successes
 P3|lost %d status, %d damage|lost %d statuses, %d damage

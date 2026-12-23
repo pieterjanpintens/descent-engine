@@ -316,6 +316,9 @@ func _ready() -> void:
 		hud.monster_sidebar.set_monsters(_runtime.monsters)
 	)
 	_runtime.monster_defeated.connect(_on_monster_defeated)
+	_runtime.monster_hurt.connect(_on_monster_defeated)  # the same queue: its own effects run once no dialog is open
+	_runtime.allies_changed.connect(interaction_dock.refresh_allies)
+	interaction_dock.ally_clicked.connect(_show_ally)
 	_runtime.monsters_woke.connect(_on_monsters_woke)
 	_runtime.loot_collected.connect(_on_loot_collected)
 	_runtime.brooch_defeated.connect(_on_brooch_defeated)
@@ -365,6 +368,9 @@ func _ready() -> void:
 		_runtime.part_trigger_counts = resume_save.part_trigger_counts.duplicate()
 		_runtime.affliction_bonus_round = resume_save.affliction_bonus_round
 		interaction_dock.refresh_wounds(_runtime.hero_wounds)
+		for saved_ally in resume_save.allies:
+			_runtime.allies.append(saved_ally)
+		_runtime.sync_allies()
 		var dropped_objectives := _runtime.load_current_objective_ids(resume_save.current_objective_ids)
 		if dropped_objectives > 0 and resume_save.mission == null:
 			progress_outcome["report"].append(tr("%d of the current objectives no longer exist.") % dropped_objectives)
@@ -403,7 +409,7 @@ func _ready() -> void:
 		interaction_dock.position_board = position_board  # a hero dropped on a monster token attacks it
 		if resume_save != null and _runtime.hero_positions.is_empty():
 			# a snapshot taken without tracking: the heroes start on the start squares (drag them to where the figures are)
-			position_board.place_heroes_on(player_roster, mission.player_start_cells_of(mission.active_table_id))
+			position_board.place_heroes_on(_all_figures(), mission.player_start_cells_of(mission.active_table_id))
 
 	# Typed commands ("attack green bandit") - the stand-in for voice control,
 	# see VoiceCommandParser/PlayerCommandRunner.
@@ -566,6 +572,8 @@ func _build_save(snapshot: bool) -> SaveGame:
 	save.track_positions = _runtime.track_positions
 	save.overlord = _overlord.to_dict() if _overlord != null else {}
 	save.hero_positions = _runtime.hero_positions_state()
+	for ally in _runtime.allies:
+		save.allies.append(ally.duplicate(true))
 	save.camera_calibrations = _camera_calibrations.duplicate(true)
 	save.hero_attacks_made = _runtime.hero_attacks_made.duplicate()
 	save.hero_attacks_round = _runtime.hero_attacks_round.duplicate()
@@ -667,7 +675,7 @@ func _show_spawn_area_and_confirm(new_table: bool = false) -> void:
 	var start_cells := mission.player_start_cells_of(mission.active_table_id)
 	if position_board != null:
 		# tracking positions: the heroes get a token on the start squares, which the table adjusts to where it puts the figures
-		position_board.place_heroes_on(player_roster, start_cells, new_table)
+		position_board.place_heroes_on(_all_figures(), start_cells, new_table)
 	if start_cells.is_empty() or DebugSession.skipping():
 		return
 	layered_map.set_spawn_overlay_cells(start_cells)
@@ -938,7 +946,7 @@ func _set_spawn_positions(spawned: Array[RuntimeMonster], spawn: MonsterSpawn) -
 
 func _run_monster_spawn(request: Dictionary) -> void:
 	var spawn := mission.find_node_by_id(request["spawn_id"]) as MonsterSpawn
-	if spawn == null:
+	if spawn == null and not request.has("self"):
 		push_warning("SPAWN_MONSTERS references an unknown monster spawn '%s' - skipped" % request["spawn_id"])
 		return
 	var templates: Array = request["monsters"]
@@ -969,6 +977,8 @@ func _run_monster_spawn(request: Dictionary) -> void:
 	if spawned.is_empty() and no_chip.is_empty() and no_base.is_empty():
 		return
 
+	if request.has("self"):
+		spawn = _runtime.self_spawn_area(request, spawned, MonsterMovement.build_board(mission, layered_map.held_back))
 	_set_spawn_positions(spawned, spawn)  # the tokens, also when a fast debug start skips the dialogs below
 	if DebugSession.skipping():
 		var skipped := tr("%d monster(s) spawned.") % spawned.size()
@@ -994,6 +1004,11 @@ func _run_monster_spawn(request: Dictionary) -> void:
 	await dialog.ask_ok("
 ".join(lines), true, false, "Monsters appear")
 	if spawned.is_empty():
+		return
+
+	if request.has("self") and spawn.cells.is_empty():  # only the name of the place is known
+		var place := str(request["self"].get("place", ""))
+		await dialog.ask_ok(tr("Put it where %s stood.") % place if place != "" else tr("Put it next to a hero."))
 		return
 
 	# Step 2 - figures (with their chips) on the map.
@@ -2035,7 +2050,7 @@ func _run_tactics_step() -> void:
 	for monster in _runtime.monsters:
 		if monster.prepared_tactic >= 0:
 			return
-		if not monster.tactics.is_empty() and not monster.unaware and not monster.conditions.has(MonsterCondition.Kind.CONFUSED):
+		if not monster.tactics.is_empty() and not monster.unaware and not TargetRule.goes_for_anyone(monster) and not monster.conditions.has(MonsterCondition.Kind.CONFUSED):
 			eligible.append(monster)
 	if eligible.is_empty():
 		return
@@ -2058,17 +2073,23 @@ func _monster_tactic(monster: RuntimeMonster, who: String) -> void:
 	var tactic := monster.current_tactic()
 	monster.prepared_tactic = -1  # used up, whatever happens next
 	_runtime.monsters_changed.emit()  # its card is calm again
-	var slot := _runtime.choose_target(monster, player_roster, player_weapons)
+	var slot := _runtime.choose_target(monster, _runtime.target_roster(player_roster), player_weapons)
 	if slot < 0:
 		return
 	var hero_name := HeroCatalog.slot_name(slot)
 	var damage := maxi(monster.effective_attack_power() + tactic.damage_offset, 0)
 	var cfg := _turn_cfg(monster, tactic.tactic_name, hero_name, [tactic.activation_text(monster.display_name(), hero_name, damage)],
 		_turn_stats(monster, damage, tactic.speed + monster.speed_round_bonus, tactic.attack_range, false))
+	_offer_allies(cfg, slot)
 	if not await _show_monster_dialog(monster, cfg, who, func() -> String: return tr("perform %s") % tactic.tactic_name):
 		return
+	if _chosen_ally >= 0:
+		slot = _chosen_ally
+		hero_name = HeroCatalog.slot_name(slot)
 	var tactic_name := tactic.tactic_name
-	journal.add("Monster tactic", [func() -> String: return tr("%s performs %s against %s.") % [_who(monster), tactic_name, hero_name]])
+	var tactic_target := hero_name
+	journal.add("Monster tactic", [func() -> String: return tr("%s performs %s against %s.") % [_who(monster), tactic_name, tactic_target]])
+	await _ally_defends(slot, monster, damage)
 	if tactic.has_test():
 		var passed := await dialog.ask_yes_no(tr("Did %s pass the test?") % hero_name)
 		var result := tactic.pass_text(monster.display_name(), hero_name) if passed else tactic.fail_text(monster.display_name(), hero_name)
@@ -2083,6 +2104,8 @@ func _run_monster_attacks() -> void:
 	# When the app moves the monsters the camera goes from monster to monster (_frame_path()); afterwards it glides back to where it was.
 	var view_before := camera.export_view() if position_board != null and PlayerSettings.auto_camera_to_spawns else {}
 	for monster in _runtime.monsters.duplicate():
+		while _defeat_busy:
+			await get_tree().process_frame  # a monster that changes when hurt does so before the monsters go on
 		if _runtime.monsters.has(monster) and monster.attack_power > 0 and not monster.unaware:  # a surprised group stays put
 			var activation_marker := _feat_tracker.activation_start() if _feat_tracker != null else 0
 			await _monster_attack(monster)
@@ -2136,9 +2159,10 @@ func _monster_attack(monster: RuntimeMonster) -> void:
 	var activation_lines := ActivationRules.start_of_activation(_runtime, monster)
 	var excluded_slot := -1  # Bloodlust: the second attack goes to another hero
 	for attack_number in range(1, MAX_ATTACKS_PER_TURN + 1):
-		var roster := player_roster.duplicate()
+		var roster := _runtime.target_roster(player_roster)
 		roster.erase(excluded_slot)
-		var slot := _runtime.choose_target(monster, roster, player_weapons)
+		var anyone := TargetRule.goes_for_anyone(monster)
+		var slot := await _ask_closest(monster) if anyone else _runtime.choose_target(monster, roster, player_weapons)
 		if slot < 0:
 			return
 		var hero_name := HeroCatalog.slot_name(slot)
@@ -2152,12 +2176,22 @@ func _monster_attack(monster: RuntimeMonster) -> void:
 		if monster.next_activation_damage > 0:
 			lines.append(tr("(+%d damage from a defense ability this activation)") % monster.next_activation_damage)
 		var cfg := _attack_turn_cfg(monster, hero_name, lines, monster.effective_attack_power())
+		if attack_number == 1 and not anyone:
+			_offer_allies(cfg, slot)
 		if not await _show_monster_dialog(monster, cfg, who, func() -> String: return tr("attack %s") % hero_name):
 			return
+		if attack_number == 1 and _chosen_ally >= 0:
+			slot = _chosen_ally
+			hero_name = HeroCatalog.slot_name(slot)
 		var attack_damage := monster.effective_attack_power()
 		var attack_range := monster.effective_attack_range()
 		var attack_reach := monster.attack_reach
-		journal.add("Monster attack", [func() -> String: return tr("%s attacks %s (damage %d, %s).") % [_who(monster), hero_name, attack_damage, _range_text_for(attack_range, attack_reach)]])
+		var victim_name := hero_name
+		journal.add("Monster attack", [func() -> String: return tr("%s attacks %s (damage %d, %s).") % [_who(monster), victim_name, attack_damage, _range_text_for(attack_range, attack_reach)]])
+		await _ally_defends(slot, monster, attack_damage)
+		if slot >= MissionRuntime.MONSTER_SLOT:
+			monster.next_activation_damage = 0
+			return
 		monster.next_activation_damage = 0  # used up by this activation
 		# Bloodlust: after the attack it may attack a second hero (the table knows whether one is in reach).
 		if attack_number == 1 and ActivationRules.has_second_attack(monster) and player_roster.size() > 1:
@@ -2166,7 +2200,7 @@ func _monster_attack(monster: RuntimeMonster) -> void:
 				continue
 		# Abilities that build on the outcome need the table's feedback.
 		if monster.has_attack_behavior(MonsterAbility.Behavior.ATTACK_AGAIN_ON_DAMAGE):
-			if await dialog.ask_yes_no(tr("Did %s deal damage to %s?") % [monster.display_name(), hero_name]):
+			if await _dealt_damage(monster, slot):
 				continue
 		return
 
@@ -2211,6 +2245,7 @@ func _tracked_monster_turn(monster: RuntimeMonster, who: String) -> void:
 	var damage := monster.effective_attack_power() + int(plan["damage_bonus"])
 	journal.add("Monster attack", [func() -> String: return tr("%s attacks %s (damage %d).") % [_who(monster), hero_name, damage]])
 	monster.next_activation_damage = 0  # used up by this activation
+	await _ally_defends(target, monster, damage)
 	await _follow_up_attacks(monster, who, target)
 
 
@@ -2362,7 +2397,7 @@ func _tracked_confused(monster: RuntimeMonster, who: String) -> void:
 			if other != monster and other.placed:
 				others.append({"square": other.position, "size": other.size})
 				other_monsters.append(other)
-		plan = MonsterMovement.confused_move(board, monster, monster.position, monster.size, _runtime.placed_heroes(player_roster), others, kind)
+		plan = MonsterMovement.confused_move(board, monster, monster.position, monster.size, _runtime.placed_heroes(_all_figures()), others, kind)
 		victim = MonsterMovement.nearest_monster(board, monster.position, monster.size, other_monsters) if kind == "friendly_fire" else null
 		var path: Array[Vector3i] = plan["path"]
 		position_board.show_path(path, monster.size)
@@ -2455,6 +2490,7 @@ func _tracked_tactic(monster: RuntimeMonster, who: String) -> void:
 	var victim_name := HeroCatalog.slot_name(victim)
 	var tactic_name := tactic.tactic_name
 	journal.add("Monster tactic", [func() -> String: return tr("%s performs %s against %s.") % [_who(monster), tactic_name, victim_name]])
+	await _ally_defends(victim, monster, maxi(monster.effective_attack_power() + tactic.damage_offset, 0) + int(plan["damage_bonus"]))
 	if key.contains("MERCENARY_THRUST"):
 		await dialog.ask_ok(_push_hero(victim, monster, 2 if int(plan["moves"]) > 0 else 1), true, false, "Monster tactic")
 	if tactic.has_test():
@@ -2529,10 +2565,14 @@ func _push_hero(slot: int, monster: RuntimeMonster, spaces: int) -> String:
 ## After the first attack of a tracked turn: Bloodlust (a second, different hero) and "attack again on damage" - only heroes the monster can
 ## attack from where it stands now.
 func _follow_up_attacks(monster: RuntimeMonster, who: String, first_target: int) -> void:
+	if first_target >= MissionRuntime.MONSTER_SLOT:
+		return  # it attacked another monster
 	var last := first_target
 	for attack_number in range(2, MAX_ATTACKS_PER_TURN + 1):
 		var board := MonsterMovement.build_board(mission, layered_map.held_back)
-		var heroes := _runtime.placed_heroes(player_roster)
+		var heroes := _runtime.placed_heroes(_runtime.target_roster(player_roster))
+		if Ally.is_ally(last) and _runtime.last_resort_allies().has(last):
+			heroes.merge(_runtime.placed_heroes(_runtime.last_resort_allies()))  # no hero could be attacked: the allies are what is left
 		var options: Array[int] = []
 		if attack_number == 2 and ActivationRules.has_second_attack(monster):
 			options = MonsterMovement.attackable_from(board, monster, monster.position, monster.size, heroes)
@@ -2540,7 +2580,7 @@ func _follow_up_attacks(monster: RuntimeMonster, who: String, first_target: int)
 		if options.is_empty():
 			if not monster.has_attack_behavior(MonsterAbility.Behavior.ATTACK_AGAIN_ON_DAMAGE):
 				return
-			if not await dialog.ask_yes_no(tr("Did %s deal damage to %s?") % [monster.display_name(), HeroCatalog.slot_name(last)]):
+			if not await _dealt_damage(monster, last):
 				return
 			options = MonsterMovement.attackable_from(board, monster, monster.position, monster.size, heroes)
 			if options.is_empty():
@@ -2561,6 +2601,7 @@ func _follow_up_attacks(monster: RuntimeMonster, who: String, first_target: int)
 		if not await _show_monster_dialog(monster, cfg, who, func() -> String: return tr("attack %s") % hero_name):
 			return
 		journal.add("Monster attack", [func() -> String: return tr("%s attacks %s (damage %d).") % [_who(monster), hero_name, damage]])
+		await _ally_defends(slot, monster, damage)
 		last = slot
 
 
@@ -2685,6 +2726,7 @@ func _monster_action(monster: RuntimeMonster, who: String) -> void:
 ## with the NEXT monster; only a third wound ends the game); true to carry out the turn.
 ## `goal` completes "before it could ..." in the quest log.
 func _show_monster_dialog(monster: RuntimeMonster, cfg: Dictionary, who: String, goal: Callable) -> bool:
+	_chosen_ally = -1
 	var choice: int = await dialog.ask_monster_attack(cfg)
 	while choice == 1:  # the players interrupt
 		var wounds_before := _total_wounds()
@@ -2696,7 +2738,128 @@ func _show_monster_dialog(monster: RuntimeMonster, cfg: Dictionary, who: String,
 			journal.add("Monster attack", [func() -> String: return tr("%s wounded a hero - its turn is over.") % _who(monster)])
 			return false
 		choice = await dialog.ask_monster_attack(cfg)
+	if choice >= 2:
+		_chosen_ally = int((cfg["ally_slots"] as Array)[choice - 2])
 	return true
+
+
+# ---------------------------------------------------------------- allied characters (Ally)
+
+var _chosen_ally := -1  ## the ally the table picked on the last monster turn screen ("No hero can be attacked?"), -1 = none
+var _ally_fell := false  ## the last attack on an ally defeated it
+
+
+## The heroes and the allies in play (slots).
+func _all_figures() -> Array[int]:
+	var figures := player_roster.duplicate()
+	figures.append_array(_runtime.ally_slots())
+	return figures
+
+
+## Without position tracking the app cannot know whether a monster reaches a hero: its turn screen gets a button per ally that may be
+## attacked then.
+func _offer_allies(cfg: Dictionary, target: int) -> void:
+	if Ally.is_ally(target):
+		return
+	var slots := _runtime.last_resort_allies()
+	cfg["ally_slots"] = slots
+	cfg["allies"] = slots.map(func(slot: int) -> String: return HeroCatalog.slot_name(slot))
+
+
+## A monster that goes for the closest figure, whoever that is, without position tracking: the table says who. -1 = nobody is there.
+func _ask_closest(monster: RuntimeMonster) -> int:
+	var slots := _runtime.anyone_but(monster, player_roster)
+	if slots.size() <= 1:
+		return slots[0] if not slots.is_empty() else -1
+	var names: Array[String] = []
+	for slot in slots:
+		names.append(HeroCatalog.slot_name(slot))
+	var picked := await dialog.ask_choice(tr("%s attacks the closest figure: hero, ally or monster. Who is that?") % _who(monster), names, [], false)
+	return slots[maxi(picked, 0)]
+
+
+## A monster attacks slot `slot` for `damage`: for an ally the table rolls its defense dice and the app decides whether it is defeated (all or
+## nothing, damage is not tracked). Nothing happens for a hero.
+func _ally_defends(slot: int, monster: RuntimeMonster, damage: int) -> void:
+	_ally_fell = false
+	var victim := _runtime.monster_at_slot(slot)
+	if victim != null:  # another monster (TargetRule.goes_for_anyone()): the app knows its health, like Friendly fire
+		var victim_who := _who(victim)
+		var hit := _runtime.damage_monster(victim, damage)
+		if not hit["defeated"]:
+			await dialog.ask_ok(func() -> String: return tr("%s takes %d damage (%d hitpoints left).") % [victim_who, damage, hit["hitpoints"]], true, false, "Monster attack")
+		return
+	var ally := _runtime.ally_at(slot)
+	if ally == null or not ally.is_target() or damage <= 0:
+		return
+	var successes: int = await dialog.ask_count(tr("%s attacks %s for %d damage.\n%s defends with %s. How many successes?")
+			% [monster.display_name(), ally.ally_name, damage, ally.ally_name, Ally.dice_text(ally.defense_dice)], 0, 99)
+	if _runtime.attack_ally(ally, damage, successes):
+		_ally_fell = true
+		await _ally_defeated(ally)
+		return
+	var ally_name := ally.ally_name
+	await dialog.ask_ok(func() -> String: return tr("%s withstands the attack.") % ally_name, true, false, "Ally")
+
+
+## "Did it deal damage?" (attack again on damage): the app knows it for an ally, the table is asked for a hero.
+func _dealt_damage(monster: RuntimeMonster, slot: int) -> bool:
+	if Ally.is_ally(slot):
+		return _ally_fell
+	return await dialog.ask_yes_no(tr("Did %s deal damage to %s?") % [monster.display_name(), HeroCatalog.slot_name(slot)])
+
+
+## The ally is out: tell the table, then its defeat effects, the "ally defeated" event and the objectives.
+func _ally_defeated(ally: Ally) -> void:
+	var ally_name := ally.ally_name
+	await dialog.ask_ok(func() -> String: return tr("%s is defeated!") % ally_name, true, false, "Ally")
+	await _runtime.run_ally_effects(ally)
+	var ended := await _runtime.fire_event(MissionRuntime.EVENT_ALLY_DEFEATED)
+	await _on_objectives_progressed()
+	if ended != null:
+		await _handle_game_over(ended)
+
+
+## An ally joined, changed or left (Effect ADD_ALLY / CHANGE_ALLY / REMOVE_ALLY): what the table has to do and know.
+func _run_ally_event(event: Dictionary) -> void:
+	var ally: Ally = event["ally"]
+	var ally_name := ally.ally_name
+	if event["kind"] == "left":
+		await dialog.ask_ok(func() -> String: return tr("%s is no longer with you. Take the figure off the board.") % ally_name, true, false, "Ally")
+		return
+	if _runtime.find_ally(ally_name) != ally:
+		return  # gone again before the table heard of it
+	if event["kind"] == "changed":
+		await dialog.ask_ok(func() -> String: return ally_name + "\n\n" + ally.summary(), true, false, "Ally")
+		return
+	var cells: Array[Vector3i] = event["cells"]
+	var place: String = event["place"]
+	if position_board != null:
+		_runtime.place_ally(ally, cells, MonsterMovement.build_board(mission, layered_map.held_back), player_roster)
+	if DebugSession.skipping():
+		debug_panel.toast(tr("%s joins you.") % ally_name)
+		return
+	if not cells.is_empty():
+		_on_spots_requested(cells)
+	await dialog.ask_ok(func() -> String:
+		var where := tr("Put it on any of the highlighted squares.") if not cells.is_empty() \
+				else (tr("Put it where %s stood.") % place if place != "" else tr("Put it next to a hero."))
+		return tr("%s joins you!") % ally_name + "\n" + tr("Use %s for it.") % ally.figure_text() + " " + where + "\n\n" + ally.summary(), false, false, "Ally")
+	if not cells.is_empty():
+		layered_map.clear_spots()
+
+
+## A click on an ally's portrait: what it can do - and the way to report it defeated by something else than a monster's attack.
+func _show_ally(slot: int) -> void:
+	var ally := _runtime.ally_at(slot)
+	if ally == null or dialog.visible:
+		return
+	if not ally.is_target():
+		await dialog.ask_ok(ally.ally_name + "\n\n" + ally.summary())
+		return
+	if await dialog.ask_choice(ally.ally_name + "\n\n" + ally.summary(), [tr("%s is defeated") % ally.ally_name] as Array[String]) == 0:
+		_runtime.defeat_ally(ally)
+		await _ally_defeated(ally)
 
 
 ## All heroes' wounds added up - how _monster_attack() notices a wound made during an interrupt.
@@ -2965,6 +3128,13 @@ func _on_monster_defeated(monster: RuntimeMonster) -> void:
 			await get_tree().process_frame
 			quiet = quiet + 1 if not dialog.visible else 0
 		var gone: RuntimeMonster = _defeat_queue.pop_front()
+		if gone.hurt_pending():  # not defeated: it dropped below its threshold (HealthTrigger)
+			await _runtime.run_hurt_effects(gone)
+			var reached := await _runtime.fire_event(MissionRuntime.EVENT_MONSTER_HURT)
+			await _on_objectives_progressed()
+			if reached != null:
+				await _handle_game_over(reached)
+			continue
 		var shown_name := gone.display_name()
 		if gone.escaped:
 			await _monster_escaped(gone, shown_name)
@@ -2987,7 +3157,7 @@ func _on_monster_defeated(monster: RuntimeMonster) -> void:
 			return "\n".join(lines)
 		await dialog.ask_ok(make_text, true, false, "Defeated")
 		# the monster's own "when defeated" effects (e.g. captain_dead = true), then the objectives are checked - "defeat X" objectives
-		await _runtime.apply_effects(gone.defeat_effects, "")
+		await _runtime.run_monster_effects(gone, gone.defeat_effects)
 		var ended := await _runtime.fire_event(MissionRuntime.EVENT_MONSTER_DEFEATED, "", gone)
 		await _on_objectives_progressed()
 		if ended != null:
@@ -3142,10 +3312,17 @@ func drain_world_queues() -> void:
 	_set_objects_visible(_runtime.drain_pending_object_hides(), false)
 	for move in _runtime.drain_pending_object_moves():
 		_apply_object_move(move)
+	for departure in _runtime.drain_pending_ally_departures():
+		await _run_ally_event(departure)
+	for gone in _runtime.drain_pending_monster_removals():
+		var gone_name := _who(gone)
+		await dialog.ask_ok(func() -> String: return tr("Take %s off the board.") % gone_name, true, false, "Monsters")
 	for spawn_request in _runtime.drain_pending_monster_spawns():
 		await _run_monster_spawn(spawn_request)
 	for highlight_request in _runtime.drain_pending_highlights():
 		await _run_highlight(highlight_request)
+	for ally_event in _runtime.drain_pending_ally_events():
+		await _run_ally_event(ally_event)
 
 
 func _on_world_flush_requested() -> void:

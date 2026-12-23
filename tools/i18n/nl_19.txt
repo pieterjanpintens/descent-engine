@@ -1,0 +1,34 @@
+1197|%d schade per succes
+1198|%s valt %s aan (%d schade per succes)\n
+1199|%s valt %s aan voor %d schade.\n%s verdedigt met %s. Hoeveel successen?
+1200|%s kan niet aanvallen.
+1201|%s is verslagen
+1202|%s is verslagen!
+1203|%s is niet langer bij jullie. Haal de figuur van het bord.
+1204|%s sluit zich bij jullie aan!
+1205|%s sluit zich bij jullie aan.
+1206|%s gooit: %s
+1207|%s doorstaat de aanval.
+1208|(Een bondgenoot gooit twee zwarte dobbelstenen.)
+1209|Bondgenoot
+1210|Een bondgenoot is verslagen
+1211|een interactiefiche
+1212|Valt aan: %s.
+1213|Zwart
+1214|Blauw
+1215|Kan met sommige voorwerpen iets doen.
+1216|Kan niet aanvallen.
+1217|Kan niets met voorwerpen doen.
+1218|Kan niet bewegen.
+1219|Verslagen: kan niets doen.
+1220|Monsters vallen deze bondgenoot aan als een held. Gezondheid %d, verdediging %s.
+1221|Monsters vallen deze bondgenoot alleen aan als ze geen held kunnen aanvallen. Gezondheid %d, verdediging %s.
+1222|Monsters laten deze bondgenoot met rust.
+1223|Beweegt tot %d vakken.
+1224|Kan er geen held worden aangevallen? Val dan aan:
+1225|Zet deze naast een held.
+1226|Zet deze op een van de verlichte vakken.
+1227|Zet deze waar %s stond.
+1228|Haal %s van het bord.
+1229|Gebruik hiervoor %s.
+1230|%s valt de dichtstbijzijnde figuur aan: held, bondgenoot of monster. Wie is dat?

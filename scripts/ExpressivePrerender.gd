@@ -167,7 +167,7 @@ static func _scored(mission: MissionData, walk: Dictionary, effects: Array, dist
 				for cell in area.cells:
 					at = mini(at, _distance(walk, Vector2i(cell.x, cell.z)))
 			for monster in mission.monsters_for(effect):
-				_scored(mission, walk, monster.defeat_effects, at, later, later)
+				_scored(mission, walk, monster.own_effects(), at, later, later)
 		for nested in effect.nested_lists():
 			_scored(mission, walk, nested, distance, into, later)
 

@@ -3375,6 +3375,108 @@ msgstr "Het laatste gewone monster dat verslagen werd, keert terug op een startp
 msgid "The overlord takes a new hand of cards."
 msgstr "De overlord neemt een nieuwe hand kaarten."
 
+msgid "%d damage per success"
+msgstr "%d schade per succes"
+
+msgid "%s attacks %s (%d damage per success)\n"
+msgstr "%s valt %s aan (%d schade per succes)\n"
+
+msgid "%s attacks %s for %d damage.\n%s defends with %s. How many successes?"
+msgstr "%s valt %s aan voor %d schade.\n%s verdedigt met %s. Hoeveel successen?"
+
+msgid "%s cannot attack."
+msgstr "%s kan niet aanvallen."
+
+msgid "%s is defeated"
+msgstr "%s is verslagen"
+
+msgid "%s is defeated!"
+msgstr "%s is verslagen!"
+
+msgid "%s is no longer with you. Take the figure off the board."
+msgstr "%s is niet langer bij jullie. Haal de figuur van het bord."
+
+msgid "%s joins you!"
+msgstr "%s sluit zich bij jullie aan!"
+
+msgid "%s joins you."
+msgstr "%s sluit zich bij jullie aan."
+
+msgid "%s rolls: %s"
+msgstr "%s gooit: %s"
+
+msgid "%s withstands the attack."
+msgstr "%s doorstaat de aanval."
+
+msgid "(An ally rolls two black dice.)"
+msgstr "(Een bondgenoot gooit twee zwarte dobbelstenen.)"
+
+msgid "Ally"
+msgstr "Bondgenoot"
+
+msgid "An ally is defeated"
+msgstr "Een bondgenoot is verslagen"
+
+msgid "an interaction token"
+msgstr "een interactiefiche"
+
+msgid "Attacks: %s."
+msgstr "Valt aan: %s."
+
+msgid "Black"
+msgstr "Zwart"
+
+msgid "Blue"
+msgstr "Blauw"
+
+msgid "Can interact with some objects."
+msgstr "Kan met sommige voorwerpen iets doen."
+
+msgid "Cannot attack."
+msgstr "Kan niet aanvallen."
+
+msgid "Cannot interact."
+msgstr "Kan niets met voorwerpen doen."
+
+msgid "Cannot move."
+msgstr "Kan niet bewegen."
+
+msgid "Defeated: it cannot do anything."
+msgstr "Verslagen: kan niets doen."
+
+msgid "Monsters attack it like a hero. Health %d, defense %s."
+msgstr "Monsters vallen deze bondgenoot aan als een held. Gezondheid %d, verdediging %s."
+
+msgid "Monsters attack it only when they cannot attack a hero. Health %d, defense %s."
+msgstr "Monsters vallen deze bondgenoot alleen aan als ze geen held kunnen aanvallen. Gezondheid %d, verdediging %s."
+
+msgid "Monsters leave it alone."
+msgstr "Monsters laten deze bondgenoot met rust."
+
+msgid "Moves up to %d squares."
+msgstr "Beweegt tot %d vakken."
+
+msgid "No hero can be attacked? Then attack:"
+msgstr "Kan er geen held worden aangevallen? Val dan aan:"
+
+msgid "Put it next to a hero."
+msgstr "Zet deze naast een held."
+
+msgid "Put it on any of the highlighted squares."
+msgstr "Zet deze op een van de verlichte vakken."
+
+msgid "Put it where %s stood."
+msgstr "Zet deze waar %s stond."
+
+msgid "Take %s off the board."
+msgstr "Haal %s van het bord."
+
+msgid "Use %s for it."
+msgstr "Gebruik hiervoor %s."
+
+msgid "%s attacks the closest figure: hero, ally or monster. Who is that?"
+msgstr "%s valt de dichtstbijzijnde figuur aan: held, bondgenoot of monster. Wie is dat?"
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d voor %d speler)"

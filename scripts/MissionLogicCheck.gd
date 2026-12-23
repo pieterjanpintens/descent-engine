@@ -199,6 +199,9 @@ static func condition_places(mission: MissionData, piece_of: Dictionary = {}) ->
 	for template in mission.collect_monster_templates():
 		places.append({"label": "The spawn conditions of monster \"%s\"" % template.full_name(), "conditions": template.conditions, "piece": -1,
 			"what": "it never spawns"})
+		for trigger in template.health_triggers:
+			places.append({"label": "\"When its health drops\" (%s) of monster \"%s\"" % [trigger.label(), template.full_name()], "conditions": trigger.conditions,
+				"piece": -1, "what": "its effects never run"})
 	return places
 
 

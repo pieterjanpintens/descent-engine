@@ -78,3 +78,5 @@ VoicePrepScreen
 EncounterView
 Overlord tr
 OverlordServer tr
+Ally tr
+Dice tr

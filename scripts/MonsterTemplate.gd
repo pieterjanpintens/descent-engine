@@ -41,6 +41,17 @@ var custom_name: String:
 ## are checked - how a mission objective like "defeat the captain" is tracked: set a variable (captain_dead = true) or count (kills + 1)
 ## and use that variable in the objective's conditions.
 @export var defeat_effects: Array[Effect] = []
+## What happens when its health drops below a value: a list, each entry with its own value, conditions and effects (HealthTrigger) - e.g. a
+## werewolf that turns back into a man the first time, and does something else the next.
+@export var health_triggers: Array[HealthTrigger] = []
+
+
+## Every effect the monster itself carries (for everything that looks through a mission's effects).
+func own_effects() -> Array[Effect]:
+	var all := defeat_effects.duplicate()
+	for trigger in health_triggers:
+		all.append_array(trigger.effects)
+	return all
 ## A hint for the story bot only (the game ignores it): the heroes go for this monster first and attack it before anything else whenever they
 ## can reach it - for a boss the mission waits on, so the bot does not wander off while it lives.
 @export var bot_focus: bool = false

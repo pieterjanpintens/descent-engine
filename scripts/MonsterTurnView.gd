@@ -50,6 +50,10 @@ var _target_name: Label
 var _body: Label
 var _stats_row: HBoxContainer
 var _path_mode := false
+var _ally_row: HFlowContainer
+var ally_buttons: Array[Button] = []
+## The table chose to let the monster attack allied character `index` of cfg["allies"].
+signal ally_chosen(index: int)
 
 
 func _ready() -> void:
@@ -118,6 +122,13 @@ func _ready() -> void:
 	buttons.add_child(spacer)
 	continue_button = _button(tr("Continue"))
 	buttons.add_child(continue_button)
+
+	# "No hero can be attacked? Attack instead: [Anton]" - one button per allied character (configure(): cfg["allies"])
+	_ally_row = HFlowContainer.new()
+	_ally_row.alignment = FlowContainer.ALIGNMENT_CENTER
+	_ally_row.add_theme_constant_override("h_separation", 10)
+	_ally_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	block.add_child(_ally_row)
 
 	hint_label = Label.new()
 	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -249,6 +260,22 @@ func configure(cfg: Dictionary) -> void:
 	_body.text = GameIcons.apply(str(cfg.get("text", "")))  # [damage], [success]... as the game's icons
 	_body.visible = _body.text != ""
 	_build_stats(cfg.get("stats", {}))
+	for child in _ally_row.get_children():
+		child.free()
+	ally_buttons.clear()
+	var allies: Array = cfg.get("allies", [])
+	_ally_row.visible = not allies.is_empty()
+	if not allies.is_empty():
+		var ally_label := Label.new()
+		ally_label.text = tr("No hero can be attacked? Then attack:")
+		ally_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_ally_row.add_child(ally_label)
+		for index in allies.size():
+			var ally_button := _button(str(allies[index]))
+			ally_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+			ally_button.pressed.connect(func(): ally_chosen.emit(index))
+			_ally_row.add_child(ally_button)
+			ally_buttons.append(ally_button)
 	var meshes: Array = cfg.get("monster_flat_meshes", [])
 	if not meshes.is_empty():
 		var paths: Array[String] = []

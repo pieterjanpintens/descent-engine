@@ -20,6 +20,7 @@ enum Kind {
 	FINISH,     ## the most wounded hero
 	FRESH,      ## the least wounded hero
 	NEAREST,    ## the hero the fewest steps away (only when positions are tracked; otherwise the next rule decides)
+	NEAREST_ANYONE,  ## the closest figure of all: hero, ally or another monster (goes_for_anyone())
 }
 
 @export var kind: Kind = Kind.RANDOM
@@ -58,6 +59,8 @@ static func description(kind: int) -> String:
 			return "The least wounded hero (ties: random)."
 		Kind.NEAREST:
 			return "The hero the fewest steps away (ties: random). Only in a campaign that tracks positions; otherwise the next rule decides."
+		Kind.NEAREST_ANYONE:
+			return "The closest figure of all: a hero, an ally or another monster. Without position tracking the table is asked who that is. Works as the first rule."
 	return ""
 
 
@@ -65,6 +68,13 @@ func display_name() -> String:
 	if kind == Kind.FIXED_HERO:
 		return tr("Fixed hero (%s)") % HeroCatalog.slot_name(hero_slot)
 	return kind_name(kind)
+
+
+## `monster` has no friends: it goes for the closest figure, whoever that is (its first rule, or the one a Monster Target effect gave it).
+static func goes_for_anyone(monster: RuntimeMonster) -> bool:
+	if monster.forced_target_rule != null:
+		return monster.forced_target_rule.kind == Kind.NEAREST_ANYONE
+	return not monster.target_rules.is_empty() and monster.target_rules[0].kind == Kind.NEAREST_ANYONE
 
 
 ## Plain-data form for SaveGame (RuntimeMonster.to_dict()).

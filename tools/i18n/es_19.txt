@@ -1,0 +1,34 @@
+1197|%d de daño por éxito
+1198|%s ataca a %s (%d de daño por éxito)\n
+1199|%s ataca a %s con %d de daño.\n%s se defiende con %s. ¿Cuántos éxitos?
+1200|%s no puede atacar.
+1201|%s ha sido derrotado
+1202|¡%s ha sido derrotado!
+1203|%s ya no está con vosotros. Retirad la figura del tablero.
+1204|¡%s se une a vosotros!
+1205|%s se une a vosotros.
+1206|%s tira: %s
+1207|%s resiste el ataque.
+1208|(Un aliado tira dos dados negros.)
+1209|Aliado
+1210|Un aliado es derrotado
+1211|una ficha de interacción
+1212|Ataca: %s.
+1213|Negro
+1214|Azul
+1215|Puede interactuar con algunos objetos.
+1216|No puede atacar.
+1217|No puede interactuar.
+1218|No puede moverse.
+1219|Derrotado: no puede hacer nada.
+1220|Los monstruos lo atacan como a un héroe. Salud %d, defensa %s.
+1221|Los monstruos solo lo atacan cuando no pueden atacar a un héroe. Salud %d, defensa %s.
+1222|Los monstruos lo dejan en paz.
+1223|Se mueve hasta %d casillas.
+1224|¿No se puede atacar a ningún héroe? Entonces ataca a:
+1225|Colocadlo junto a un héroe.
+1226|Colocadlo en cualquiera de las casillas resaltadas.
+1227|Colocadlo donde estaba %s.
+1228|Retirad %s del tablero.
+1229|Usad %s para representarlo.
+1230|%s ataca a la figura más cercana: héroe, aliado o monstruo. ¿Quién es?

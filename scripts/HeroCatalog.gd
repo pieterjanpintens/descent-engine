@@ -56,7 +56,13 @@ static func hero_characters() -> Array[NarratorCharacter]:
 
 
 static func slot_name(index: int) -> String:
+	if index >= Ally.FIRST_SLOT:
+		return str(ally_names.get(index, "?"))
 	return HERO_NAMES[index]
+
+
+## The names of the allies in play (Ally.slot -> name), kept by MissionRuntime: an ally's slot works wherever a hero's slot is named.
+static var ally_names: Dictionary = {}
 
 
 ## The basic numbers of each hero card (given by the author 2026-12-05; index-aligned with HERO_NAMES): health, movement (squares per move),

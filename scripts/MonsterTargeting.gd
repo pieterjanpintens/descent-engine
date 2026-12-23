@@ -61,7 +61,7 @@ static func _apply(rule: TargetRule, monster: RuntimeMonster, roster: Array[int]
 	match rule.kind:
 		TargetRule.Kind.RANDOM:
 			return _random(roster, rng, prefer)
-		TargetRule.Kind.NEAREST:
+		TargetRule.Kind.NEAREST, TargetRule.Kind.NEAREST_ANYONE:
 			return _nearest(roster, rng, context)
 		TargetRule.Kind.RETALIATE:
 			return monster.last_attacker if roster.has(monster.last_attacker) else -1

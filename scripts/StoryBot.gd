@@ -80,6 +80,7 @@ var _round := 1
 var _lines: Array[String] = []
 var _keep_lines := false
 var _defeated: Array[RuntimeMonster] = []
+var _hurt: Array[RuntimeMonster] = []  ## dropped below their threshold (HealthTrigger)
 var _done_moves: Dictionary = {}
 var _ended: MissionObjective = null
 var _lost_by_wounds := ""
@@ -173,6 +174,8 @@ func run_once(run_seed: int, keep_lines: bool = false) -> Dictionary:
 	_runtime.positions_changed.connect(func(): _paths_cache.clear())
 	_runtime.monsters_changed.connect(func(): _paths_cache.clear())
 	_runtime.monster_defeated.connect(func(monster: RuntimeMonster): _defeated.append(monster))
+	_runtime.monster_hurt.connect(func(monster: RuntimeMonster): _hurt.append(monster))
+	_hurt.clear()
 	_note("Round 1 - the mission starts")
 	for group_id in _mission.find_starting_group_ids():
 		_reveal(group_id)
@@ -268,6 +271,14 @@ func _after_change(objective: MissionObjective) -> bool:
 		_note("Optional objective completed: %s" % optional.description)
 	await _drain_world()
 	_runtime.check_wake_conditions()
+	while not _hurt.is_empty():
+		var weakened: RuntimeMonster = _hurt.pop_front()
+		_note("%s drops below its health threshold (%d hitpoints)" % [weakened.display_name(), weakened.hitpoints])
+		await _runtime.run_hurt_effects(weakened)
+		objective = await _runtime.fire_event(MissionRuntime.EVENT_MONSTER_HURT)
+		if objective != null:
+			return _end(objective)
+		await _drain_world()
 	while not _defeated.is_empty():
 		var gone: RuntimeMonster = _defeated.pop_front()
 		_mark("defeated", gone.display_name())
@@ -279,7 +290,7 @@ func _after_change(objective: MissionObjective) -> bool:
 		else:
 			_note("%s is defeated" % gone.display_name())
 			_stats["defeated"] = int(_stats["defeated"]) + 1
-			await _runtime.apply_effects(gone.defeat_effects, "")
+			await _runtime.run_monster_effects(gone, gone.defeat_effects)
 			objective = await _runtime.fire_event(MissionRuntime.EVENT_MONSTER_DEFEATED, "", gone)
 		if objective != null:
 			return _end(objective)
@@ -314,7 +325,7 @@ func _drain_world() -> void:
 			for group_id in _mission.find_starting_group_ids():
 				_reveal(group_id)
 			if _walking:
-				for slot in roster:
+				for slot in roster + _runtime.ally_slots():
 					_runtime.set_hero_position(slot, null)  # (signals, so the cached routes are dropped)
 				_place_heroes()
 	for removed_id in _runtime.drain_pending_object_removals():
@@ -339,8 +350,15 @@ func _drain_world() -> void:
 			node.visible = false
 			_board_dirty = true
 	_runtime.drain_pending_object_moves()  # positions are not played
+	for gone in _runtime.drain_pending_monster_removals():
+		_note("%s leaves the board" % gone.display_name())
 	for request in _runtime.drain_pending_monster_spawns():
 		_spawn(request)
+	for event in _runtime.drain_pending_ally_events():
+		var ally: Ally = event["ally"]
+		_note("Ally %s %s%s" % [ally.ally_name, event["kind"], "" if event["kind"] == "left" else ": " + ally.summary().replace("\n", " ")])
+		if event["kind"] == "joined" and _walking and _runtime.find_ally(ally.ally_name) == ally:
+			_runtime.place_ally(ally, event["cells"], _get_board(), roster)
 	for highlight in _runtime.drain_pending_highlights():
 		_note("Highlighted squares: %s" % _runtime.highlight_text(highlight))
 
@@ -371,6 +389,8 @@ func _spawn(request: Dictionary) -> void:
 	_runtime.mark_spawn_batch(spawned, request)
 	if _walking:
 		var area := _mission.find_node_by_id(str(request.get("spawn_id", ""))) as MonsterSpawn
+		if request.has("self"):
+			area = _runtime.self_spawn_area(request, spawned, _get_board())
 		if area != null:
 			for i in mini(spawned.size(), area.cells.size()):
 				var size_tiles := spawned[i].size
@@ -414,9 +434,12 @@ func _perform(move: Dictionary) -> bool:
 		_stats["attacks"] = int(_stats.get("attacks", 0)) + 1
 		var successes := _attack_roll(move["hero"]) if use_dice else _rng.randi_range(attack_successes.x, attack_successes.y)
 		var weapons: Array = _hero_weapons.get(move["hero"], [])
+		var ally := _runtime.ally_at(move["hero"])
+		if ally != null:
+			weapons = [ally.weapon()]
 		var weapon: Weapon = weapons[_rng.randi() % weapons.size()] if not weapons.is_empty() else Weapon.placeholder()
 		var hit := _runtime.resolve_attack(monster, successes, weapon, [], move["hero"])
-		_note("%s attacks %s with the %s (%d successes): %d damage%s" % [HeroCatalog.slot_name(move["hero"]), monster.display_name(), weapon.weapon_name,
+		_note("%s attacks %s with %s (%d successes): %d damage%s" % [HeroCatalog.slot_name(move["hero"]), monster.display_name(), "the " + weapon.weapon_name if ally == null else "its own dice",
 			successes, int(hit.get("dealt", 0)), ", defeated" if bool(hit.get("defeated", false)) else " (%d hitpoints left)" % monster.hitpoints])
 		return await _after_change(await _runtime.fire_monster_attacked(monster, HeroCatalog.slot_name(move["hero"])))
 	var entry: InteractableEntry = move["entry"]
@@ -431,7 +454,7 @@ func _perform(move: Dictionary) -> bool:
 
 ## What the party can do now: every action on offer of every prop the players can see (with a hero allowed to use it), and - in "the
 ## party wins" mode - attacking any monster on the board (an attack wakes an unaware one, as in the game).
-func _moves() -> Array[Dictionary]:
+func _moves(for_slot: int = -1) -> Array[Dictionary]:
 	var moves: Array[Dictionary] = []
 	for entry in _mission.interactables:
 		if not _mission.is_effectively_visible(entry) or not bool(entry.props.get("interactible", true)):
@@ -440,7 +463,7 @@ func _moves() -> Array[Dictionary]:
 			if action.single_shot and action.already_used:
 				continue
 			var heroes: Array[int] = []
-			for slot in roster:
+			for slot in (roster if not Ally.is_ally(for_slot) else [for_slot]):
 				if action.allows_hero(slot):
 					heroes.append(slot)
 			if heroes.is_empty():
@@ -512,7 +535,7 @@ func _monster_phase() -> bool:
 	for entry in results:
 		if entry["defeated"]:
 			_note("%s dies of its affliction" % (entry["monster"] as RuntimeMonster).display_name())
-	if not await _after_change(null) or not await _overlord_reveal(Overlord.Moment.MONSTER_START):
+	if not await _after_change(null) or not await _overlord_reveal(Overlord.Moment.MONSTER_START):  # (_after_change also runs what affliction hurt)
 		return false
 	for monster in _runtime.monsters.duplicate():
 		await breathe()
@@ -520,7 +543,8 @@ func _monster_phase() -> bool:
 			return false
 		if not _runtime.monsters.has(monster) or monster.unaware:
 			continue
-		var slot: int = roster[_rng.randi() % roster.size()]
+		var targets := _runtime.anyone_but(monster, roster) if TargetRule.goes_for_anyone(monster) else _runtime.target_roster(roster)
+		var slot: int = targets[_rng.randi() % targets.size()]
 		if _walking and monster.placed:
 			var plan := _runtime.plan_activation(monster, _get_board(), roster, _hero_weapons, _rng)
 			var before: Vector3i = monster.position
@@ -533,6 +557,24 @@ func _monster_phase() -> bool:
 				if plan["end"] != before:
 					_note("%s moves %d squares%s" % [monster.display_name(), (plan["path"] as Array).size() - 1, " towards " + HeroCatalog.slot_name(target) if target >= 0 else ""])
 				continue
+		var victim := _runtime.monster_at_slot(slot)
+		if victim != null:
+			var bite := _runtime.damage_monster(victim, monster.effective_attack_power())
+			_note("  %s takes %d damage (%d hitpoints left)" % [victim.display_name(), monster.effective_attack_power(), int(bite["hitpoints"])])
+			if not await _after_change(null):
+				return false
+			continue
+		if Ally.is_ally(slot):
+			var ally := _runtime.ally_at(slot)
+			var ally_damage: int = monster.effective_attack_power()
+			var successes := Dice.successes(Dice.roll(ally.defense_dice, _rng), 0, false)
+			var fell := _runtime.attack_ally(ally, ally_damage, successes)
+			_note("  %d damage, %d blocked: %s %s" % [ally_damage, successes, ally.ally_name, "is DEFEATED" if fell else "holds out"])
+			if fell:
+				await _runtime.run_ally_effects(ally)
+				if not await _after_change(await _runtime.fire_event(MissionRuntime.EVENT_ALLY_DEFEATED)):
+					return false
+			continue
 		if use_dice:
 			var damage: int = monster.effective_attack_power()
 			if damage <= 0:
@@ -628,6 +670,8 @@ func _random_die() -> int:
 
 
 func _attack_roll(slot: int) -> int:
+	if Ally.is_ally(slot):
+		return Dice.successes(Dice.roll(_runtime.ally_at(slot).attack_dice, _rng), 0, false)
 	return Dice.successes(Dice.roll([HeroCatalog.HERO_ATTACK_DIE[slot]], _rng), _attack_bonus(), use_advantage)
 
 
@@ -923,7 +967,7 @@ func _place_heroes() -> bool:
 	var starts: Array[Vector3i] = []
 	for cell in cells:
 		starts.append(Vector3i(cell.x - 1, cell.y, cell.z - 1))
-	for slot in roster:
+	for slot in roster + _runtime.ally_slots():
 		var taken := _runtime.occupied_squares()
 		for square in starts:
 			if not taken.has(square) and MonsterMovement.can_place(board, square, 1, taken):
@@ -962,42 +1006,53 @@ func _start_cells_on_floor_of(table_id: String) -> Array[Vector3i]:
 ## yet first, the nearest of those most of the time), walks there and does it.
 func _walk_phase() -> bool:
 	for slot in roster:
-		await breathe()
-		if is_cancelled():
+		if not await _walk_turn(slot, 2):
 			return false
-		if not _runtime.hero_positions.has(slot):
+	for slot in _runtime.ally_slots():  # an ally: one move and one action
+		if not await _walk_turn(slot, 1):
+			return false
+	return true
+
+
+func _walk_turn(slot: int, action_count: int) -> bool:
+	await breathe()
+	if is_cancelled():
+		return false
+	if not _runtime.hero_positions.has(slot):
+		return true
+	var free_move := true
+	var actions := action_count
+	var goal: Dictionary = {}
+	var guard := 0
+	while guard < 12:
+		guard += 1
+		if not _runtime.hero_positions.has(slot):  # e.g. the table switched and there was no square left for this hero
+			break
+		if goal.is_empty() or not _goal_valid(goal):
+			goal = _choose_goal(slot)
+			if goal.is_empty():
+				break
+		var spots := _goal_squares(slot, goal)
+		if spots.has(_runtime.hero_positions[slot]):
+			if actions == 0:
+				break
+			actions -= 1
+			if not await _perform(goal):
+				return false
+			goal = {}
 			continue
-		var free_move := true
-		var actions := 2
-		var goal: Dictionary = {}
-		var guard := 0
-		while guard < 12:
-			guard += 1
-			if not _runtime.hero_positions.has(slot):  # e.g. the table switched and there was no square left for this hero
-				break
-			if goal.is_empty() or not _goal_valid(goal):
-				goal = _choose_goal(slot)
-				if goal.is_empty():
-					break
-			var spots := _goal_squares(slot, goal)
-			if spots.has(_runtime.hero_positions[slot]):
-				if actions == 0:
-					break
-				actions -= 1
-				if not await _perform(goal):
-					return false
-				goal = {}
-				continue
-			if not free_move and actions == 0:
-				break
-			if not _walk_towards(slot, spots):
-				_unreachable(goal["key"])
-				goal = {}
-				continue
-			if free_move:
-				free_move = false
-			else:
-				actions -= 1
+		if not free_move and actions == 0:
+			break
+		if not _walk_towards(slot, spots):
+			if Ally.is_ally(slot):
+				break  # it cannot move, or not that far
+			_unreachable(goal["key"])
+			goal = {}
+			continue
+		if free_move:
+			free_move = false
+		else:
+			actions -= 1
 	return true
 
 
@@ -1014,15 +1069,19 @@ func _goal_valid(goal: Dictionary) -> bool:
 func _choose_goal(slot: int) -> Dictionary:
 	var paths := _paths(slot)
 	var options: Array[Dictionary] = []
-	for move in _moves():
+	var ally := _runtime.ally_at(slot)
+	for move in _moves(slot):
 		if move.has("action") and not (move["action"] as PropAction).allows_hero(slot):
+			continue
+		if ally != null and not (ally.may_attack() if move.has("monster") else ally.may_interact()):
 			continue
 		var cost := FAR_COST
 		for square in _goal_squares(slot, move):
 			if paths.has(square):
 				cost = mini(cost, int(paths[square]["cost"]))
 		if cost == FAR_COST:
-			_unreachable(move["key"])
+			if ally == null:
+				_unreachable(move["key"])
 			continue
 		move["hero"] = slot
 		move["cost"] = cost
@@ -1113,7 +1172,7 @@ func _goal_squares(slot: int, move: Dictionary) -> Dictionary:
 		if not monster.placed:
 			return {_runtime.hero_positions.get(slot, Vector3i.ZERO): true}  # not on the board: attackable from anywhere
 		targets = MonsterMovement.block(monster.position, monster.size)
-		reach = int(_hero_range.get(slot, 1))
+		reach = _runtime.ally_at(slot).attack_squares() if Ally.is_ally(slot) else int(_hero_range.get(slot, 1))
 	else:
 		var entry: InteractableEntry = move["entry"]
 		for cell in MissionSight.cells_of(entry):
@@ -1195,7 +1254,7 @@ func _walk_towards(slot: int, spots: Dictionary) -> bool:
 		route.push_front(paths[route[0]]["from"])
 	var end := route[0]
 	for square in route:
-		if int(paths[square]["cost"]) > HeroCatalog.HERO_MOVEMENT[slot]:
+		if int(paths[square]["cost"]) > (_runtime.ally_at(slot).speed() if Ally.is_ally(slot) else HeroCatalog.HERO_MOVEMENT[slot]):
 			break
 		end = square
 	if end == route[0]:

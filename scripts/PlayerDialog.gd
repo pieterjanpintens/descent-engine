@@ -302,9 +302,13 @@ func ask_monster_attack(cfg: Dictionary) -> int:
 	_turn_view.set_blocking(dim)
 	_turn_view.visible = true
 	_buttons = [_turn_view.continue_button, _turn_view.interrupt_button]
+	_buttons.append_array(_turn_view.ally_buttons)
 	var saved_hint := _hint_label
 	_hint_label = _turn_view.hint_label
-	_set_voice_context("choice", ["Continue", "Interrupt"])
+	var spoken: Array[String] = ["Continue", "Interrupt"]
+	for ally_name in cfg.get("allies", []):
+		spoken.append(str(ally_name))
+	_set_voice_context("choice", spoken)
 	visible = true
 	var result: int = await _closed
 	visible = false
@@ -322,6 +326,7 @@ func _ensure_turn_view() -> void:
 	add_child(_turn_view)
 	_turn_view.continue_button.pressed.connect(_on_button_pressed.bind(0))
 	_turn_view.interrupt_button.pressed.connect(_on_button_pressed.bind(1))
+	_turn_view.ally_chosen.connect(func(index: int): _on_button_pressed(2 + index))
 
 
 ## True while a monster's turn screen (ask_monster_attack()) is on screen.

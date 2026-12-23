@@ -184,7 +184,7 @@ func _on_monster_defeated(monster: RuntimeMonster) -> void:
 	var templates := runtime.mission.collect_monster_templates()
 	for index in templates.size():
 		var template := templates[index]
-		if template.folder == monster.folder and template.defeat_effects.is_empty() and not template.bot_focus and monster.size < 2 \
+		if template.folder == monster.folder and template.own_effects().is_empty() and not template.bot_focus and monster.size < 2 \
 				and template.all_names().any(monster.is_named):
 			fallen = index
 			return
@@ -767,7 +767,7 @@ func _reinforcement(spawn_id: String, count: int = 1) -> Effect:
 	effect.random_spawn_count = str(count)
 	var named: Array[MonsterTemplate] = []
 	for template in runtime.mission.collect_monster_templates():
-		if not template.defeat_effects.is_empty() or template.bot_focus \
+		if not template.own_effects().is_empty() or template.bot_focus \
 				or float(MonsterDisplay.find_monster(template.folder).get("size_units", 1.0)) >= 2.0:
 			continue
 		if template.custom_name == "":
