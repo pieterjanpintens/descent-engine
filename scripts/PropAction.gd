@@ -72,6 +72,12 @@ var description: String:
 @export var heroes: Array[int] = []
 
 
+## Allied characters (Ally) may use this action too; off = heroes only.
+@export var allies: bool = false
+
+
 func allows_hero(hero_slot: int) -> bool:
+	if Ally.is_ally(hero_slot):
+		return allies
 	return heroes.is_empty() or hero_slot < 0 or heroes.has(hero_slot)
 @export var effects: Array[Effect] = []

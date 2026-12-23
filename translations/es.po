@@ -3375,6 +3375,105 @@ msgstr "El último monstruo corriente derrotado vuelve en una zona de aparición
 msgid "The overlord takes a new hand of cards."
 msgstr "El señor supremo toma una nueva mano de cartas."
 
+msgid "%d damage per success"
+msgstr "%d de daño por éxito"
+
+msgid "%s attacks %s (%d damage per success)\n"
+msgstr "%s ataca a %s (%d de daño por éxito)\n"
+
+msgid "%s attacks %s for %d damage.\n%s defends with %s. How many successes?"
+msgstr "%s ataca a %s con %d de daño.\n%s se defiende con %s. ¿Cuántos éxitos?"
+
+msgid "%s cannot attack."
+msgstr "%s no puede atacar."
+
+msgid "%s is defeated"
+msgstr "%s ha sido derrotado"
+
+msgid "%s is defeated!"
+msgstr "¡%s ha sido derrotado!"
+
+msgid "%s is no longer with you. Take the figure off the board."
+msgstr "%s ya no está con vosotros. Retirad la figura del tablero."
+
+msgid "%s joins you!"
+msgstr "¡%s se une a vosotros!"
+
+msgid "%s joins you."
+msgstr "%s se une a vosotros."
+
+msgid "%s rolls: %s"
+msgstr "%s tira: %s"
+
+msgid "%s withstands the attack."
+msgstr "%s resiste el ataque."
+
+msgid "(An ally rolls two black dice.)"
+msgstr "(Un aliado tira dos dados negros.)"
+
+msgid "Ally"
+msgstr "Aliado"
+
+msgid "An ally is defeated"
+msgstr "Un aliado es derrotado"
+
+msgid "an interaction token"
+msgstr "una ficha de interacción"
+
+msgid "Attacks: %s."
+msgstr "Ataca: %s."
+
+msgid "Black"
+msgstr "Negro"
+
+msgid "Blue"
+msgstr "Azul"
+
+msgid "Can interact with some objects."
+msgstr "Puede interactuar con algunos objetos."
+
+msgid "Cannot attack."
+msgstr "No puede atacar."
+
+msgid "Cannot interact."
+msgstr "No puede interactuar."
+
+msgid "Cannot move."
+msgstr "No puede moverse."
+
+msgid "Defeated: it cannot do anything."
+msgstr "Derrotado: no puede hacer nada."
+
+msgid "Monsters attack it like a hero. Health %d, defense %s."
+msgstr "Los monstruos lo atacan como a un héroe. Salud %d, defensa %s."
+
+msgid "Monsters attack it only when they cannot attack a hero. Health %d, defense %s."
+msgstr "Los monstruos solo lo atacan cuando no pueden atacar a un héroe. Salud %d, defensa %s."
+
+msgid "Monsters leave it alone."
+msgstr "Los monstruos lo dejan en paz."
+
+msgid "Moves up to %d squares."
+msgstr "Se mueve hasta %d casillas."
+
+msgid "No hero can be attacked? Then attack:"
+msgstr "¿No se puede atacar a ningún héroe? Entonces ataca a:"
+
+msgid "Put it next to a hero."
+msgstr "Colocadlo junto a un héroe."
+
+msgid "Put it on any of the highlighted squares."
+msgstr "Colocadlo en cualquiera de las casillas resaltadas."
+
+msgid "Put it where %s stood."
+msgstr "Colocadlo donde estaba %s."
+
+msgid "Take %s off the board."
+msgstr "Retirad %s del tablero."
+
+msgid "Use %s for it."
+msgstr "Usad %s para representarlo."
+
 msgid " (%d for %d player)"
 msgid_plural " (%d for %d players)"
 msgstr[0] " (%d para %d jugador)"

@@ -25,6 +25,14 @@ var campaign_variables: Array[MissionVariable] = []
 var allowed_effect_types: Array[int] = []
 ## True where the effect belongs to a prop's action (PropActionsDialog): the object pickers then start with "Self".
 var allow_self := false
+## What "Self" is for the rows being built: nothing, the prop whose action it is (allow_self), or the monster whose own list it is (its defeat /
+## health lists). -1 = by allow_self. Nested editors (Test, If / Else, answers, encounters) take it over from the effect they were opened for
+## (_self_of), so a row deep inside a monster's list still offers the monster.
+enum SelfKind { NONE, OBJECT, MONSTER }
+var _self_override := -1
+var _self_of: Dictionary = {}  # Effect -> SelfKind of the list it sits in
+var _encounter_self := -1
+var _ally_dialogs: Array[AllyDialog] = []
 ## Campaign mode (the campaign editor): "New variable…" adds to this list (the campaign's own `variables`) instead of the
 ## mission's, and `variables_changed` (if set) is called afterwards so the owner can rebuild its other pickers.
 var campaign_mode := false
@@ -50,6 +58,60 @@ func setup(p_host: Node, p_commit: Callable) -> void:
 	_build_message_variables_editor()
 
 
+## For windows of their own that belong to this editor (AllyDialog).
+func commit(label: String, mutate: Callable) -> void:
+	_commit_field(label, mutate)
+
+
+func _self_kind() -> int:
+	return _self_override if _self_override >= 0 else (SelfKind.OBJECT if allow_self else SelfKind.NONE)
+
+
+## Runs `build` with "Self" meaning `kind` for the rows it makes.
+func _with_self(kind: int, build: Callable) -> void:
+	var before := _self_override
+	_self_override = kind
+	build.call()
+	_self_override = before
+
+
+func build_effect_row_for(kind: int, effects_list: Array[Effect], effect: Effect, on_changed: Callable) -> Control:
+	var before := _self_override
+	_self_override = kind
+	var row := build_effect_row(effects_list, effect, on_changed)
+	_self_override = before
+	return row
+
+
+func open_ally_dialog(effect: Effect, after: Callable) -> void:
+	var window := AllyDialog.new()
+	window.visible = false
+	host.add_child(window)
+	_ally_dialogs.append(window)
+	window.tree_exited.connect(func(): _ally_dialogs.erase(window))
+	window.open(self, effect, after)
+
+
+## A new Add Ally starts with "Remove Ally" as what happens when it is defeated.
+static func _new_ally(effect: Effect) -> Ally:
+	var ally := Ally.new()
+	if effect.type == Effect.Type.ADD_ALLY:
+		var leave := Effect.new()
+		leave.type = Effect.Type.REMOVE_ALLY
+		leave.ally_name = effect.ally_name
+		ally.defeat_effects.append(leave)
+	return ally
+
+
+## The names of the allies this mission adds somewhere.
+func _ally_names() -> Array[String]:
+	var names: Array[String] = []
+	for effect in mission.all_effects():
+		if effect.type == Effect.Type.ADD_ALLY and effect.ally_name != "" and not names.has(effect.ally_name):
+			names.append(effect.ally_name)
+	return names
+
+
 func _commit_field(label: String, mutate: Callable) -> void:
 	_commit.call(label, mutate)
 
@@ -60,6 +122,10 @@ func hide_nested() -> void:
 	for window: Window in [_test_editor, _effect_conditions_editor, _message_variables_editor, _spawn_monsters_editor, _loot_editor, _defeat_editor, _surprise_editor, _question_editor, _branch_editor, _encounter_window]:
 		if window != null:
 			window.hide()
+	for window: AllyDialog in _ally_dialogs.duplicate():
+		window.queue_free()
+	_ally_dialogs.clear()
+	_self_of.clear()
 	_branch_stack.clear()
 
 
@@ -376,6 +442,8 @@ func build_condition_row(conditions_list: Array[Condition], condition: Condition
 ## the RUN_TEST widget group below and _open_test_editor()).
 func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: Callable) -> Control:
 	var row := HFlowContainer.new()  # wraps when the editor is narrow
+	var self_kind := _self_kind()
+	_self_of[effect] = self_kind
 
 	var type_option := OptionButton.new()
 	for entry in [["Set Variable", Effect.Type.SET_VARIABLE], ["Show Stage", Effect.Type.SHOW_STAGE], ["Remove Object", Effect.Type.REMOVE_OBJECT],
@@ -383,7 +451,8 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 			["Math", Effect.Type.MATH], ["Spawn Monsters", Effect.Type.SPAWN_MONSTERS], ["Spawn Random Monsters", Effect.Type.SPAWN_RANDOM_MONSTERS], ["Loot", Effect.Type.LOOT],
 			["Show Object", Effect.Type.SHOW_OBJECT], ["Hide Object", Effect.Type.HIDE_OBJECT], ["Wake Monsters", Effect.Type.WAKE_MONSTERS], ["Ask Question", Effect.Type.ASK_QUESTION], ["If / Else", Effect.Type.IF_ELSE], ["Repeat", Effect.Type.REPEAT], ["Switch Table", Effect.Type.SWITCH_TABLE], ["Highlight Area", Effect.Type.HIGHLIGHT_AREA],
 			["Condition on Monsters", Effect.Type.CONDITION_MONSTERS], ["Damage Monsters", Effect.Type.DAMAGE_MONSTERS], ["Monster Boon", Effect.Type.MONSTER_BOON], ["Monster Target", Effect.Type.MONSTER_TARGET], ["Move Monsters", Effect.Type.MOVE_MONSTERS],
-			["Move Floor Tile", Effect.Type.MOVE_FLOOR_TILE], ["Monster Escapes", Effect.Type.MONSTER_ESCAPES], ["Encounter", Effect.Type.ENCOUNTER], ["Overlord Cards", Effect.Type.OVERLORD_CARDS], ["Overlord Plays a Card", Effect.Type.OVERLORD_PLAY], ["Overlord New Hand", Effect.Type.OVERLORD_NEW_HAND]]:
+			["Move Floor Tile", Effect.Type.MOVE_FLOOR_TILE], ["Monster Escapes", Effect.Type.MONSTER_ESCAPES], ["Encounter", Effect.Type.ENCOUNTER], ["Overlord Cards", Effect.Type.OVERLORD_CARDS], ["Overlord Plays a Card", Effect.Type.OVERLORD_PLAY], ["Overlord New Hand", Effect.Type.OVERLORD_NEW_HAND],
+			["Add Ally", Effect.Type.ADD_ALLY], ["Change Ally", Effect.Type.CHANGE_ALLY], ["Remove Ally", Effect.Type.REMOVE_ALLY]]:
 		if entry[1] == Effect.Type.MONSTER_ESCAPES and not is_same(effects_list, _defeat_list) and effect.type != entry[1]:
 			continue  # only a monster's own "When defeated" list can use it
 		if allowed_effect_types.is_empty() or allowed_effect_types.has(entry[1]):
@@ -431,8 +500,8 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 	## since groups are already uniquely named.
 	var object_option := OptionButton.new()
 	var object_ids: Array[String] = []
-	if allow_self:
-		object_option.add_item("Self (this object)")
+	if self_kind != SelfKind.NONE:
+		object_option.add_item("Self (this object)" if self_kind == SelfKind.OBJECT else "Self (this monster)")
 		object_ids.append(Effect.SELF_ID)
 	var removable_nodes: Array = []
 	removable_nodes.append_array(mission.interactables)
@@ -637,7 +706,7 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 	## MOVE_OBJECT_BY - the same "Move by" fields for a prop or a hazard.
 	var move_by_option := OptionButton.new()
 	var move_by_ids: Array[String] = []
-	if allow_self:
+	if self_kind == SelfKind.OBJECT:
 		move_by_option.add_item("Self (this object)")
 		move_by_ids.append(Effect.SELF_ID)
 	var movable_nodes: Array = []
@@ -721,6 +790,9 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 	## (blank = "<hero>: place your figure on one of the highlighted squares.", {hero} = the acting hero).
 	var highlight_option := OptionButton.new()
 	var highlight_ids: Array[String] = []
+	if self_kind != SelfKind.NONE:  # Add Ally only
+		highlight_option.add_item("Where this object stands" if self_kind == SelfKind.OBJECT else "Where this monster stands")
+		highlight_ids.append(Effect.SELF_ID)
 	for highlight_index in mission.highlight_areas.size():
 		var candidate_area: HighlightArea = mission.highlight_areas[highlight_index]
 		var area_label := candidate_area.reference_name if candidate_area.reference_name != "" else "Highlight Area %d" % (highlight_index + 1)
@@ -733,6 +805,57 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 			_commit_field("Edit effect highlight area", func(): effect.target_object_id = highlight_ids[index])
 	)
 	row.add_child(highlight_option)
+
+	## ADD_ALLY / CHANGE_ALLY / REMOVE_ALLY - the name is the key; what the ally can do has its own window (AllyDialog).
+	var ally_name_edit := LineEdit.new()
+	ally_name_edit.placeholder_text = "Name of the ally"
+	ally_name_edit.custom_minimum_size.x = 150
+	ally_name_edit.text = effect.ally_name
+	ally_name_edit.tooltip_text = "The same in every language. Change Ally and Remove Ally find the ally by it, and [%s]…[/%s] speaks with its voice." % ["Name", "Name"]
+	var commit_ally_name := func(_text: String = ""):
+		var typed := ally_name_edit.text.strip_edges()
+		if typed == effect.ally_name:
+			return
+		_commit_field("Edit ally name", func():
+			if effect.ally != null:
+				for own in effect.ally.defeat_effects:
+					if own.type == Effect.Type.REMOVE_ALLY and own.ally_name == effect.ally_name:
+						own.ally_name = typed
+			effect.ally_name = typed)
+	ally_name_edit.text_submitted.connect(commit_ally_name)
+	ally_name_edit.focus_exited.connect(commit_ally_name)
+	row.add_child(ally_name_edit)
+	var ally_option := OptionButton.new()
+	ally_option.tooltip_text = "Which ally (the names used by the mission's Add Ally effects)"
+	var ally_names := _ally_names()
+	if effect.ally_name != "" and not ally_names.has(effect.ally_name):
+		ally_names.append(effect.ally_name)
+	for ally_name in ally_names:
+		ally_option.add_item(ally_name)
+	ally_option.select(ally_names.find(effect.ally_name))
+	ally_option.item_selected.connect(func(index: int): _commit_field("Edit effect ally", func(): effect.ally_name = ally_names[index]))
+	row.add_child(ally_option)
+	var ally_button := Button.new()
+	var refresh_ally_button := func():
+		var can: Array[String] = []
+		if effect.ally != null:
+			for part in [[Ally.MOVE, effect.ally.can_move, "move"], [Ally.ATTACK, effect.ally.can_attack, "attack"], [Ally.INTERACT, effect.ally.can_interact, "interact"], [Ally.TARGET, effect.ally.targeting != Ally.Targeting.NEVER, "be attacked"]]:
+				if effect.type == Effect.Type.ADD_ALLY:
+					if part[1]:
+						can.append(part[2])
+				elif effect.ally.changes.has(part[0]):
+					can.append(("can " if part[1] else "cannot ") + str(part[2]))
+		if effect.type == Effect.Type.ADD_ALLY:
+			ally_button.text = "Ally… (can %s)" % ", ".join(can) if not can.is_empty() else "Ally… (can do nothing)"
+		else:
+			ally_button.text = "Change… (%s)" % ", ".join(can) if not can.is_empty() else "Change… (nothing yet)"
+	refresh_ally_button.call()
+	ally_button.pressed.connect(func():
+		commit_ally_name.call()
+		if effect.ally == null:
+			_commit_field("Edit ally", func(): effect.ally = _new_ally(effect))
+		open_ally_dialog(effect, refresh_ally_button))
+	row.add_child(ally_button)
 
 	var spawn_monsters_button := Button.new()
 	spawn_monsters_button.tooltip_text = "Which monsters spawn, in tile order (first = tile 1): this effect's own list, or a named group several effects can share"
@@ -782,6 +905,9 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 	which_option.tooltip_text = "Which monsters can be picked: all of them, one monster group, those spawned at one spawn area, one type, or one name"
 	var which_targets: Array = [["", ""]]  # [kind, id] per entry; "" = any monster
 	which_option.add_item("Any monster")
+	if self_kind == SelfKind.MONSTER:
+		which_option.add_item("Self (this monster)")
+		which_targets.append(["area", Effect.SELF_ID])
 	for which_group in mission.monster_groups:
 		which_option.add_item("Group: %s" % which_group.display_name())
 		which_targets.append(["group", which_group.id])
@@ -1037,7 +1163,16 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 		count_label.visible = type != Effect.Type.MONSTER_TARGET
 		monster_count_edit.visible = type != Effect.Type.MONSTER_TARGET
 		wake_option.visible = type == Effect.Type.WAKE_MONSTERS
-		highlight_option.visible = type == Effect.Type.HIGHLIGHT_AREA
+		highlight_option.visible = type == Effect.Type.HIGHLIGHT_AREA or type == Effect.Type.ADD_ALLY
+		if self_kind != SelfKind.NONE:
+			highlight_option.set_item_disabled(0, type != Effect.Type.ADD_ALLY)
+		highlight_option.select(highlight_ids.find(effect.target_object_id))
+		if self_kind == SelfKind.MONSTER:
+			object_option.set_item_disabled(0, type != Effect.Type.REMOVE_OBJECT)  # a monster can only be taken off the board
+		ally_name_edit.visible = type == Effect.Type.ADD_ALLY
+		ally_option.visible = type == Effect.Type.CHANGE_ALLY or type == Effect.Type.REMOVE_ALLY
+		ally_button.visible = type == Effect.Type.ADD_ALLY or type == Effect.Type.CHANGE_ALLY
+		refresh_ally_button.call()
 		var_option.visible = type == Effect.Type.SET_VARIABLE or type == Effect.Type.MATH
 		value_editor.visible = type == Effect.Type.SET_VARIABLE
 		group_option.visible = type == Effect.Type.SHOW_STAGE
@@ -1063,7 +1198,10 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 	update_visibility.call()
 	type_option.item_selected.connect(func(_index):
 		var new_type: int = type_option.get_selected_id()
-		_commit_field("Edit effect type", func(): effect.type = new_type)
+		_commit_field("Edit effect type", func():
+			effect.type = new_type
+			if effect.ally == null and (new_type == Effect.Type.ADD_ALLY or new_type == Effect.Type.CHANGE_ALLY):
+				effect.ally = _new_ally(effect))
 		if new_type == Effect.Type.MOVE_OBJECT_BY and effect.move_offset == Vector3i(0, 1, 0):
 			offset_spins[0].value = 1  # a lift's "one level up" makes no sense for a prop: start at one square along X
 			offset_spins[1].value = 0
@@ -1255,6 +1393,10 @@ func _build_test_editor() -> void:
 
 
 func _open_test_editor(effect: Effect) -> void:
+	_with_self(_self_of.get(effect, -1), _fill_test_editor.bind(effect))
+
+
+func _fill_test_editor(effect: Effect) -> void:
 	for child in _test_editor_container.get_children():
 		child.queue_free()
 
@@ -1547,6 +1689,7 @@ func _open_monster_properties(template: MonsterTemplate, refresh: Callable) -> v
 	_monster_properties_dialog.commit_field = _commit_field
 	_monster_properties_dialog.on_changed = refresh
 	_monster_properties_dialog.edit_defeat_effects = _open_defeat_editor
+	_monster_properties_dialog.edit_hurt_effects = _open_hurt_editor
 	_monster_properties_dialog.edit_level_formula = func(t: MonsterTemplate, after: Callable):
 		if _level_formula_dialog == null:
 			_level_formula_dialog = LevelFormulaDialog.new()
@@ -1570,10 +1713,18 @@ var _defeat_list: Array[Effect] = []
 
 
 func _open_defeat_editor(template: MonsterTemplate, after: Callable) -> void:
+	_with_self(SelfKind.MONSTER, _fill_defeat_editor.bind(template, after, false))
+
+
+## The same window for what happens when the monster's health drops below a value (MonsterTemplate.hurt_effects).
+func _open_hurt_editor(template: MonsterTemplate, after: Callable) -> void:
+	_with_self(SelfKind.MONSTER, _fill_defeat_editor.bind(template, after, true))
+
+
+func _fill_defeat_editor(template: MonsterTemplate, after: Callable, hurt: bool) -> void:
 	if _defeat_editor == null:
 		_defeat_editor = Window.new()
-		_defeat_editor.title = "When defeated"
-		_defeat_editor.size = Vector2i(460, 420)
+		_defeat_editor.size = Vector2i(680, 480)
 		_defeat_editor.close_requested.connect(_defeat_editor.hide)
 		_defeat_editor.visible = false
 		host.add_child(_defeat_editor)
@@ -1590,25 +1741,66 @@ func _open_defeat_editor(template: MonsterTemplate, after: Callable) -> void:
 	for child in _defeat_editor_container.get_children():
 		_defeat_editor_container.remove_child(child)
 		child.queue_free()
-	var hint := _label("Applied when this monster is defeated, then the mission objectives are checked. For a \"defeat the captain\" objective: set a variable here (captain_dead = true) and use it in the objective's conditions; count kills with Math (kills + 1).")
+	_defeat_editor.title = "When its health drops" if hurt else "When defeated"
+	if hurt:
+		_add_hurt_settings(template, after)
+	var hint := _label("Applied once, the first time its health is lower than this. \"Self\" is this monster: Remove Object on Self takes it off the board (no loot, it is not defeated), and Add Ally can put an ally where it stands." if hurt
+			else "Applied when this monster is defeated, then the mission objectives are checked. For a \"defeat the captain\" objective: set a variable here (captain_dead = true) and use it in the objective's conditions; count kills with Math (kills + 1).")
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD
 	hint.custom_minimum_size.x = 420
 	_defeat_editor_container.add_child(hint)
 	var rebuild := func():
 		after.call()
-		_open_defeat_editor(template, after)
+		if hurt:
+			_open_hurt_editor(template, after)
+		else:
+			_open_defeat_editor(template, after)
 	_defeat_list = template.defeat_effects
-	for effect in template.defeat_effects:
-		_defeat_editor_container.add_child(build_effect_row(template.defeat_effects, effect, rebuild))
+	var list: Array[Effect] = template.hurt_effects if hurt else template.defeat_effects
+	for effect in list:
+		_defeat_editor_container.add_child(build_effect_row(list, effect, rebuild))
 	var add_button := Button.new()
 	add_button.text = "Add Effect"
 	add_button.pressed.connect(func():
 		var new_effect := Effect.new()
-		_commit_field("Add monster defeat effect", func(): template.defeat_effects.append(new_effect))
+		_commit_field("Add monster health effect" if hurt else "Add monster defeat effect", func(): list.append(new_effect))
 		rebuild.call()
 	)
 	_defeat_editor_container.add_child(add_button)
-	_defeat_editor.popup_centered()
+	if not _defeat_editor.visible:
+		_defeat_editor.popup_centered()
+
+
+## "Below [50] [% of its full health]" and whether one big hit may skip it.
+func _add_hurt_settings(template: MonsterTemplate, after: Callable) -> void:
+	var line := HBoxContainer.new()
+	line.add_child(_label("Below"))
+	var spin := SpinBox.new()
+	spin.min_value = 1
+	spin.max_value = 99 if template.hurt_percent else 9999
+	spin.value = template.hurt_below
+	spin.value_changed.connect(func(value: float):
+		_commit_field("Edit monster health value", func(): template.hurt_below = int(value))
+		after.call())
+	line.add_child(spin)
+	var unit := OptionButton.new()
+	unit.add_item("% of its full health")
+	unit.add_item("hitpoints")
+	unit.select(0 if template.hurt_percent else 1)
+	unit.item_selected.connect(func(index: int):
+		_commit_field("Edit monster health value", func():
+			template.hurt_percent = index == 0
+			if template.hurt_percent:
+				template.hurt_below = mini(template.hurt_below, 99))
+		spin.max_value = 9999 if index == 1 else 99
+		after.call())
+	line.add_child(unit)
+	_defeat_editor_container.add_child(line)
+	var survives := CheckBox.new()
+	survives.text = "One big hit cannot skip this (it stays alive with 1 hitpoint until then)"
+	survives.button_pressed = template.hurt_survives
+	survives.toggled.connect(func(on: bool): _commit_field("Edit monster health trigger", func(): template.hurt_survives = on))
+	_defeat_editor_container.add_child(survives)
 
 
 ## ---- Nested "edit one SPAWN_MONSTERS effect's monster list" dialog ----
@@ -1890,6 +2082,10 @@ static func _to_yes_no(effect: Effect) -> void:
 
 
 func _open_question_editor(effect: Effect) -> void:
+	_with_self(_self_of.get(effect, -1), _fill_question_editor.bind(effect))
+
+
+func _fill_question_editor(effect: Effect) -> void:
 	if _question_editor == null:
 		_question_editor = Window.new()
 		_question_editor.title = "Question answers"
@@ -2067,6 +2263,7 @@ func _open_encounter_editor(effect: Effect, after: Callable) -> void:
 			if not _encounter_window.visible and _encounter_after.is_valid():
 				_encounter_after.call())
 	_encounter_after = after
+	_encounter_self = _self_of.get(effect, -1)
 	_encounter_window.commit = _commit
 	_encounter_window.characters = _characters()
 	_encounter_window.context_name = _mission_name()
@@ -2092,7 +2289,7 @@ func _encounter_effects_section(heading: String, effects: Array[Effect], parent:
 	if heading != "":
 		parent.add_child(_label(heading))
 	for effect in effects:
-		parent.add_child(build_effect_row(effects, effect, rebuild))
+		parent.add_child(build_effect_row_for(_encounter_self, effects, effect, rebuild))
 	var add := Button.new()
 	add.text = "Add effect"
 	add.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -2117,6 +2314,10 @@ enum BranchOpen { FRESH, NESTED, REFRESH }
 ## `mode`: FRESH = opened from a row outside the window (clears the way back), NESTED = from a row inside it (the effect shown now becomes the
 ## way back), REFRESH = the same effect again after an edit.
 func _open_branch_editor(effect: Effect, after: Callable = Callable(), mode: int = BranchOpen.FRESH) -> void:
+	_with_self(_self_of.get(effect, -1), _fill_branch_editor.bind(effect, after, mode))
+
+
+func _fill_branch_editor(effect: Effect, after: Callable, mode: int) -> void:
 	if mode == BranchOpen.FRESH:
 		_branch_stack.clear()
 	elif mode == BranchOpen.NESTED and _branch_effect != null:

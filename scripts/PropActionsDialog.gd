@@ -234,6 +234,12 @@ func _build_action_block(action: PropAction) -> Control:
 			)
 		)
 		heroes_row.add_child(hero_check)
+	var allies_check := CheckBox.new()
+	allies_check.text = "Allies may do this too"
+	allies_check.tooltip_text = "Allied characters (Add Ally) that can interact are offered this action as well. Off: heroes only."
+	allies_check.button_pressed = action.allies
+	allies_check.toggled.connect(func(pressed: bool): _commit_field("Edit action allies", func(): action.allies = pressed))
+	box.add_child(allies_check)
 
 	box.add_child(HSeparator.new())
 	var conditions_label := Label.new()

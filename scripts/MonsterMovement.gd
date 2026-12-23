@@ -699,6 +699,19 @@ static func nearest_monster(board: Dictionary, position: Vector3i, size: int, ot
 	return nearest
 
 
+## plan() with allied characters on the board (Ally): `companions` {slot: square} are attacked only when no hero of `heroes` can be this
+## activation; `in_the_way` are never attacked. All of them block the way and impede like a hero.
+static func plan_with_companions(board: Dictionary, monster: RuntimeMonster, position: Vector3i, size: int, heroes: Dictionary, companions: Dictionary, in_the_way: Dictionary, others: Array, context: Dictionary = {}, rng: RandomNumberGenerator = null, stats: Dictionary = {}) -> Dictionary:
+	var own := context.duplicate()
+	own["blocking"] = companions.values() + in_the_way.values()
+	var result := plan(board, monster, position, size, heroes, others, own, rng, stats)
+	if companions.is_empty() or result["attack"]:
+		return result
+	own["blocking"] = heroes.values() + in_the_way.values()
+	var second := plan(board, monster, position, size, companions, others, own, rng, stats)
+	return second if second["attack"] or heroes.is_empty() else result
+
+
 # ---------------------------------------------------------------- one activation
 
 ## What `monster` (on `position`, covering `size` x `size` squares) does in its activation.
@@ -717,6 +730,8 @@ static func plan(board: Dictionary, monster: RuntimeMonster, position: Vector3i,
 	var hero_squares: Dictionary = {}
 	for slot: int in heroes:
 		hero_squares[heroes[slot]] = slot
+	for square: Vector3i in context.get("blocking", []):  # allies that are not a target now
+		hero_squares[square] = -1
 	var monster_squares: Dictionary = {}
 	for other: Dictionary in others:
 		for square in block(other["square"], int(other.get("size", 1))):

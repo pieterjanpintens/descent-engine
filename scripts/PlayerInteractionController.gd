@@ -45,6 +45,8 @@ signal game_over_requested(objective: MissionObjective)
 ## label even when game_over_requested above doesn't fire. See
 ## MissionRuntime.get_current_objective_descriptions().
 signal objectives_progressed
+## The small portrait of an allied character was clicked (not dragged): MissionPlayer shows what the ally can do.
+signal ally_clicked(slot: int)
 
 @export var layered_map: LayeredMap
 @export var camera: Camera3D  ## leave unset to auto-grab the viewport's active camera
@@ -71,6 +73,7 @@ var position_board: PositionBoard
 ## {hero slot index: Array[Weapon]}, set by MissionPlayer after embark.
 var hero_weapons: Dictionary = {}
 
+const ALLY_PORTRAIT_SIZE := 62.0  ## allies are less prominent than the heroes
 const PORTRAIT_SIZE := 96.0  ## was 56 - too small to read once these became real portrait images rather than a flat colour swatch; matches EmbarkDialog's own portrait cell size
 ## Space reserved below the portrait row for the mic status line + CommandInput,
 ## now stacked centered directly underneath it (see VoiceListener.gd's/
@@ -204,6 +207,57 @@ func set_roster(roster: Array[int]) -> void:
 		var portrait := _make_portrait(_roster[dock_position], dock_position)
 		_row.add_child(portrait)
 		_portraits.append(portrait)
+	_heroes = roster.duplicate()
+
+
+var _heroes: Array[int] = []
+
+
+## Shows the allied characters in play as small circles behind the heroes (MissionRuntime.allies_changed). They are dragged like a hero.
+func refresh_allies() -> void:
+	while _portraits.size() > _heroes.size():
+		var old: Control = _portraits.pop_back()
+		_row.remove_child(old)
+		old.queue_free()
+	_roster = _heroes.duplicate()
+	for ally in mission_runtime.allies:
+		_roster.append(ally.slot)
+		var portrait := _make_ally_portrait(ally, _roster.size() - 1)
+		_row.add_child(portrait)
+		_portraits.append(portrait)
+
+
+func _make_ally_portrait(ally: Ally, dock_position: int) -> Control:
+	var portrait := Control.new()
+	portrait.custom_minimum_size = Vector2(ALLY_PORTRAIT_SIZE + 8.0, ALLY_PORTRAIT_SIZE + 10.0)
+	portrait.size_flags_vertical = Control.SIZE_SHRINK_END
+	portrait.mouse_filter = Control.MOUSE_FILTER_STOP
+	portrait.tooltip_text = ally.ally_name + "\n" + ally.summary()
+	var circle := TextureRect.new()
+	circle.texture = ally.portrait()
+	circle.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	circle.stretch_mode = TextureRect.STRETCH_SCALE
+	circle.position = Vector2(4.0, 0.0)
+	circle.size = Vector2(ALLY_PORTRAIT_SIZE, ALLY_PORTRAIT_SIZE)
+	circle.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	circle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if ally.defeated:
+		circle.modulate = Color(0.4, 0.4, 0.45, 0.8)
+	portrait.add_child(circle)
+	var label := Label.new()
+	label.text = ally.ally_name
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.add_theme_font_size_override("font_size", 11)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 5)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.clip_text = true
+	label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait.add_child(label)
+	portrait.gui_input.connect(_on_portrait_gui_input.bind(dock_position))
+	return portrait
 
 
 ## HeroCatalog.slot_portrait() - the shipped dummy placeholder art, or a
@@ -453,6 +507,7 @@ func _update_hover_highlight(screen_pos: Vector2) -> void:
 func _end_drag(screen_pos: Vector2) -> void:
 	var hero_slot: int = _roster[_drag_dock_position]
 	var hero_name := HeroCatalog.slot_name(hero_slot)
+	var clicked := Ally.is_ally(hero_slot) and _portraits[_drag_dock_position].get_global_rect().has_point(screen_pos)
 	var monster_view := _monster_view_active()
 	var card_monster: RuntimeMonster = null if monster_view or monster_sidebar == null else monster_sidebar.monster_at(screen_pos)
 	if card_monster == null and not monster_view and position_board != null:
@@ -470,6 +525,9 @@ func _end_drag(screen_pos: Vector2) -> void:
 	_hovered_entry = null
 	_rebuild_highlight()
 
+	if clicked:
+		ally_clicked.emit(hero_slot)
+		return
 	if monster_view or card_monster != null:
 		if monster == null:
 			print("%s: drag released on no monster" % hero_name)
@@ -509,6 +567,10 @@ func attack(hero_slot: int, monster: RuntimeMonster, weapon_text: String = "", p
 		await dialog.ask_ok(func() -> String:
 			return tr("%s is unaware and cannot be attacked.") % (tr("%s (%s chip)") % [shown_name, MonsterChip.display_name(chip)]))
 		return
+	var ally := mission_runtime.ally_at(hero_slot)
+	if ally != null and not ally.may_attack():
+		await dialog.ask_ok(tr("%s cannot attack.") % ally.ally_name)
+		return
 	visible = false  # hero bar out of the way of the full-screen combat views
 	await _attack(hero_slot, monster, weapon_text, preset_successes)
 	visible = true
@@ -519,7 +581,8 @@ func _attack(hero_slot: int, monster: RuntimeMonster, weapon_text: String, prese
 	var target := tr("%s (%s chip)") % [monster.display_name(), MonsterChip.display_name(monster.chip)]
 	var target_chip: int = monster.chip  # (the chip is freed when the monster is defeated; the quest log text is built afterwards)
 	# One of the hero's two embark weapons (asked only when there is a choice).
-	var weapons: Array = hero_weapons.get(hero_slot, [])
+	var ally := mission_runtime.ally_at(hero_slot)  # an allied character attacks with its own dice and nothing a hero has
+	var weapons: Array = hero_weapons.get(hero_slot, []) if ally == null else [ally.weapon()]
 	var weapon: Weapon = null
 	var weapon_index := 0
 	if weapons.size() == 1:
@@ -593,6 +656,8 @@ func _attack(hero_slot: int, monster: RuntimeMonster, weapon_text: String, prese
 		ability_before = (ability_before + "\n" if ability_before != "" else "") + \
 			tr_n("Fire / barricade: the app adds %d success - do not add it yourself.",
 				"Fire / barricade: the app adds %d successes - do not add them yourself.", position_bonus) % position_bonus
+	if ally != null:
+		ability_before = (ability_before + "\n" if ability_before != "" else "") + tr("%s rolls: %s") % [hero_name, Ally.dice_text(ally.attack_dice)]
 	var cfg := {
 		"ability_text": ability_before,
 		"monster_name": monster.display_name(),
@@ -606,7 +671,7 @@ func _attack(hero_slot: int, monster: RuntimeMonster, weapon_text: String, prese
 		"known_resistances": monster.known_resistances.duplicate(),
 		"immunities": monster.immunities,
 		"known_immunities": monster.known_immunities.duplicate(),
-		"hero_size_units": HeroCatalog.size_units(hero_slot),
+		"hero_size_units": HeroCatalog.size_units(hero_slot) if ally == null else 1.0,
 		"monster_size_units": MonsterDisplay.size_units(monster.folder),
 		"monster_conditions": monster.conditions.duplicate(),
 		"monster_condition_immunities": monster.all_condition_immunities(),
@@ -642,7 +707,8 @@ func _attack(hero_slot: int, monster: RuntimeMonster, weapon_text: String, prese
 	runner.runtime = mission_runtime
 	runner.dialog = dialog
 	runner.hero_name = hero_name
-	runner.hero_slot = hero_slot
+	runner.hero_slot = hero_slot if ally == null else -1  # (no trinkets for an ally)
+	var feat_tracker := self.feat_tracker if ally == null else null
 	var plan: PartEffectRunner.Plan = await runner.plan(weapon, monster, conditions)
 	for kind in plan.conditions:
 		if not conditions.has(kind):
@@ -678,7 +744,8 @@ func _attack(hero_slot: int, monster: RuntimeMonster, weapon_text: String, prese
 
 	var make_text := func() -> String:  # built once per language for the quest log (LogText)
 		var target_text := tr("%s (%s chip)") % [monster.display_name(), MonsterChip.display_name(target_chip)]
-		var text := tr("%s attacks %s\nwith the %s (damage %d)\n") % [hero_name, target_text, r["weapon_name"], r["base_damage"]]
+		var text := tr("%s attacks %s\nwith the %s (damage %d)\n") % [hero_name, target_text, r["weapon_name"], r["base_damage"]] if ally == null \
+				else tr("%s attacks %s (%d damage per success)\n") % [hero_name, target_text, r["base_damage"]]
 		if r["weakness_bonus"] > 0:
 			text += tr("\nWeakness: +%d damage") % r["weakness_bonus"]
 		if r["resistance_penalty"] > 0:
@@ -732,6 +799,8 @@ func _attack(hero_slot: int, monster: RuntimeMonster, weapon_text: String, prese
 ## the combat cfg prefixes these with "hero_", a weapon-choice option uses
 ## them as they are.
 func _hero_art(hero_slot: int, weapon_index: int) -> Dictionary:
+	if Ally.is_ally(hero_slot):
+		return {"image": mission_runtime.ally_at(hero_slot).portrait()}
 	if HeroCatalog.has_flat_mesh(hero_slot, weapon_index):
 		return {
 			"flat_meshes": HeroCatalog.flat_mesh_paths(hero_slot, weapon_index),
@@ -769,6 +838,7 @@ func _weapon_subtitle(hero_slot: int, weapon_index: int, weapon: Weapon) -> Stri
 ## whether the object is removed or monsters spawn from those queues).
 func _fire_tracked(action: PropAction, hero_name: String, entry: InteractableEntry) -> MissionObjective:
 	var slot := HeroCatalog.HERO_NAMES.find(hero_name)
+	var feat_tracker := self.feat_tracker if mission_runtime.find_ally(hero_name) == null else null
 	if feat_tracker != null:
 		feat_tracker.begin_action(slot, "interaction")
 	var objective := await mission_runtime.fire_prop_action(action, hero_name, entry)
@@ -782,7 +852,7 @@ func _fire_tracked(action: PropAction, hero_name: String, entry: InteractableEnt
 func _offer_actions(hero_name: String, entry: InteractableEntry) -> void:
 	if mission_runtime == null:
 		return
-	var actions := mission_runtime.available_actions(entry, HeroCatalog.HERO_NAMES.find(hero_name))
+	var actions := mission_runtime.available_actions(entry, mission_runtime.figure_slot(hero_name))
 	if actions.is_empty():
 		return
 	var label := entry.player_name()
@@ -861,6 +931,8 @@ func _offer_actions(hero_name: String, entry: InteractableEntry) -> void:
 func _interactable_at(screen_pos: Vector2, hero_slot: int = -1) -> InteractableEntry:
 	var entry := _prop_at(screen_pos)
 	if entry == null or not entry.props.get("interactible", true):
+		return null
+	if Ally.is_ally(hero_slot) and (mission_runtime.ally_at(hero_slot) == null or not mission_runtime.ally_at(hero_slot).may_interact()):
 		return null
 	if _resolve_action(entry, hero_slot) == null:
 		return null

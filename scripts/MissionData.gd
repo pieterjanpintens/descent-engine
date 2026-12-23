@@ -392,7 +392,7 @@ func find_node_by_id(id: String) -> OutlineNode:
 func highlight_use_count(area_id: String) -> int:
 	var count := 0
 	for effect in all_effects():
-		if effect.type == Effect.Type.HIGHLIGHT_AREA and effect.target_object_id == area_id:
+		if effect.type in [Effect.Type.HIGHLIGHT_AREA, Effect.Type.ADD_ALLY] and effect.target_object_id == area_id:
 			count += 1
 	return count
 
@@ -466,7 +466,7 @@ func collect_monster_templates() -> Array[MonsterTemplate]:
 	for group in monster_groups:
 		result.append_array(group.monsters)
 		for spawned in group.monsters:
-			_collect_monster_templates(spawned.defeat_effects, result)
+			_collect_monster_templates(spawned.own_effects(), result)
 	return result
 
 
@@ -474,7 +474,7 @@ func _collect_monster_templates(effects: Array[Effect], into: Array[MonsterTempl
 	for effect in effects:
 		into.append_array(effect.spawn_monsters)
 		for spawned in effect.spawn_monsters:
-			_collect_monster_templates(spawned.defeat_effects, into)  # a monster's own "when defeated" effects may spawn more
+			_collect_monster_templates(spawned.own_effects(), into)  # a monster's own "when defeated" effects may spawn more
 		for nested: Array[Effect] in effect.nested_lists():
 			_collect_monster_templates(nested, into)
 
@@ -501,7 +501,7 @@ func group_use_count(group_id: String) -> int:
 		count += _count_group_uses(effects, group_id)
 	for group in monster_groups:
 		for spawned in group.monsters:
-			count += _count_group_uses(spawned.defeat_effects, group_id)
+			count += _count_group_uses(spawned.own_effects(), group_id)
 	return count
 
 
@@ -512,7 +512,7 @@ func all_effects() -> Array[Effect]:
 		_gather_effects(effects, found)
 	for group in monster_groups:
 		for spawned in group.monsters:
-			_gather_effects(spawned.defeat_effects, found)
+			_gather_effects(spawned.own_effects(), found)
 	return found
 
 
@@ -520,7 +520,7 @@ func _gather_effects(effects: Array[Effect], into: Array[Effect]) -> void:
 	for effect in effects:
 		into.append(effect)
 		for spawned in effect.spawn_monsters:
-			_gather_effects(spawned.defeat_effects, into)
+			_gather_effects(spawned.own_effects(), into)
 		for nested: Array[Effect] in effect.nested_lists():
 			_gather_effects(nested, into)
 
@@ -540,7 +540,7 @@ func spawn_use_count(spawn_id: String) -> int:
 		count += _count_spawn_uses(effects, spawn_id)
 	for group in monster_groups:
 		for spawned in group.monsters:
-			count += _count_spawn_uses(spawned.defeat_effects, spawn_id)
+			count += _count_spawn_uses(spawned.own_effects(), spawn_id)
 	return count
 
 
@@ -551,7 +551,7 @@ func _count_spawn_uses(effects: Array[Effect], spawn_id: String) -> int:
 				or effect.type == Effect.Type.CONDITION_MONSTERS or effect.type == Effect.Type.DAMAGE_MONSTERS or effect.type == Effect.Type.MONSTER_TARGET or effect.type == Effect.Type.MONSTER_BOON or effect.type == Effect.Type.MOVE_MONSTERS) and effect.target_object_id == spawn_id:
 			count += 1
 		for spawned in effect.spawn_monsters:
-			count += _count_spawn_uses(spawned.defeat_effects, spawn_id)
+			count += _count_spawn_uses(spawned.own_effects(), spawn_id)
 		for nested: Array[Effect] in effect.nested_lists():
 			count += _count_spawn_uses(nested, spawn_id)
 	return count
@@ -564,7 +564,7 @@ func _count_group_uses(effects: Array[Effect], group_id: String) -> int:
 				or effect.type == Effect.Type.CONDITION_MONSTERS or effect.type == Effect.Type.DAMAGE_MONSTERS or effect.type == Effect.Type.MONSTER_TARGET or effect.type == Effect.Type.MONSTER_BOON or effect.type == Effect.Type.MOVE_MONSTERS) and effect.spawn_group_id == group_id:
 			count += 1
 		for spawned in effect.spawn_monsters:
-			count += _count_group_uses(spawned.defeat_effects, group_id)
+			count += _count_group_uses(spawned.own_effects(), group_id)
 		for nested: Array[Effect] in effect.nested_lists():
 			count += _count_group_uses(nested, group_id)
 	return count

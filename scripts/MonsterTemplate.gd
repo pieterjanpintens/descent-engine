@@ -41,6 +41,21 @@ var custom_name: String:
 ## are checked - how a mission objective like "defeat the captain" is tracked: set a variable (captain_dead = true) or count (kills + 1)
 ## and use that variable in the objective's conditions.
 @export var defeat_effects: Array[Effect] = []
+## Effects applied once, when its health drops BELOW `hurt_below` (a percentage of its full health, or hitpoints) for the first time - e.g. a
+## werewolf that turns back into a man: Remove Object "Self", then Add Ally. In both lists Effect.SELF_ID means this monster (Remove Object, the
+## "which monsters" filters) or the place where it stands (Add Ally).
+@export var hurt_effects: Array[Effect] = []
+@export var hurt_below: int = 50
+@export var hurt_percent: bool = true
+## One big hit cannot skip it: until these effects have run the monster keeps at least 1 hitpoint.
+@export var hurt_survives: bool = true
+
+
+## Every effect the monster itself carries (for everything that looks through a mission's effects).
+func own_effects() -> Array[Effect]:
+	var all := defeat_effects.duplicate()
+	all.append_array(hurt_effects)
+	return all
 ## A hint for the story bot only (the game ignores it): the heroes go for this monster first and attack it before anything else whenever they
 ## can reach it - for a boss the mission waits on, so the bot does not wander off while it lives.
 @export var bot_focus: bool = false

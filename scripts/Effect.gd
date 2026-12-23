@@ -82,7 +82,16 @@ enum Type {
 	OVERLORD_CARDS,
 	OVERLORD_PLAY,
 	OVERLORD_NEW_HAND,
+	ADD_ALLY,
+	CHANGE_ALLY,
+	REMOVE_ALLY,
 }
+
+## ADD_ALLY / CHANGE_ALLY / REMOVE_ALLY (appended, 2026-12-23): an allied character joins, changes or leaves (see Ally). `ally_name` is the key;
+## `ally` = what it can do (null for REMOVE_ALLY). ADD_ALLY also uses `target_object_id` = the HighlightArea whose squares light up: the table puts
+## the figure on one of them.
+@export var ally_name: String = ""
+@export var ally: Ally = null
 
 ## OVERLORD_NEW_HAND (appended, 2026-12-22): the overlord chooses a new hand, like at the preparation (Overlord.new_hand()). No fields; nothing
 ## happens without an overlord.
@@ -457,6 +466,8 @@ func nested_lists() -> Array:
 	for step in encounter_steps:
 		for answer in step.answers:
 			lists.append(answer.effects)
+	if ally != null:
+		lists.append(ally.defeat_effects)
 	return lists
 
 

@@ -27,6 +27,8 @@ extends RefCounted
 ## Events the game itself fires (besides a prop action's id): a trigger can listen to them. `BUILTIN_EVENTS` = id -> the text the Triggers editor shows.
 const EVENT_MONSTER_DEFEATED := "monster_defeated"
 const EVENT_MONSTER_ESCAPED := "monster_escaped"
+const EVENT_ALLY_DEFEATED := "ally_defeated"
+const EVENT_MONSTER_HURT := "monster_hurt"  ## re-checks the objectives after a monster's hurt effects; not offered to triggers
 const EVENT_HERO_WOUNDED := "hero_wounded"
 ## A hero's attack on a monster was resolved (hit or not, killing or not). A trigger can narrow it down to some monsters
 ## (MissionTrigger.attack_*), see fire_monster_attacked().
@@ -38,6 +40,7 @@ const BUILTIN_EVENTS := {
 	EVENT_MONSTER_ATTACKED: "A monster is attacked",
 	EVENT_MONSTER_DEFEATED: "A monster is defeated",
 	EVENT_MONSTER_ESCAPED: "A monster escapes",
+	EVENT_ALLY_DEFEATED: "An ally is defeated",
 }
 
 const BUILTIN_TYPES := {
@@ -475,6 +478,8 @@ signal spots_requested(cells: Array[Vector3i])
 signal monsters_woke(woken: Array, reason: String)
 ## A monster was defeated and removed (every way of defeating one ends in release_monster()).
 signal monster_defeated(monster: RuntimeMonster)
+## A monster dropped below its threshold (MonsterTemplate.hurt_effects): the listener runs run_hurt_effects() once the table has seen the damage.
+signal monster_hurt(monster: RuntimeMonster)
 ## The hero wearing the Tarnished Brooch defeated the Brooch's monster with an attack.
 signal brooch_defeated(monster: RuntimeMonster)
 ## An enemy was defeated by a hero wearing the Undying Skull (hero slot given).
@@ -647,6 +652,10 @@ func register_monster(template: MonsterTemplate) -> RuntimeMonster:
 	created.defeat_text = resolved["defeat_text"]
 	for defeat_effect in template.defeat_effects:
 		created.defeat_effects.append(defeat_effect.duplicate(true))
+	for hurt_effect in template.hurt_effects:
+		created.hurt_effects.append(hurt_effect.duplicate(true))
+	created.hurt_at = created.max_hitpoints * template.hurt_below / 100.0 if template.hurt_percent else float(template.hurt_below)
+	created.hurt_survives = template.hurt_survives
 	created.tactics = resolved["tactics"]
 	created.chip = candidates[randi() % candidates.size()]
 	created.enfeeble_extra_percent = _enfeeble_extra()
@@ -763,7 +772,7 @@ func resolve_attack(monster: RuntimeMonster, successes: int, weapon: Weapon = nu
 	var defense_roll := 0 if (immune or modifiers.get("ignore_defense", false)) else randi_range(0, defense_value)
 	var dealt := maxi(damage - defense_roll, 0)
 	var hitpoints_before := monster.hitpoints
-	monster.hitpoints -= dealt
+	var hurt := monster.lose_hitpoints(dealt)
 	monster.attacked_this_round = true
 	var defeated := monster.hitpoints <= 0
 	var result := {
@@ -789,6 +798,8 @@ func resolve_attack(monster: RuntimeMonster, successes: int, weapon: Weapon = nu
 	if ability_on:
 		defense_lines.append_array(DefenseRules.after_attack(self, monster, hero_slot))
 	result["defense_lines"] = defense_lines
+	if hurt:
+		monster_hurt.emit(monster)
 	return result
 
 
@@ -796,6 +807,11 @@ func resolve_attack(monster: RuntimeMonster, successes: int, weapon: Weapon = nu
 ## any, one monster group, one spawn area, one type or one name. An id left over from another effect type (a prop for Remove Object...) is no filter; only a real group /
 ## spawn area is.
 func monsters_matching(effect: Effect) -> Array[RuntimeMonster]:
+	if effect.target_object_id == Effect.SELF_ID and _self_monster != null:
+		var itself: Array[RuntimeMonster] = []
+		if monsters.has(_self_monster) and _self_monster.hitpoints > 0:
+			itself.append(_self_monster)
+		return itself
 	var group_id := effect.spawn_group_id if mission.find_monster_group(effect.spawn_group_id) != null else ""
 	var area_id := ""
 	for area in mission.monster_spawns:
@@ -835,7 +851,7 @@ static func selects_monster(trigger: MissionTrigger, monster: RuntimeMonster) ->
 
 ## Effect.Type.MONSTER_TARGET: the matching monsters get the effect's rule in front of their own (or lose it again when the kind is -1).
 func _set_monster_target(effect: Effect) -> void:
-	var hero_slot := effect.target_hero_slot if effect.target_hero_slot >= 0 else HeroCatalog.HERO_NAMES.find(_acting_hero)
+	var hero_slot := effect.target_hero_slot if effect.target_hero_slot >= 0 else figure_slot(_acting_hero)
 	if effect.target_rule_kind == TargetRule.Kind.FIXED_HERO and hero_slot < 0:
 		return  # "the acting hero" and nobody is acting
 	for monster in monsters_matching(effect):
@@ -1025,13 +1041,51 @@ func _move_monsters(effect: Effect) -> void:
 func damage_monster(monster: RuntimeMonster, amount: int) -> Dictionary:
 	if amount > 0 and monster.unaware and monster.wake_on_attack:
 		wake_monsters([monster], "attack")
-	monster.hitpoints -= maxi(amount, 0)
+	var hurt := monster.lose_hitpoints(maxi(amount, 0))
 	var defeated := monster.hitpoints <= 0
 	if defeated:
 		release_monster(monster.id)
 	else:
 		monsters_changed.emit()
+	if hurt:
+		monster_hurt.emit(monster)
 	return {"hitpoints": monster.hitpoints, "defeated": defeated, "escaped": monster.escaped}
+
+
+var _self_monster: RuntimeMonster = null  ## whose own effects are running: Effect.SELF_ID means this monster
+var _pending_monster_removals: Array[RuntimeMonster] = []
+
+
+## A monster's own effects ("When defeated" / "When its health drops"), with "Self" = the monster.
+func run_monster_effects(monster: RuntimeMonster, effects: Array[Effect]) -> void:
+	var previous := _self_monster
+	_self_monster = monster
+	await apply_effects(effects, "")
+	_self_monster = previous
+
+
+## Runs the effects of a monster that dropped below its threshold (monster_hurt); once.
+func run_hurt_effects(monster: RuntimeMonster) -> void:
+	monster.hurt_pending = false
+	if monster.hurt_done or not monsters.has(monster):
+		return
+	monster.hurt_done = true
+	await run_monster_effects(monster, monster.hurt_effects)
+
+
+## Takes a monster off the board without defeating it: no loot, no defeat effects (Remove Object "Self" in its own effects).
+func remove_monster(monster: RuntimeMonster) -> void:
+	if not monsters.has(monster):
+		return
+	monsters.erase(monster)
+	_pending_monster_removals.append(monster)
+	monsters_changed.emit()
+
+
+func drain_pending_monster_removals() -> Array[RuntimeMonster]:
+	var gone := _pending_monster_removals
+	_pending_monster_removals = []
+	return gone
 
 
 ## Heals `amount` hitpoints, never above max_hitpoints; returns how much was really healed.
@@ -1125,7 +1179,9 @@ func apply_affliction() -> Array[Dictionary]:
 	for monster in monsters.duplicate():
 		if not monster.conditions.has(MonsterCondition.Kind.AFFLICTED):
 			continue
-		monster.hitpoints -= damage
+		var hurt: bool = monster.lose_hitpoints(damage)
+		if hurt:
+			monster_hurt.emit(monster)
 		var defeated: bool = monster.hitpoints <= 0
 		if defeated:
 			release_monster(monster.id)
@@ -1462,6 +1518,9 @@ func apply_effect(effect: Effect, hero_name: String = "") -> void:
 		if effect.target_group_id != "":
 			_pending_table_switch = effect.target_group_id  # the caller with scene access does it (MissionPlayer._switch_table)
 		return
+	if effect.type == Effect.Type.REMOVE_OBJECT and effect.target_object_id == Effect.SELF_ID and _self_monster != null:
+		remove_monster(_self_monster)
+		return
 	if effect.type == Effect.Type.REMOVE_OBJECT:
 		var removal_id := _resolve_object_target(effect.target_object_id)
 		if removal_id != "":
@@ -1571,6 +1630,9 @@ func apply_effect(effect: Effect, hero_name: String = "") -> void:
 		return
 	if effect.type == Effect.Type.MOVE_MONSTERS:
 		await _move_monsters(effect)
+		return
+	if effect.type == Effect.Type.ADD_ALLY or effect.type == Effect.Type.CHANGE_ALLY or effect.type == Effect.Type.REMOVE_ALLY:
+		_apply_ally(effect)
 		return
 	if effect.type == Effect.Type.HIGHLIGHT_AREA:
 		if effect.target_object_id != "":
@@ -1821,6 +1883,8 @@ func _run_test(effect: Effect, hero_name: String) -> void:
 		return
 	var attribute_label := PlayerAttribute.attribute_name(effect.test_attribute)
 	var prompt := tr("%s: perform a %s test - how many successes?") % [hero_name, attribute_label] if hero_name != "" else tr("Perform a %s test - how many successes?") % attribute_label
+	if find_ally(hero_name) != null:
+		prompt += "\n" + tr("(An ally rolls two black dice.)")
 	var successes: int = await dialog.ask_count(prompt, 0, 99, null, null, true)
 	if successes < 0:
 		_test_cancelled = true
@@ -2159,7 +2223,8 @@ func has_pending_spawns() -> bool:
 func has_pending_world() -> bool:
 	return not (_pending_stage_reveals.is_empty() and _pending_table_switch == "" and _pending_object_removals.is_empty()
 		and _pending_object_shows.is_empty() and _pending_object_hides.is_empty() and _pending_object_moves.is_empty()
-		and _pending_monster_spawns.is_empty() and _pending_highlights.is_empty())
+		and _pending_monster_spawns.is_empty() and _pending_highlights.is_empty() and _pending_ally_events.is_empty()
+		and _pending_monster_removals.is_empty())
 
 
 ## Lets the owner carry out the queued board changes before a dialog effect (see world_flush_requested). Does nothing
@@ -2310,8 +2375,11 @@ func fire_prop_action(action: PropAction, hero_name: String, owner: Interactable
 		print("MissionRuntime.fire_prop_action: '%s' (action_id='%s', %d effect(s))" % [action.description, action.action_id, action.effects.size()])
 	var previous_self := _self_object_id
 	_self_object_id = owner.id if owner != null else ""
+	var previous_owner := _self_prop
+	_self_prop = owner
 	await apply_effects(action.effects, hero_name)
 	_self_object_id = previous_self
+	_self_prop = previous_owner
 	last_action_cancelled = last_chain_cancelled
 	if last_chain_cancelled:
 		last_chain_cancelled = false
@@ -2525,6 +2593,167 @@ func _zero_value(type: MissionVariable.Type) -> Variant:
 			return ""
 	return null
 
+# ---------------------------------------------------------------- allies (Ally)
+
+var allies: Array[Ally] = []
+var _pending_ally_events: Array[Dictionary] = []  ## {kind: "joined" | "changed" | "left", ally, cells, place}: what the table has to be told
+var _self_prop: InteractableEntry = null  ## the prop whose action is running
+signal allies_changed
+
+
+func find_ally(ally_name: String) -> Ally:
+	for ally in allies:
+		if ally.ally_name == ally_name:
+			return ally
+	return null
+
+
+func ally_at(slot: int) -> Ally:
+	for ally in allies:
+		if ally.slot == slot:
+			return ally
+	return null
+
+
+## The slot of a hero or an ally by name, -1 = nobody.
+func figure_slot(figure_name: String) -> int:
+	var ally := find_ally(figure_name)
+	return ally.slot if ally != null else HeroCatalog.HERO_NAMES.find(figure_name)
+
+
+func ally_slots() -> Array[int]:
+	var slots: Array[int] = []
+	for ally in allies:
+		slots.append(ally.slot)
+	return slots
+
+
+## The heroes and the allies monsters go for like heroes.
+func target_roster(roster: Array[int]) -> Array[int]:
+	var targets := roster.duplicate()
+	for ally in allies:
+		if ally.is_target() and ally.targeting == Ally.Targeting.HERO:
+			targets.append(ally.slot)
+	return targets
+
+
+## The allies a monster attacks only when it cannot attack a hero.
+func last_resort_allies() -> Array[int]:
+	var slots: Array[int] = []
+	for ally in allies:
+		if ally.is_target() and ally.targeting == Ally.Targeting.LAST:
+			slots.append(ally.slot)
+	return slots
+
+
+func _apply_ally(effect: Effect) -> void:
+	var known := find_ally(effect.ally_name)
+	match effect.type:
+		Effect.Type.ADD_ALLY:
+			if effect.ally_name == "" or effect.ally == null:
+				push_warning("Add Ally without a name - skipped")
+				return
+			if known != null and not known.defeated:
+				push_warning("Add Ally: '%s' is already here - skipped" % effect.ally_name)
+				return
+			var ally: Ally = effect.ally.duplicate(true)
+			ally.ally_name = effect.ally_name
+			ally.defeated = false
+			ally.slot = known.slot if known != null else Ally.FIRST_SLOT
+			while known == null and ally_at(ally.slot) != null:
+				ally.slot += 1
+			if known != null:
+				allies[allies.find(known)] = ally
+			else:
+				allies.append(ally)
+			var event := {"kind": "joined", "ally": ally, "cells": [] as Array[Vector3i], "place": ""}
+			if effect.target_object_id == Effect.SELF_ID:
+				event.merge(_self_place(), true)
+			else:
+				var area := mission.find_node_by_id(effect.target_object_id) as HighlightArea
+				if area != null:
+					event["cells"] = area.cells.duplicate()
+			_pending_ally_events.append(event)
+		Effect.Type.CHANGE_ALLY:
+			if known == null or effect.ally == null:
+				push_warning("Change Ally: '%s' is not here - skipped" % effect.ally_name)
+				return
+			known.apply_change(effect.ally)
+			_pending_ally_events.append({"kind": "changed", "ally": known})
+		Effect.Type.REMOVE_ALLY:
+			if known == null:
+				return
+			allies.erase(known)
+			set_hero_position(known.slot, null)
+			_pending_ally_events.append({"kind": "left", "ally": known})
+	sync_allies()
+
+
+## Where the monster or prop stands whose own effect is running: {cells (1-based tile squares), place (its name, when only that is known)}.
+func _self_place() -> Dictionary:
+	var cells: Array[Vector3i] = []
+	if _self_monster != null:
+		if _self_monster.placed:
+			for square in MonsterMovement.block(_self_monster.position, _self_monster.size):
+				cells.append(square + Vector3i(1, 0, 1))
+			return {"cells": cells}
+		return {"place": _self_monster.display_name()}
+	if _self_prop != null:
+		for cell in MissionSight.cells_of(_self_prop):
+			var square := MonsterMovement._square_of(cell, _self_prop.origin_cell.y) + Vector3i(1, 0, 1)
+			if not cells.has(square):
+				cells.append(square)
+	return {"cells": cells}
+
+
+## Position tracking: puts a joining ally on the first free one of `cells`, else as near as possible to them or to a hero of `roster`.
+func place_ally(ally: Ally, cells: Array[Vector3i], board: Dictionary, roster: Array[int]) -> void:
+	set_hero_position(ally.slot, null)
+	var taken := occupied_squares()
+	var wanted: Array[Vector3i] = []
+	for cell in cells:
+		var square := MonsterMovement.settle(board, cell - Vector3i(1, 0, 1))
+		if MonsterMovement.can_place(board, square, 1, taken):
+			set_hero_position(ally.slot, square)
+			return
+		wanted.append(square)
+	for slot in roster:
+		if hero_positions.has(slot):
+			wanted.append(hero_positions[slot])
+	for square in wanted:
+		var spot: Variant = MonsterMovement.landing_spot(board, 1, square, taken)
+		if spot != null:
+			set_hero_position(ally.slot, spot)
+			return
+
+
+## The names behind the slots, and everybody who shows the allies.
+func sync_allies() -> void:
+	for ally in allies:
+		HeroCatalog.ally_names[ally.slot] = ally.ally_name
+	allies_changed.emit()
+
+
+## The attack on the ally does `damage`, its defense roll had `successes`: defeated when what is left reaches its health, else nothing happens
+## (the game's rule). The caller runs its defeat effects.
+func attack_ally(ally: Ally, damage: int, successes: int) -> bool:
+	if not ally.is_target() or maxi(damage - successes, 0) < ally.health:
+		return false
+	defeat_ally(ally)
+	return true
+
+
+func defeat_ally(ally: Ally) -> void:
+	ally.defeated = true
+	sync_allies()
+
+
+func drain_pending_ally_events() -> Array[Dictionary]:
+	var events := _pending_ally_events
+	_pending_ally_events = []
+	return events
+
+
 # ---------------------------------------------------------------- position tracking
 
 ## Puts hero `slot` on `square` (or takes it off the board with a null square).
@@ -2591,7 +2820,20 @@ func plan_activation(monster: RuntimeMonster, board: Dictionary, roster: Array[i
 	for other in monsters:
 		if other != monster and other.placed:
 			others.append({"square": other.position, "size": other.size})
-	return MonsterMovement.plan(board, monster, monster.position, monster.size, placed_heroes(roster), others, targeting_context(hero_weapons), rng, stats)
+	var context := targeting_context(hero_weapons)
+	var companions: Dictionary = {}  # attacked only when no hero can be
+	var in_the_way: Dictionary = {}
+	for ally in allies:
+		if not hero_positions.has(ally.slot):
+			continue
+		if ally.defeated:
+			others.append({"square": hero_positions[ally.slot], "size": 1})
+		elif ally.targeting == Ally.Targeting.LAST:
+			companions[ally.slot] = hero_positions[ally.slot]
+		elif ally.targeting == Ally.Targeting.NEVER:
+			in_the_way[ally.slot] = hero_positions[ally.slot]
+	return MonsterMovement.plan_with_companions(board, monster, monster.position, monster.size, placed_heroes(target_roster(roster)), companions,
+		in_the_way, others, context, rng, stats)
 
 
 ## The context MonsterTargeting.choose_target() reads.

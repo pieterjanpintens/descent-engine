@@ -223,6 +223,7 @@ static func validate_mission(mission: MissionData, mission_path: String = "") ->
 	_check_encounters(mission, result)
 	_check_highlight_targets(mission, result)
 	_check_floor_moves(mission, result)
+	_check_allies(mission, result)
 	_check_object_moves(mission, result)
 	_check_macros(mission, result)
 	_check_table_targets(mission, result)
@@ -377,6 +378,68 @@ static func _check_highlight_targets(mission: MissionData, result: Dictionary) -
 			_add(result, "error", "missing_highlight_area", -1, "A Highlight Area effect points at an area that no longer exists (deleted?), so it lights up nothing. Open the effect and pick another.")
 		elif (areas[effect.target_object_id] as HighlightArea).cells.is_empty():
 			_add(result, "warning", "empty_highlight_area", -1, "A Highlight Area effect points at an area with no squares drawn yet, so it lights up nothing.")
+
+
+## Allied characters (Ally): what an Add / Change / Remove Ally effect needs to work.
+static func _check_allies(mission: MissionData, result: Dictionary) -> void:
+	var added: Dictionary = {}  # name -> true
+	var interacts := false
+	var effects := mission.all_effects()
+	for effect in effects:
+		if effect.type == Effect.Type.ADD_ALLY:
+			added[effect.ally_name] = true
+		if effect.type in [Effect.Type.ADD_ALLY, Effect.Type.CHANGE_ALLY] and effect.ally != null and effect.ally.can_interact:
+			interacts = true
+	for effect in effects:
+		if not effect.type in [Effect.Type.ADD_ALLY, Effect.Type.CHANGE_ALLY, Effect.Type.REMOVE_ALLY]:
+			continue
+		var adding := effect.type == Effect.Type.ADD_ALLY
+		var who := "'%s'" % effect.ally_name
+		if effect.ally_name.strip_edges() == "":
+			_add(result, "error", "ally_no_name", -1, "%s effect has no name. The name is how the other ally effects find the character." % ("An Add Ally" if adding else "A Change Ally or Remove Ally"))
+			continue
+		if adding and HeroCatalog.HERO_NAMES.has(effect.ally_name):
+			_add(result, "error", "ally_hero_name", -1, "The ally %s has the name of a hero. Give it another name." % who)
+		if not adding and not added.has(effect.ally_name):
+			_add(result, "error", "unknown_ally", -1, "An effect changes or removes the ally %s, but no Add Ally effect has that name." % who)
+		if effect.type == Effect.Type.REMOVE_ALLY:
+			continue
+		if effect.ally == null:
+			_add(result, "error", "ally_empty", -1, "The ally effect for %s has no settings yet. Open the effect and fill them in." % who)
+			continue
+		var ally := effect.ally
+		if adding:
+			var area := mission.find_node_by_id(effect.target_object_id) as HighlightArea
+			if effect.target_object_id != Effect.SELF_ID and area == null:
+				_add(result, "error", "ally_no_area", -1, "The ally %s has no place to appear. Draw a Highlight Area (Palette, Misc tab) and choose it in the Add Ally effect." % who)
+			elif area != null and area.cells.is_empty():
+				_add(result, "warning", "ally_empty_area", -1, "The ally %s appears at a highlight area with no squares drawn yet." % who)
+		elif ally.changes.is_empty():
+			_add(result, "warning", "ally_no_change", -1, "The Change Ally effect for %s changes nothing." % who)
+		if (adding or ally.changes.has(Ally.MOVE)) and ally.can_move and ally.move_points <= 0:
+			_add(result, "error", "ally_no_speed", -1, "The ally %s may move but has no movement points." % who)
+		if (adding or ally.changes.has(Ally.ATTACK)) and ally.can_attack and ally.attack_dice.is_empty():
+			_add(result, "error", "ally_no_attack_dice", -1, "The ally %s may attack but has no attack dice." % who)
+		if (adding or ally.changes.has(Ally.TARGET)) and ally.targeting != Ally.Targeting.NEVER:
+			if ally.defense_dice.is_empty():
+				_add(result, "error", "ally_no_defense_dice", -1, "Monsters can attack the ally %s, but it has no defense dice." % who)
+			if ally.health <= 0:
+				_add(result, "error", "ally_no_health", -1, "Monsters can attack the ally %s, but it has no health." % who)
+			if ally.defeat_effects.is_empty() and (adding or not _ally_has_defeat(effects, effect.ally_name)):
+				_add(result, "error", "ally_no_defeat", -1, "Monsters can attack the ally %s, but nothing happens when it is defeated. Add a defeat effect (for example Remove Ally)." % who)
+	if interacts:
+		for entry in mission.interactables:
+			for action in entry.actions:
+				if action.allies:
+					return
+		_add(result, "warning", "ally_nothing_to_do", -1, "An ally may interact, but no action of any object allows allies. Tick 'Allies may do this too' on an action.")
+
+
+static func _ally_has_defeat(effects: Array[Effect], ally_name: String) -> bool:
+	for effect in effects:
+		if effect.type in [Effect.Type.ADD_ALLY, Effect.Type.CHANGE_ALLY] and effect.ally_name == ally_name and effect.ally != null and not effect.ally.defeat_effects.is_empty():
+			return true
+	return false
 
 
 ## A Move Floor Tile effect needs a floor tile that exists and an offset, else nothing moves.
