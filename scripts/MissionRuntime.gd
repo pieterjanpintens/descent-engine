@@ -1631,9 +1631,11 @@ func apply_effect(effect: Effect, hero_name: String = "") -> void:
 		wake_monsters(targets, "effect")
 		return
 	if effect.type == Effect.Type.CONDITION_MONSTERS or effect.type == Effect.Type.DAMAGE_MONSTERS or effect.type == Effect.Type.MONSTER_BOON:
+		await _flush_world()  # monsters spawned earlier in the list are on the board first
 		await _apply_to_monsters(effect)
 		return
 	if effect.type == Effect.Type.MONSTER_TARGET:
+		await _flush_world()
 		_set_monster_target(effect)
 		return
 	if effect.type == Effect.Type.OVERLORD_NEW_HAND:

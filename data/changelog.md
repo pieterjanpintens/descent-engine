@@ -4,6 +4,7 @@
 - An ally defends with its own dice. It is defeated by one attack that reaches its health; smaller hits do nothing. What happens then is up to you.
 - New effects Change Ally (for example: he can attack once he is armed) and Remove Ally. Actions of objects have a new tick, "Allies may do this too".
 - Monsters can do something when their health drops below a value you choose, in % or hitpoints. It is a list: every entry has its own value, conditions and effects. Together with allies this makes a werewolf that turns back into a man when the heroes wound it.
+- Fixed: effects on monsters (damage, condition, boon, target) now also reach monsters spawned just before them in the same list.
 - "Self" now also works in the effects of a monster: take the monster itself off the board, change only this monster, or let an ally appear where it stood.
 
 ## v0.0.112 - 2026-12-22
