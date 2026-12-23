@@ -86,26 +86,22 @@ var loot: Array[LootItem] = []
 var defeat_text: String = ""
 ## Effects applied when this monster is defeated (copies of MonsterTemplate.defeat_effects).
 var defeat_effects: Array[Effect] = []
-## MonsterTemplate.hurt_effects and when they run: `hurt_at` = the hitpoints it has to drop BELOW (0 = never), once (`hurt_done`).
-var hurt_effects: Array[Effect] = []
-var hurt_at: float = 0.0
-var hurt_survives: bool = true
-var hurt_done: bool = false
-var hurt_pending: bool = false  ## it dropped below; the effects are about to run
+## Copies of MonsterTemplate.health_triggers with their own done / pending state (MissionRuntime.lose_hitpoints()).
+var health_triggers: Array[HealthTrigger] = []
 
 
-## Takes `amount` hitpoints off. Until its hurt effects have run a monster that may not skip them keeps 1 hitpoint. True = it just dropped below
-## its threshold (MissionRuntime then emits monster_hurt).
-func lose_hitpoints(amount: int) -> bool:
-	hitpoints -= amount
-	if hurt_effects.is_empty() or hurt_done or hitpoints >= hurt_at:
-		return false
-	if hurt_survives:
-		hitpoints = maxi(hitpoints, 1)
-	if hurt_pending or hitpoints <= 0:
-		return false
-	hurt_pending = true
-	return true
+## A health trigger was set off and its effects are about to run.
+func hurt_pending() -> bool:
+	return health_triggers.any(func(trigger: HealthTrigger) -> bool: return trigger.pending)
+
+
+## Every effect the monster itself carries.
+func own_effects() -> Array[Effect]:
+	var all := defeat_effects.duplicate()
+	for trigger in health_triggers:
+		all.append_array(trigger.effects)
+	return all
+
 
 ## Set when it was brought down but escaped (an Effect.Type.MONSTER_ESCAPES defeat effect): no loot, `escape` = that effect. Runtime only
 ## (an escaped monster is gone from the registry, so it is never saved).
@@ -265,7 +261,7 @@ func to_dict() -> Dictionary:
 		"speed_round_bonus": speed_round_bonus, "next_activation_damage": next_activation_damage, "defense_ability_fired": defense_ability_fired, "shadowed_heroes": shadowed_heroes.duplicate(),
 		"attack_power": attack_power, "attack_range": attack_range, "attack_reach": attack_reach,
 		"attack_abilities": _to_dicts(attack_abilities), "defense_abilities": _to_dicts(defense_abilities),
-		"target_rules": _to_dicts(target_rules), "forced_target_rule": forced_target_rule.to_dict() if forced_target_rule != null else {}, "confused_actions": _to_dicts(confused_actions), "loot": _to_dicts(loot), "defeat_text": defeat_text, "defeat_effects": defeat_effects.duplicate(), "hurt_effects": hurt_effects.duplicate(), "hurt_at": hurt_at, "hurt_survives": hurt_survives, "hurt_done": hurt_done, "prepared_tactic": prepared_tactic, "tactics": _to_dicts(tactics),
+		"target_rules": _to_dicts(target_rules), "forced_target_rule": forced_target_rule.to_dict() if forced_target_rule != null else {}, "confused_actions": _to_dicts(confused_actions), "loot": _to_dicts(loot), "defeat_text": defeat_text, "defeat_effects": defeat_effects.duplicate(), "health_triggers": health_triggers.duplicate(), "prepared_tactic": prepared_tactic, "tactics": _to_dicts(tactics),
 			"unaware": unaware, "wake_conditions": wake_conditions.duplicate(), "wake_on_attack": wake_on_attack, "wake_on_status": wake_on_status, "blocks_attacks": blocks_attacks, "bot_focus": bot_focus,
 			"spawn_batch": spawn_batch, "spawn_group_id": spawn_group_id, "spawn_area_id": spawn_area_id,
 			"position": [position.x, position.y, position.z], "placed": placed, "size": size,
@@ -334,12 +330,9 @@ static func from_dict(d: Dictionary) -> RuntimeMonster:
 	for entry in d.get("defeat_effects", []):
 		if entry is Effect:
 			m.defeat_effects.append(entry)
-	for entry in d.get("hurt_effects", []):
-		if entry is Effect:
-			m.hurt_effects.append(entry)
-	m.hurt_at = float(d.get("hurt_at", 0.0))
-	m.hurt_survives = bool(d.get("hurt_survives", true))
-	m.hurt_done = bool(d.get("hurt_done", false))
+	for entry in d.get("health_triggers", []):
+		if entry is HealthTrigger:
+			m.health_triggers.append(entry)
 	m.prepared_tactic = int(d.get("prepared_tactic", -1))
 	for entry in d.get("tactics", []):
 		m.tactics.append(MonsterTactic.from_dict(entry))

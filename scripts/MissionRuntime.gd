@@ -478,7 +478,7 @@ signal spots_requested(cells: Array[Vector3i])
 signal monsters_woke(woken: Array, reason: String)
 ## A monster was defeated and removed (every way of defeating one ends in release_monster()).
 signal monster_defeated(monster: RuntimeMonster)
-## A monster dropped below its threshold (MonsterTemplate.hurt_effects): the listener runs run_hurt_effects() once the table has seen the damage.
+## A monster dropped below its threshold (MonsterTemplate.health_triggers): the listener runs run_hurt_effects() once the table has seen the damage.
 signal monster_hurt(monster: RuntimeMonster)
 ## The hero wearing the Tarnished Brooch defeated the Brooch's monster with an attack.
 signal brooch_defeated(monster: RuntimeMonster)
@@ -652,10 +652,8 @@ func register_monster(template: MonsterTemplate) -> RuntimeMonster:
 	created.defeat_text = resolved["defeat_text"]
 	for defeat_effect in template.defeat_effects:
 		created.defeat_effects.append(defeat_effect.duplicate(true))
-	for hurt_effect in template.hurt_effects:
-		created.hurt_effects.append(hurt_effect.duplicate(true))
-	created.hurt_at = created.max_hitpoints * template.hurt_below / 100.0 if template.hurt_percent else float(template.hurt_below)
-	created.hurt_survives = template.hurt_survives
+	for health_trigger in template.health_triggers:
+		created.health_triggers.append(health_trigger.duplicate(true))
 	created.tactics = resolved["tactics"]
 	created.chip = candidates[randi() % candidates.size()]
 	created.enfeeble_extra_percent = _enfeeble_extra()
@@ -772,7 +770,7 @@ func resolve_attack(monster: RuntimeMonster, successes: int, weapon: Weapon = nu
 	var defense_roll := 0 if (immune or modifiers.get("ignore_defense", false)) else randi_range(0, defense_value)
 	var dealt := maxi(damage - defense_roll, 0)
 	var hitpoints_before := monster.hitpoints
-	var hurt := monster.lose_hitpoints(dealt)
+	var hurt := lose_hitpoints(monster, dealt)
 	monster.attacked_this_round = true
 	var defeated := monster.hitpoints <= 0
 	var result := {
@@ -1041,7 +1039,7 @@ func _move_monsters(effect: Effect) -> void:
 func damage_monster(monster: RuntimeMonster, amount: int) -> Dictionary:
 	if amount > 0 and monster.unaware and monster.wake_on_attack:
 		wake_monsters([monster], "attack")
-	var hurt := monster.lose_hitpoints(maxi(amount, 0))
+	var hurt := lose_hitpoints(monster, maxi(amount, 0))
 	var defeated := monster.hitpoints <= 0
 	if defeated:
 		release_monster(monster.id)
@@ -1064,13 +1062,36 @@ func run_monster_effects(monster: RuntimeMonster, effects: Array[Effect]) -> voi
 	_self_monster = previous
 
 
-## Runs the effects of a monster that dropped below its threshold (monster_hurt); once.
+## Takes `amount` hitpoints off `monster` - every loss of health goes through here - and sets off its health triggers (HealthTrigger). A trigger
+## that may not be skipped and has not run yet keeps it at 1 hitpoint. True = something was set off: the caller emits monster_hurt.
+func lose_hitpoints(monster: RuntimeMonster, amount: int) -> bool:
+	monster.hitpoints -= amount
+	var hit: Array[HealthTrigger] = []
+	for trigger in monster.health_triggers:
+		if not trigger.done and monster.hitpoints < trigger.threshold(monster.max_hitpoints) and evaluate_conditions(trigger.conditions):
+			hit.append(trigger)
+			if trigger.survives:
+				monster.hitpoints = maxi(monster.hitpoints, 1)
+	if monster.hitpoints <= 0:
+		return false
+	var set_off := false
+	for trigger in hit:
+		set_off = set_off or not trigger.pending
+		trigger.pending = true
+	return set_off
+
+
+## Runs what was set off on a monster (monster_hurt), in list order. Conditions are checked again right before each one, and nothing more runs
+## once the monster is gone.
 func run_hurt_effects(monster: RuntimeMonster) -> void:
-	monster.hurt_pending = false
-	if monster.hurt_done or not monsters.has(monster):
-		return
-	monster.hurt_done = true
-	await run_monster_effects(monster, monster.hurt_effects)
+	for trigger in monster.health_triggers:
+		if not trigger.pending:
+			continue
+		trigger.pending = false
+		if not monsters.has(monster) or not evaluate_conditions(trigger.conditions):
+			continue
+		trigger.done = true
+		await run_monster_effects(monster, trigger.effects)
 
 
 ## Takes a monster off the board without defeating it: no loot, no defeat effects (Remove Object "Self" in its own effects).
@@ -1092,6 +1113,9 @@ func drain_pending_monster_removals() -> Array[RuntimeMonster]:
 func heal_monster(monster: RuntimeMonster, amount: int) -> int:
 	var healed := clampi(amount, 0, maxi(monster.max_hitpoints - monster.hitpoints, 0))
 	monster.hitpoints += healed
+	for trigger in monster.health_triggers:
+		if trigger.repeats and monster.hitpoints >= trigger.threshold(monster.max_hitpoints):
+			trigger.done = false  # healed back up: it can happen again
 	monsters_changed.emit()
 	return healed
 
@@ -1179,7 +1203,7 @@ func apply_affliction() -> Array[Dictionary]:
 	for monster in monsters.duplicate():
 		if not monster.conditions.has(MonsterCondition.Kind.AFFLICTED):
 			continue
-		var hurt: bool = monster.lose_hitpoints(damage)
+		var hurt: bool = lose_hitpoints(monster, damage)
 		if hurt:
 			monster_hurt.emit(monster)
 		var defeated: bool = monster.hitpoints <= 0

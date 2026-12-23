@@ -17,7 +17,7 @@ var commit_field: Callable  ## (label: String, mutate: Callable) -> void
 var on_changed: Callable  ## () -> void
 ## (template: MonsterTemplate, after: Callable) -> void - opens the "When defeated" effect list (set by EffectEditor).
 var edit_defeat_effects: Callable
-## The same for "When its health drops…" (MonsterTemplate.hurt_effects).
+## The same for "When its health drops…" (MonsterTemplate.health_triggers).
 var edit_hurt_effects: Callable
 ## (template: MonsterTemplate, after: Callable) -> void - opens the spawn conditions list (set by EffectEditor).
 var edit_spawn_conditions: Callable
@@ -140,7 +140,7 @@ func _ready() -> void:
 	vbox.add_child(_defeat_button)
 
 	_hurt_button = Button.new()
-	_hurt_button.tooltip_text = "Effects applied once when this monster's health drops below a value, e.g. a werewolf that turns back into a man at half its health."
+	_hurt_button.tooltip_text = "What happens when this monster's health drops below a value (a list, with conditions), e.g. a werewolf that turns back into a man at half its health."
 	_hurt_button.pressed.connect(func():
 		if _template != null and edit_hurt_effects.is_valid():
 			edit_hurt_effects.call(_template, _update_defeat_button)
@@ -195,9 +195,9 @@ func _update_defeat_button() -> void:
 	_conditions_button.text = "Spawns always…" if condition_count == 0 else "Spawns only if… (%d condition%s)" % [condition_count, "" if condition_count == 1 else "s"]
 	var count := _template.defeat_effects.size()
 	_defeat_button.text = "When defeated…" if count == 0 else "When defeated… (%d effect%s)" % [count, "" if count == 1 else "s"]
-	var hurt_count := _template.hurt_effects.size()
-	_hurt_button.text = "When its health drops…" if hurt_count == 0 else "When its health drops below %d%s… (%d effect%s)" % [
-		_template.hurt_below, "%" if _template.hurt_percent else " hitpoints", hurt_count, "" if hurt_count == 1 else "s"]
+	var hurt_count := _template.health_triggers.size()
+	_hurt_button.text = "When its health drops…" if hurt_count == 0 else ("When its health drops %s…" % _template.health_triggers[0].label() if hurt_count == 1 \
+			else "When its health drops… (%d entries)" % hurt_count)
 
 
 func _notify_changed() -> void:

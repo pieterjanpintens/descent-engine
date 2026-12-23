@@ -91,7 +91,7 @@ static func useful(mission: MissionData, runtime: MissionRuntime) -> Dictionary:
 			break
 	for monster in runtime.monsters:
 		var vars := {}
-		effect_writes(monster.defeat_effects + monster.hurt_effects, vars, {})
+		effect_writes(monster.own_effects(), vars, {})
 		if _hits(vars, needed):
 			monsters[monster.id] = true
 		for trigger in mission.triggers:  # or a trigger on attacking / defeating it is what helps
@@ -195,7 +195,7 @@ static func _writers(mission: MissionData, runtime: MissionRuntime, name: String
 		lines.append("set by %s - %s" % [MissionLogicCheck.trigger_label(index + 1, trigger), state])
 	for monster in runtime.monsters:
 		var vars := {}
-		effect_writes(monster.defeat_effects + monster.hurt_effects, vars, {})
+		effect_writes(monster.own_effects(), vars, {})
 		if vars.has(name):
 			lines.append("set by defeating %s - it is still alive (%d hitpoints%s)" % [monster.display_name(), monster.hitpoints,
 				"" if monster.can_be_attacked() else ", unaware and cannot be attacked"])

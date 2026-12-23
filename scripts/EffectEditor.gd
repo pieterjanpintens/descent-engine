@@ -1716,7 +1716,7 @@ func _open_defeat_editor(template: MonsterTemplate, after: Callable) -> void:
 	_with_self(SelfKind.MONSTER, _fill_defeat_editor.bind(template, after, false))
 
 
-## The same window for what happens when the monster's health drops below a value (MonsterTemplate.hurt_effects).
+## The same window for what happens when the monster's health drops below a value (MonsterTemplate.health_triggers).
 func _open_hurt_editor(template: MonsterTemplate, after: Callable) -> void:
 	_with_self(SelfKind.MONSTER, _fill_defeat_editor.bind(template, after, true))
 
@@ -1724,7 +1724,7 @@ func _open_hurt_editor(template: MonsterTemplate, after: Callable) -> void:
 func _fill_defeat_editor(template: MonsterTemplate, after: Callable, hurt: bool) -> void:
 	if _defeat_editor == null:
 		_defeat_editor = Window.new()
-		_defeat_editor.size = Vector2i(680, 480)
+		_defeat_editor.size = Vector2i(940, 580)
 		_defeat_editor.close_requested.connect(_defeat_editor.hide)
 		_defeat_editor.visible = false
 		host.add_child(_defeat_editor)
@@ -1742,9 +1742,7 @@ func _fill_defeat_editor(template: MonsterTemplate, after: Callable, hurt: bool)
 		_defeat_editor_container.remove_child(child)
 		child.queue_free()
 	_defeat_editor.title = "When its health drops" if hurt else "When defeated"
-	if hurt:
-		_add_hurt_settings(template, after)
-	var hint := _label("Applied once, the first time its health is lower than this. \"Self\" is this monster: Remove Object on Self takes it off the board (no loot, it is not defeated), and Add Ally can put an ally where it stands." if hurt
+	var hint := _label("Looked at every time the monster loses health. Entries whose value and conditions fit run from top to bottom. \"Self\" is this monster: Remove Object on Self takes it off the board (no loot, it is not defeated), and Add Ally can put an ally where it stands." if hurt
 			else "Applied when this monster is defeated, then the mission objectives are checked. For a \"defeat the captain\" objective: set a variable here (captain_dead = true) and use it in the objective's conditions; count kills with Math (kills + 1).")
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD
 	hint.custom_minimum_size.x = 420
@@ -1756,51 +1754,96 @@ func _fill_defeat_editor(template: MonsterTemplate, after: Callable, hurt: bool)
 		else:
 			_open_defeat_editor(template, after)
 	_defeat_list = template.defeat_effects
-	var list: Array[Effect] = template.hurt_effects if hurt else template.defeat_effects
+	if hurt:
+		for index in template.health_triggers.size():
+			_add_health_trigger(template, index, after, rebuild)
+		var add_entry := Button.new()
+		add_entry.text = "Add Entry"
+		add_entry.pressed.connect(func():
+			_commit_field("Add monster health entry", func(): template.health_triggers.append(HealthTrigger.new()))
+			rebuild.call())
+		_defeat_editor_container.add_child(add_entry)
+	else:
+		_add_effect_list(_defeat_editor_container, template.defeat_effects, "Add monster defeat effect", rebuild)
+	if not _defeat_editor.visible:
+		_defeat_editor.popup_centered_clamped(Vector2i(940, 580), 0.95)
+
+
+func _add_effect_list(box: Container, list: Array[Effect], commit_label: String, rebuild: Callable) -> void:
 	for effect in list:
-		_defeat_editor_container.add_child(build_effect_row(list, effect, rebuild))
+		box.add_child(build_effect_row(list, effect, rebuild))
 	var add_button := Button.new()
 	add_button.text = "Add Effect"
 	add_button.pressed.connect(func():
-		var new_effect := Effect.new()
-		_commit_field("Add monster health effect" if hurt else "Add monster defeat effect", func(): list.append(new_effect))
-		rebuild.call()
-	)
-	_defeat_editor_container.add_child(add_button)
-	if not _defeat_editor.visible:
-		_defeat_editor.popup_centered()
+		_commit_field(commit_label, func(): list.append(Effect.new()))
+		rebuild.call())
+	box.add_child(add_button)
 
 
-## "Below [50] [% of its full health]" and whether one big hit may skip it.
-func _add_hurt_settings(template: MonsterTemplate, after: Callable) -> void:
+## One entry of the health list: "Below [50] [% of its full health]", its options, conditions and effects.
+func _add_health_trigger(template: MonsterTemplate, index: int, after: Callable, rebuild: Callable) -> void:
+	var trigger: HealthTrigger = template.health_triggers[index]
+	var panel := PanelContainer.new()
+	_defeat_editor_container.add_child(panel)
+	var box := VBoxContainer.new()
+	panel.add_child(box)
 	var line := HBoxContainer.new()
-	line.add_child(_label("Below"))
+	line.add_child(_label("%d. Below" % (index + 1)))
 	var spin := SpinBox.new()
 	spin.min_value = 1
-	spin.max_value = 99 if template.hurt_percent else 9999
-	spin.value = template.hurt_below
+	spin.max_value = 99 if trigger.percent else 9999
+	spin.value = trigger.below
 	spin.value_changed.connect(func(value: float):
-		_commit_field("Edit monster health value", func(): template.hurt_below = int(value))
+		_commit_field("Edit monster health value", func(): trigger.below = int(value))
 		after.call())
 	line.add_child(spin)
 	var unit := OptionButton.new()
 	unit.add_item("% of its full health")
 	unit.add_item("hitpoints")
-	unit.select(0 if template.hurt_percent else 1)
-	unit.item_selected.connect(func(index: int):
+	unit.select(0 if trigger.percent else 1)
+	unit.item_selected.connect(func(picked: int):
 		_commit_field("Edit monster health value", func():
-			template.hurt_percent = index == 0
-			if template.hurt_percent:
-				template.hurt_below = mini(template.hurt_below, 99))
-		spin.max_value = 9999 if index == 1 else 99
+			trigger.percent = picked == 0
+			if trigger.percent:
+				trigger.below = mini(trigger.below, 99))
+		spin.max_value = 9999 if picked == 1 else 99
 		after.call())
 	line.add_child(unit)
-	_defeat_editor_container.add_child(line)
-	var survives := CheckBox.new()
-	survives.text = "One big hit cannot skip this (it stays alive with 1 hitpoint until then)"
-	survives.button_pressed = template.hurt_survives
-	survives.toggled.connect(func(on: bool): _commit_field("Edit monster health trigger", func(): template.hurt_survives = on))
-	_defeat_editor_container.add_child(survives)
+	for step: int in [-1, 1]:
+		var move := Button.new()
+		move.text = "↑" if step < 0 else "↓"
+		move.disabled = index + step < 0 or index + step >= template.health_triggers.size()
+		move.pressed.connect(func():
+			_commit_field("Reorder monster health entries", func(): _move_in_array(template.health_triggers, trigger, step))
+			rebuild.call())
+		line.add_child(move)
+	var remove := Button.new()
+	remove.text = "×"
+	remove.tooltip_text = "Remove this entry with its effects"
+	remove.pressed.connect(func():
+		_commit_field("Remove monster health entry", func(): template.health_triggers.erase(trigger))
+		rebuild.call())
+	line.add_child(remove)
+	box.add_child(line)
+	for option: Array in [["survives", "One big hit cannot skip this (it stays alive with 1 hitpoint until then)"],
+			["repeats", "Can happen again after it healed back up"]]:
+		var check := CheckBox.new()
+		check.text = option[1]
+		check.button_pressed = trigger.get(option[0])
+		check.toggled.connect(func(on: bool): _commit_field("Edit monster health entry", func(): trigger.set(option[0], on)))
+		box.add_child(check)
+	box.add_child(_label("Only when (all of these hold; none = always):"))
+	for condition in trigger.conditions:
+		box.add_child(build_condition_row(trigger.conditions, condition, rebuild))
+	var add_condition := Button.new()
+	add_condition.text = "Add Condition"
+	add_condition.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	add_condition.pressed.connect(func():
+		_commit_field("Add monster health condition", func(): trigger.conditions.append(Condition.new()))
+		rebuild.call())
+	box.add_child(add_condition)
+	box.add_child(_label("Then:"))
+	_add_effect_list(box, trigger.effects, "Add monster health effect", rebuild)
 
 
 ## ---- Nested "edit one SPAWN_MONSTERS effect's monster list" dialog ----

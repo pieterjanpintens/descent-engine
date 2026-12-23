@@ -556,6 +556,11 @@ static func _check_blank_conditions(mission: MissionData, result: Dictionary) ->
 				_flag_blank(result, answer.conditions, what + " (an answer)", -1)
 	for template in mission.collect_monster_templates():
 		_flag_blank(result, template.conditions, "The spawn conditions of monster \"%s\"" % template.full_name(), -1)
+		for trigger in template.health_triggers:
+			var entry := "\"When its health drops\" (%s) of monster \"%s\"" % [trigger.label(), template.full_name()]
+			_flag_blank(result, trigger.conditions, entry, -1)
+			if trigger.effects.is_empty():
+				_add(result, "warning", "empty_health_trigger", -1, "%s has no effects, so nothing happens." % entry)
 
 
 static func _flag_blank(result: Dictionary, conditions: Array, label: String, piece: int) -> void:

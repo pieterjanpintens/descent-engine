@@ -3096,7 +3096,7 @@ func _on_monster_defeated(monster: RuntimeMonster) -> void:
 			await get_tree().process_frame
 			quiet = quiet + 1 if not dialog.visible else 0
 		var gone: RuntimeMonster = _defeat_queue.pop_front()
-		if gone.hurt_pending:  # not defeated: it dropped below its threshold (MonsterTemplate.hurt_effects)
+		if gone.hurt_pending():  # not defeated: it dropped below its threshold (HealthTrigger)
 			await _runtime.run_hurt_effects(gone)
 			var reached := await _runtime.fire_event(MissionRuntime.EVENT_MONSTER_HURT)
 			await _on_objectives_progressed()
