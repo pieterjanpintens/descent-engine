@@ -1,4 +1,4 @@
-﻿## v0.0.113 - unreleased
+﻿## v0.0.113 - 2026-12-23
 - New: allied characters. An Add Ally effect lets a named character join the party. You decide whether it can move, attack and interact, and whether monsters attack it: never, only when they cannot attack a hero, or like a hero (for an escort). The players control it.
 - An ally has a small portrait next to the heroes. Drag it onto a monster or an object like a hero, or click it to see what it can do. You can give it your own picture (256 x 256 pixels is ideal).
 - An ally defends with its own dice. It is defeated by one attack that reaches its health; smaller hits do nothing. What happens then is up to you.
