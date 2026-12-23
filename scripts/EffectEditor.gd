@@ -28,7 +28,8 @@ var allow_self := false
 ## What "Self" is for the rows being built: nothing, the prop whose action it is (allow_self), or the monster whose own list it is (its defeat /
 ## health lists). -1 = by allow_self. Nested editors (Test, If / Else, answers, encounters) take it over from the effect they were opened for
 ## (_self_of), so a row deep inside a monster's list still offers the monster.
-enum SelfKind { NONE, OBJECT, MONSTER }
+enum SelfKind { NONE, OBJECT, MONSTER, ALLY }  # (ALLY: only as a place)
+const SELF_PLACE := {SelfKind.OBJECT: "Where this object stands", SelfKind.MONSTER: "Where this monster stands", SelfKind.ALLY: "Where this ally stands"}
 var _self_override := -1
 var _self_of: Dictionary = {}  # Effect -> SelfKind of the list it sits in
 var _encounter_self := -1
@@ -500,7 +501,7 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 	## since groups are already uniquely named.
 	var object_option := OptionButton.new()
 	var object_ids: Array[String] = []
-	if self_kind != SelfKind.NONE:
+	if self_kind == SelfKind.OBJECT or self_kind == SelfKind.MONSTER:
 		object_option.add_item("Self (this object)" if self_kind == SelfKind.OBJECT else "Self (this monster)")
 		object_ids.append(Effect.SELF_ID)
 	var removable_nodes: Array = []
@@ -774,6 +775,9 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 	## the ordered monster list, edited in its own small nested Window.
 	var spawn_option := OptionButton.new()
 	var spawn_ids: Array[String] = []
+	if self_kind != SelfKind.NONE:
+		spawn_option.add_item(SELF_PLACE[self_kind])
+		spawn_ids.append(Effect.SELF_ID)
 	for spawn_index in mission.monster_spawns.size():
 		var candidate: MonsterSpawn = mission.monster_spawns[spawn_index]
 		var spawn_label := candidate.reference_name if candidate.reference_name != "" else "Monster Spawn %d" % (spawn_index + 1)
@@ -791,7 +795,7 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 	var highlight_option := OptionButton.new()
 	var highlight_ids: Array[String] = []
 	if self_kind != SelfKind.NONE:  # Add Ally only
-		highlight_option.add_item("Where this object stands" if self_kind == SelfKind.OBJECT else "Where this monster stands")
+		highlight_option.add_item(SELF_PLACE[self_kind])
 		highlight_ids.append(Effect.SELF_ID)
 	for highlight_index in mission.highlight_areas.size():
 		var candidate_area: HighlightArea = mission.highlight_areas[highlight_index]

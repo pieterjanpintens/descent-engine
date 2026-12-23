@@ -580,7 +580,7 @@ static func _check_spawn_targets(mission: MissionData, result: Dictionary) -> vo
 		if effect.type == Effect.Type.SPAWN_MONSTERS or effect.type == Effect.Type.SPAWN_RANDOM_MONSTERS:
 			if effect.target_object_id == "":
 				_add(result, "error", "no_spawn_area", -1, "A Spawn Monsters effect has no monster spawn area chosen, so it spawns nothing. Open the effect and pick an area.")
-			elif not areas.has(effect.target_object_id):
+			elif not areas.has(effect.target_object_id) and effect.target_object_id != Effect.SELF_ID:
 				_add(result, "error", "missing_spawn_area", -1, "A Spawn Monsters effect points at a monster spawn area that no longer exists (deleted?), so it spawns nothing. Open the effect and pick another area.")
 		elif effect.type == Effect.Type.WAKE_MONSTERS and effect.target_object_id != "" and not areas.has(effect.target_object_id):
 			_add(result, "error", "missing_spawn_area", -1, "A Wake Monsters effect points at a monster spawn area that no longer exists (deleted?), so it wakes nothing. Open the effect and pick another area.")

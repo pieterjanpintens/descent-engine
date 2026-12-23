@@ -1141,7 +1141,7 @@ func mark_spawn_batch(spawned: Array[RuntimeMonster], request: Dictionary) -> vo
 	for monster in spawned:
 		monster.spawn_batch = batch
 		monster.spawn_group_id = str(request.get("group_id", ""))
-		monster.spawn_area_id = str(request.get("spawn_id", ""))
+		monster.spawn_area_id = str(request.get("spawn_id", "")) if not request.has("self") else ""
 		if request.has("health_percent"):  # (Dark Resurrection)
 			monster.hitpoints = maxi(1, ceili(monster.max_hitpoints * int(request["health_percent"]) / 100.0))
 		monster.unaware = bool(request.get("unaware", false))
@@ -1604,7 +1604,7 @@ func apply_effect(effect: Effect, hero_name: String = "") -> void:
 			if evaluate_conditions(spawned.conditions):
 				qualifying.append(spawned)
 		if not qualifying.is_empty():
-			_pending_monster_spawns.append({"spawn_id": effect.target_object_id, "monsters": qualifying, "group_id": effect.spawn_group_id,
+			_queue_spawn({"spawn_id": effect.target_object_id, "monsters": qualifying, "group_id": effect.spawn_group_id,
 				"unaware": effect.spawn_unaware, "wake_conditions": effect.spawn_wake_conditions,
 				"wake_on_attack": effect.spawn_wake_on_attack, "wake_on_status": effect.spawn_wake_on_status,
 				"blocks_attacks": effect.spawn_blocks_attacks})
@@ -1612,7 +1612,7 @@ func apply_effect(effect: Effect, hero_name: String = "") -> void:
 	if effect.type == Effect.Type.SPAWN_RANDOM_MONSTERS:
 		var picked := pick_random_monsters(effect)
 		if not picked.is_empty():
-			_pending_monster_spawns.append({"spawn_id": effect.target_object_id, "monsters": picked, "group_id": effect.spawn_group_id,
+			_queue_spawn({"spawn_id": effect.target_object_id, "monsters": picked, "group_id": effect.spawn_group_id,
 				"random_effect": effect,  # which effect picked them (the story bot counts random spawns per effect)
 				"unaware": effect.spawn_unaware, "wake_conditions": effect.spawn_wake_conditions,
 				"wake_on_attack": effect.spawn_wake_on_attack, "wake_on_status": effect.spawn_wake_on_status,
@@ -2715,9 +2715,51 @@ func _apply_ally(effect: Effect) -> void:
 	sync_allies()
 
 
-## Where the monster or prop stands whose own effect is running: {cells (1-based tile squares), place (its name, when only that is known)}.
+var _self_ally: Ally = null  ## whose defeat effects are running
+var _self_ally_square: Variant = null  ## where it stood (position tracking), kept because a Remove Ally effect takes its token away
+
+
+## An ally's defeat effects, with "Self" = the place where it stands.
+func run_ally_effects(ally: Ally) -> void:
+	_self_ally = ally
+	_self_ally_square = hero_positions.get(ally.slot)
+	await apply_effects(ally.defeat_effects, "")
+	_self_ally = null
+
+
+## Queues a spawn; at Effect.SELF_ID the place is remembered now, because the figure that stands there may be gone when it is carried out.
+func _queue_spawn(request: Dictionary) -> void:
+	if request["spawn_id"] == Effect.SELF_ID:
+		request["self"] = _self_place()
+	_pending_monster_spawns.append(request)
+
+
+## The spawn area for a request at "Self": a square per monster, on the place or as near as possible. No squares when only the name of the place is
+## known (request["self"]["place"]). Not part of the mission.
+func self_spawn_area(request: Dictionary, spawned: Array[RuntimeMonster], board: Dictionary) -> MonsterSpawn:
+	var area := MonsterSpawn.new()
+	var wanted: Array = request["self"].get("cells", [])
+	if wanted.is_empty():
+		return area
+	var taken := occupied_squares()
+	for monster in spawned:
+		var spot: Variant = MonsterMovement.landing_spot(board, monster.size, MonsterMovement.settle(board, wanted[0] - Vector3i(1, 0, 1)), taken)
+		if spot == null:
+			break
+		for square in MonsterMovement.block(spot, monster.size):
+			taken[square] = true
+		area.cells.append(spot + Vector3i(monster.size, 0, monster.size))  # (a spawn tile is the far corner of a large monster)
+	return area
+
+
+## Where the monster, ally or prop stands whose own effect is running: {cells (1-based tile squares), place (its name, when only that is known)}.
 func _self_place() -> Dictionary:
 	var cells: Array[Vector3i] = []
+	if _self_ally != null:
+		if _self_ally_square != null:
+			cells.append(_self_ally_square + Vector3i(1, 0, 1))
+			return {"cells": cells}
+		return {"place": _self_ally.ally_name}
 	if _self_monster != null:
 		if _self_monster.placed:
 			for square in MonsterMovement.block(_self_monster.position, _self_monster.size):
@@ -2772,6 +2814,15 @@ func attack_ally(ally: Ally, damage: int, successes: int) -> bool:
 func defeat_ally(ally: Ally) -> void:
 	ally.defeated = true
 	sync_allies()
+
+
+## The allies that left, taken out first: their figures go before anything new is placed.
+func drain_pending_ally_departures() -> Array[Dictionary]:
+	var left := _pending_ally_events.filter(func(event: Dictionary) -> bool: return event["kind"] == "left")
+	_pending_ally_events.assign(_pending_ally_events.filter(func(event: Dictionary) -> bool: return event["kind"] != "left"))
+	var events: Array[Dictionary] = []
+	events.assign(left)
+	return events
 
 
 func drain_pending_ally_events() -> Array[Dictionary]:

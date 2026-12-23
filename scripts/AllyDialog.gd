@@ -248,7 +248,7 @@ func _build_target(ally: Ally) -> void:
 			_after.call()
 		_rebuild()
 	for effect in ally.defeat_effects:
-		_form.add_child(_editor.build_effect_row_for(EffectEditor.SelfKind.NONE, ally.defeat_effects, effect, refresh))
+		_form.add_child(_editor.build_effect_row_for(EffectEditor.SelfKind.ALLY, ally.defeat_effects, effect, refresh))
 	var add := Button.new()
 	add.text = "Add Effect"
 	add.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN

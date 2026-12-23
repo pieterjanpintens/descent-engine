@@ -946,7 +946,7 @@ func _set_spawn_positions(spawned: Array[RuntimeMonster], spawn: MonsterSpawn) -
 
 func _run_monster_spawn(request: Dictionary) -> void:
 	var spawn := mission.find_node_by_id(request["spawn_id"]) as MonsterSpawn
-	if spawn == null:
+	if spawn == null and not request.has("self"):
 		push_warning("SPAWN_MONSTERS references an unknown monster spawn '%s' - skipped" % request["spawn_id"])
 		return
 	var templates: Array = request["monsters"]
@@ -977,6 +977,8 @@ func _run_monster_spawn(request: Dictionary) -> void:
 	if spawned.is_empty() and no_chip.is_empty() and no_base.is_empty():
 		return
 
+	if request.has("self"):
+		spawn = _runtime.self_spawn_area(request, spawned, MonsterMovement.build_board(mission, layered_map.held_back))
 	_set_spawn_positions(spawned, spawn)  # the tokens, also when a fast debug start skips the dialogs below
 	if DebugSession.skipping():
 		var skipped := tr("%d monster(s) spawned.") % spawned.size()
@@ -1002,6 +1004,11 @@ func _run_monster_spawn(request: Dictionary) -> void:
 	await dialog.ask_ok("
 ".join(lines), true, false, "Monsters appear")
 	if spawned.is_empty():
+		return
+
+	if request.has("self") and spawn.cells.is_empty():  # only the name of the place is known
+		var place := str(request["self"].get("place", ""))
+		await dialog.ask_ok(tr("Put it where %s stood.") % place if place != "" else tr("Put it next to a hero."))
 		return
 
 	# Step 2 - figures (with their chips) on the map.
@@ -2781,7 +2788,7 @@ func _dealt_damage(monster: RuntimeMonster, slot: int) -> bool:
 func _ally_defeated(ally: Ally) -> void:
 	var ally_name := ally.ally_name
 	await dialog.ask_ok(func() -> String: return tr("%s is defeated!") % ally_name, true, false, "Ally")
-	await _runtime.apply_effects(ally.defeat_effects, "")
+	await _runtime.run_ally_effects(ally)
 	var ended := await _runtime.fire_event(MissionRuntime.EVENT_ALLY_DEFEATED)
 	await _on_objectives_progressed()
 	if ended != null:
@@ -3280,6 +3287,8 @@ func drain_world_queues() -> void:
 	_set_objects_visible(_runtime.drain_pending_object_hides(), false)
 	for move in _runtime.drain_pending_object_moves():
 		_apply_object_move(move)
+	for departure in _runtime.drain_pending_ally_departures():
+		await _run_ally_event(departure)
 	for gone in _runtime.drain_pending_monster_removals():
 		var gone_name := _who(gone)
 		await dialog.ask_ok(func() -> String: return tr("Take %s off the board.") % gone_name, true, false, "Monsters")

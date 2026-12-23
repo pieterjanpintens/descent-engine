@@ -389,6 +389,8 @@ func _spawn(request: Dictionary) -> void:
 	_runtime.mark_spawn_batch(spawned, request)
 	if _walking:
 		var area := _mission.find_node_by_id(str(request.get("spawn_id", ""))) as MonsterSpawn
+		if request.has("self"):
+			area = _runtime.self_spawn_area(request, spawned, _get_board())
 		if area != null:
 			for i in mini(spawned.size(), area.cells.size()):
 				var size_tiles := spawned[i].size
@@ -562,7 +564,7 @@ func _monster_phase() -> bool:
 			var fell := _runtime.attack_ally(ally, ally_damage, successes)
 			_note("  %d damage, %d blocked: %s %s" % [ally_damage, successes, ally.ally_name, "is DEFEATED" if fell else "holds out"])
 			if fell:
-				await _runtime.apply_effects(ally.defeat_effects, "")
+				await _runtime.run_ally_effects(ally)
 				if not await _after_change(await _runtime.fire_event(MissionRuntime.EVENT_ALLY_DEFEATED)):
 					return false
 			continue
