@@ -667,6 +667,7 @@ func _load_folder(folder: String) -> void:
 	_selected_quest = null
 	_dirty = false
 	_undo_stack.clear()
+	EffectClipboard.clear()
 	_redo_stack.clear()
 	_baseline = campaign.duplicate(true)
 	_update_edit_menu()
@@ -1270,7 +1271,7 @@ func _build_effects_section(heading: String, effects: Array[Effect], parent: Con
 	_effect_editor.campaign_variables = _campaign.writable_variables()
 	for effect in effects:
 		into.add_child(_effect_editor.build_effect_row(effects, effect, changed))
-	into.add_child(_button("Add effect", func():
+	into.add_child(_effect_editor.with_clipboard(_button("Add effect", func():
 		var created := Effect.new()
 		created.type = Effect.Type.SET_VARIABLE
 		created.variable_name = _campaign.writable_variables()[0].name
@@ -1278,7 +1279,7 @@ func _build_effects_section(heading: String, effects: Array[Effect], parent: Con
 		effects.append(created)
 		_mark_dirty()
 		changed.call()
-	))
+	), effects, changed))
 
 
 func _confirm_to_side_quest(chapter: CampaignChapter) -> void:

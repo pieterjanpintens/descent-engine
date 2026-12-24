@@ -269,7 +269,7 @@ func _build_action_block(action: PropAction) -> Control:
 		_commit_field("Add effect", func(): action.effects.append(effect))
 		_rebuild_rows()
 	)
-	box.add_child(add_effect_button)
+	box.add_child(_editor.with_clipboard(add_effect_button, action.effects, _rebuild_rows))
 
 	return panel
 

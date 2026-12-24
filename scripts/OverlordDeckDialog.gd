@@ -219,9 +219,9 @@ func _block(card: OverlordCard) -> Control:
 	box.add_child(_label("Effects:"))
 	for effect in card.effects:
 		box.add_child(_editor.build_effect_row(card.effects, effect, _rebuild))
-	box.add_child(_add_button("Add Effect", func():
+	box.add_child(_editor.with_clipboard(_add_button("Add Effect", func():
 		var effect := Effect.new()
-		_commit("Add effect", func(): card.effects.append(effect))))
+		_commit("Add effect", func(): card.effects.append(effect))), card.effects, _rebuild))
 	return panel
 
 

@@ -1145,6 +1145,7 @@ func set_group_editor_hidden(group_id: String, hidden: bool) -> void:
 signal editor_view_reset
 func reset_editor_view() -> void:
 	editor_hidden_groups.clear()
+	EffectClipboard.clear()
 	editor_view_reset.emit()
 
 

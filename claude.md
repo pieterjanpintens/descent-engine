@@ -4857,6 +4857,10 @@ first working version).
   in `open_for()`, then `_editor.build_condition_row(list, condition, on_changed)` / `build_effect_row(list, effect, on_changed)`. Behaviour is
   unchanged (verified with a throwaway scene: every effect type's row builds, a row's remove goes through the commit callable, all nested editors open,
   both dialogs load). `TriggersDialog` uses it too.
+- **Copying effects (2026-12-24)**: every effect row has "Copy", every effects list "Paste" and "Copy all" next to its Add button
+  (`EffectEditor.with_clipboard()`: wrap the Add button of a NEW effects list in it). `EffectClipboard` (static) holds deep copies; it is
+  emptied when another mission / campaign is opened (on purpose: no copying between missions). Pasting leaves out types the list does not
+  offer and empties a "Self" target where there is no Self. One undo step.
 - **`ObjectivesDialog.gd`** (new 2026-09-12, `class_name ObjectivesDialog
   extends Window`) - the DAG editor for `MissionData.objectives`, opened
   via `CreatorSaveLoad.gd`'s **"Objectives…"** button (`%ObjectivesButton`,

@@ -84,6 +84,45 @@ func build_effect_row_for(kind: int, effects_list: Array[Effect], effect: Effect
 	return row
 
 
+## An effects list's "Add" button with "Paste" and "Copy all" next to it (shown when there is something to paste / more than one effect to copy).
+## `kind` = what "Self" is in that list (-1 = as for the rows being built).
+func with_clipboard(add_button: Control, effects_list: Array[Effect], on_changed: Callable, kind: int = -1) -> Control:
+	var self_kind := kind if kind >= 0 else _self_kind()
+	var row := HFlowContainer.new()
+	row.add_child(add_button)
+	var paste := Button.new()
+	paste.tooltip_text = "Add the copied effects at the end of this list"
+	paste.add_to_group(EffectClipboard.PASTE_GROUP)
+	_refresh_paste(paste)
+	paste.pressed.connect(func():
+		var pasted := EffectClipboard.paste(allowed_effect_types, is_same(effects_list, _defeat_list), self_kind != SelfKind.NONE)
+		if pasted.is_empty():
+			OS.alert("The copied effects cannot be used in this list.", "Paste")
+			return
+		_commit_field("Paste effects", func(): effects_list.append_array(pasted))
+		on_changed.call()
+	)
+	row.add_child(paste)
+	if effects_list.size() > 1:
+		var copy_all := Button.new()
+		copy_all.text = "Copy all"
+		copy_all.tooltip_text = "Copy every effect of this list, to paste in any other list"
+		copy_all.pressed.connect(func(): _copy(effects_list))
+		row.add_child(copy_all)
+	return row
+
+
+func _copy(effects: Array[Effect]) -> void:
+	EffectClipboard.copy(effects)
+	for button: Button in host.get_tree().get_nodes_in_group(EffectClipboard.PASTE_GROUP):
+		_refresh_paste(button)
+
+
+static func _refresh_paste(button: Button) -> void:
+	button.visible = not EffectClipboard.is_empty()
+	button.text = "Paste" if EffectClipboard.size() < 2 else "Paste (%d)" % EffectClipboard.size()
+
+
 func open_ally_dialog(effect: Effect, after: Callable) -> void:
 	var window := AllyDialog.new()
 	window.visible = false
@@ -1246,6 +1285,15 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 	)
 	row.add_child(move_down_button)
 
+	var copy_button := Button.new()
+	copy_button.text = "Copy"
+	copy_button.tooltip_text = "Copy this effect, to paste in this or any other list"
+	copy_button.pressed.connect(func():
+		var one: Array[Effect] = [effect]
+		_copy(one)
+	)
+	row.add_child(copy_button)
+
 	var remove_button := Button.new()
 	remove_button.text = "×"
 	remove_button.pressed.connect(func():
@@ -1482,7 +1530,7 @@ func _fill_test_editor(effect: Effect) -> void:
 		_commit_field("Add test pass effect", func(): effect.pass_effects.append(new_effect))
 		_open_test_editor(effect)
 	)
-	_test_editor_container.add_child(add_pass_button)
+	_test_editor_container.add_child(with_clipboard(add_pass_button, effect.pass_effects, func(): _open_test_editor(effect)))
 
 	_test_editor_container.add_child(HSeparator.new())
 	_test_editor_container.add_child(_label("Fail Effects (roll fell short):"))
@@ -1495,7 +1543,7 @@ func _fill_test_editor(effect: Effect) -> void:
 		_commit_field("Add test fail effect", func(): effect.fail_effects.append(new_effect))
 		_open_test_editor(effect)
 	)
-	_test_editor_container.add_child(add_fail_button)
+	_test_editor_container.add_child(with_clipboard(add_fail_button, effect.fail_effects, func(): _open_test_editor(effect)))
 
 	_test_editor.popup_centered()
 
@@ -1781,7 +1829,7 @@ func _add_effect_list(box: Container, list: Array[Effect], commit_label: String,
 	add_button.pressed.connect(func():
 		_commit_field(commit_label, func(): list.append(Effect.new()))
 		rebuild.call())
-	box.add_child(add_button)
+	box.add_child(with_clipboard(add_button, list, rebuild))
 
 
 ## One entry of the health list: "Below [50] [% of its full health]", its options, conditions and effects.
@@ -2090,7 +2138,7 @@ func _add_answer_effects(effects_list: Array[Effect], add_text: String, refresh:
 		_commit_field("Add question effect", func(): effects_list.append(new_effect))
 		refresh.call()
 	)
-	_question_editor_container.add_child(add_button)
+	_question_editor_container.add_child(with_clipboard(add_button, effects_list, refresh))
 
 
 static func _short_answer(answer: QuestionAnswer, index: int) -> String:
@@ -2344,7 +2392,7 @@ func _encounter_effects_section(heading: String, effects: Array[Effect], parent:
 		_commit_field("Add effect", func(): effects.append(Effect.new()))
 		rebuild.call()
 	)
-	parent.add_child(add)
+	parent.add_child(with_clipboard(add, effects, rebuild, _encounter_self))
 
 
 ## ---- Nested "If / Else" and "Repeat" editor ----
@@ -2497,7 +2545,7 @@ func _fill_branch_editor(effect: Effect, after: Callable, mode: int) -> void:
 			_commit_field("Add effect", func(): effects_list.append(new_effect))
 			refresh.call()
 		)
-		box.add_child(add_button)
+		box.add_child(with_clipboard(add_button, effects_list, refresh))
 
 	if not _branch_editor.visible:
 		_branch_editor.popup_centered_clamped(Vector2i(600, 520), 0.9)

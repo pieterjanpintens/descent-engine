@@ -549,7 +549,7 @@ func _rebuild_properties_panel() -> void:
 		_commit_field("Add effect", func(): objective.effects.append(effect))
 		_rebuild_properties_panel()
 	)
-	_props_panel.add_child(add_effect_button)
+	_props_panel.add_child(_editor.with_clipboard(add_effect_button, objective.effects, _rebuild_properties_panel))
 
 	_props_panel.add_child(HSeparator.new())
 	_props_panel.add_child(_label("Optional objectives (valid only while this node is active):"))
@@ -678,7 +678,7 @@ func _open_optional_editor(parent_objective: MissionObjective, optional: Mission
 		_commit_field("Add effect", func(): optional.effects.append(effect))
 		_open_optional_editor(parent_objective, optional)
 	)
-	_optional_editor_container.add_child(add_effect_button)
+	_optional_editor_container.add_child(_editor.with_clipboard(add_effect_button, optional.effects, func(): _open_optional_editor(parent_objective, optional)))
 
 	# Every add / remove rebuilds the content through this same function: only pop the window up the first time, so it stays where the user put it.
 	if not _optional_editor.visible:

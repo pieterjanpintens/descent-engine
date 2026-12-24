@@ -49,6 +49,7 @@ func _ready() -> void:
 	LText.reset_editing()
 	LogText.reset()
 	LText.fallback_language = LText.LEGACY_LANGUAGE
+	EffectClipboard.clear()
 	GameState.editor_language = ""
 	_scene_nodes = get_children()
 	PlayerSettings.ui_language_changed.connect(func(): call_deferred("_rebuild_for_language"))
