@@ -5,7 +5,7 @@ extends Window
 ## No" (Ally.changes) and the values only show when it is switched on. A FRESH window per open (EffectEditor.open_ally_dialog()), freed on close,
 ## because the ally's own defeat effects can hold another Change Ally that opens one more on top. Every edit goes through the editor's commit.
 
-const BODY_SIZE := Vector2i(680, 620)
+const BODY_SIZE := Vector2i(1000, 640)  ## wide enough for the defeat effects' rows
 const LEAVE := 0
 const YES := 1
 const NO := 2
@@ -22,7 +22,7 @@ func open(editor: EffectEditor, effect: Effect, after: Callable) -> void:
 	_editor = editor
 	_effect = effect
 	_after = after
-	unresizable = true
+	min_size = Vector2i(520, 300)
 	var shown_name := effect.ally_name if effect.ally_name != "" else "(no name yet)"
 	title = ("Ally: %s" if effect.type == Effect.Type.ADD_ALLY else "Change ally: %s") % shown_name
 	close_requested.connect(queue_free)
@@ -35,7 +35,7 @@ func open(editor: EffectEditor, effect: Effect, after: Callable) -> void:
 	margin.add_child(column)
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	column.add_child(_scroll)
 	_form = VBoxContainer.new()
 	_form.size_flags_horizontal = Control.SIZE_EXPAND_FILL
