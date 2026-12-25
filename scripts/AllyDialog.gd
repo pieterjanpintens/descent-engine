@@ -255,7 +255,7 @@ func _build_target(ally: Ally) -> void:
 	add.pressed.connect(func():
 		_commit("Add ally defeat effect", func(): ally.defeat_effects.append(Effect.new()))
 		_rebuild())
-	_form.add_child(add)
+	_form.add_child(_editor.with_clipboard(add, ally.defeat_effects, refresh, EffectEditor.SelfKind.ALLY))
 
 
 # ---------------------------------------------------------------- widgets
