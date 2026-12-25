@@ -1,4 +1,4 @@
-﻿## Next
+﻿## v0.0.114 - 2026-12-25
 - Editor: effects can be copied. Every effect has a Copy button and every list of effects has Paste and Copy all, so you can reuse them in another action, trigger, objective or branch of the same mission.
 
 ## v0.0.113 - 2026-12-23
