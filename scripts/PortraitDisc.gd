@@ -5,7 +5,8 @@ extends Control
 ## Never drawn bigger than the picture itself, counted in real screen pixels (the canvas is scaled up on a big window, which would blur it).
 ## Drawn flat in 2D: seen without perspective a turned coin is only a squashed picture, and this way it stays sharp.
 
-const MAX_PIXELS := 256.0
+const MAX_PIXELS := float(Ally.PICTURE_SIZE)
+const MAX_WIDTH := 0.52  ## of this control, so the coin stays clear of the ability text box
 const SWAY := Vector2(0.42, 0.13)  ## how far it turns left / right and up / down (radians)
 const SWAY_SPEED := Vector2(0.9, 0.6)
 const BOB_PIXELS := 4.0
@@ -35,7 +36,7 @@ func _process(delta: float) -> void:
 
 ## The coin's diameter in canvas units.
 func diameter() -> float:
-	return minf(texture.get_width(), MAX_PIXELS) / _screen_scale()
+	return minf(minf(texture.get_width(), MAX_PIXELS) / _screen_scale(), size.x * MAX_WIDTH)
 
 
 func _screen_scale() -> float:

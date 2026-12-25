@@ -19,7 +19,7 @@ enum Targeting { NEVER, LAST, HERO }
 
 const FIRST_SLOT := 100
 const NEUTRAL := -1  ## attack_type: no damage type
-const PICTURE_SIZE := 256  ## the hero portraits' own size
+const PICTURE_SIZE := 512  ## a picture is saved at most this big (a smaller one keeps its own size)
 const DEFAULT_PICTURE := "res://models/tokens_Interact.png"
 const RING_COLOR := Color(0.85, 0.72, 0.4)
 const MOVE := "move"
@@ -174,12 +174,13 @@ func portrait() -> Texture2D:
 
 ## The picture cut to a circle with a gold ring.
 static func _medallion(image: Image) -> Image:
-	image.resize(PICTURE_SIZE, PICTURE_SIZE, Image.INTERPOLATE_LANCZOS)
+	var side := mini(image.get_width(), PICTURE_SIZE)
+	image.resize(side, side, Image.INTERPOLATE_LANCZOS)
 	image.convert(Image.FORMAT_RGBA8)
-	var radius := PICTURE_SIZE / 2.0
+	var radius := side / 2.0
 	var ring := radius * 0.07
-	for y in PICTURE_SIZE:
-		for x in PICTURE_SIZE:
+	for y in side:
+		for x in side:
 			var from_edge := radius - Vector2(x + 0.5 - radius, y + 0.5 - radius).length()
 			if from_edge < ring + 1.0:
 				var colour := image.get_pixel(x, y).lerp(RING_COLOR, clampf(ring + 1.0 - from_edge, 0.0, 1.0))
@@ -189,7 +190,7 @@ static func _medallion(image: Image) -> Image:
 	return image
 
 
-## A picture file cut to its middle square and scaled to PICTURE_SIZE, as JPG bytes; empty when it cannot be read.
+## A picture file cut to its middle square and scaled down to PICTURE_SIZE, as JPG bytes; empty when it cannot be read.
 static func picture_from_file(path: String) -> PackedByteArray:
 	var image := Image.load_from_file(path)
 	if image == null or image.is_empty() or image.get_width() > 8192 or image.get_height() > 8192:
@@ -198,10 +199,11 @@ static func picture_from_file(path: String) -> PackedByteArray:
 		return PackedByteArray()
 	var side := mini(image.get_width(), image.get_height())
 	image = image.get_region(Rect2i((image.get_width() - side) / 2, (image.get_height() - side) / 2, side, side))
-	image.resize(PICTURE_SIZE, PICTURE_SIZE, Image.INTERPOLATE_LANCZOS)
+	side = mini(side, PICTURE_SIZE)
+	image.resize(side, side, Image.INTERPOLATE_LANCZOS)
 	image.convert(Image.FORMAT_RGBA8)
-	var flat := Image.create(PICTURE_SIZE, PICTURE_SIZE, false, Image.FORMAT_RGBA8)  # see-through parts become dark
+	var flat := Image.create(side, side, false, Image.FORMAT_RGBA8)  # see-through parts become dark
 	flat.fill(Color(0.1, 0.08, 0.16))
-	flat.blend_rect(image, Rect2i(0, 0, PICTURE_SIZE, PICTURE_SIZE), Vector2i.ZERO)
+	flat.blend_rect(image, Rect2i(0, 0, side, side), Vector2i.ZERO)
 	flat.convert(Image.FORMAT_RGB8)
 	return flat.save_jpg_to_buffer(0.9)

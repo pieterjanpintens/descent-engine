@@ -110,7 +110,7 @@ func _build_looks(ally: Ally) -> void:
 	for button: Button in [choose, remove]:
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_form.add_child(_row("Portrait:", [thumbnail, choose, remove]))
-	_form.add_child(_hint("Ideal size: %d x %d pixels, like the hero portraits; it is cropped to a square and shown as a circle." % [Ally.PICTURE_SIZE, Ally.PICTURE_SIZE]))
+	_form.add_child(_hint("Ideal size: %d x %d pixels; it is cropped to a square and shown as a circle." % [Ally.PICTURE_SIZE, Ally.PICTURE_SIZE]))
 
 
 func _choose_picture() -> void:

@@ -1,5 +1,6 @@
 ﻿## Next
-- An ally in the combat screen is a slowly swaying coin with its portrait, at the size of the picture instead of blown up.
+- An ally in the combat screen is a slowly swaying coin with its portrait, never bigger than the picture instead of blown up.
+- Ally pictures are saved at up to 512 x 512 pixels (was 256 x 256). Choose the picture again to get the sharper version; old ones keep working.
 
 ## v0.0.114 - 2026-12-25
 - Editor: effects can be copied. Every effect has a Copy button and every list of effects has Paste and Copy all, so you can reuse them in another action, trigger, objective or branch of the same mission.
