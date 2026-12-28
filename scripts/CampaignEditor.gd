@@ -82,7 +82,7 @@ var _map_label: Label
 var _cover_label: Label
 var _cover_preview: TextureRect
 var _duration_spin: SpinBox
-var _cover_dialog: FileDialog
+var _cover_dialog: PictureDialog
 var _problems_button: Button
 var _problems_dialog: AcceptDialog
 var _language_bar: LanguageBar
@@ -109,7 +109,7 @@ var _confirm_dialog: ConfirmationDialog
 var _export_dialog: PackageExportDialog
 var _confirm_action: Callable
 var _new_name_edit: LineEdit
-var _image_dialog: FileDialog
+var _image_dialog: PictureDialog
 var _mission_dialog: FileDialog
 var _notice: AcceptDialog
 
@@ -253,7 +253,7 @@ func _ready() -> void:
 	var book_column := VBoxContainer.new()
 	book_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	book_row.add_child(book_column)
-	book_column.add_child(_button("Book cover…", func(): _cover_dialog.popup_centered_ratio(0.6)))
+	book_column.add_child(_button("Book cover…", func(): _cover_dialog.open()))
 	book_column.add_child(_button("Clear cover", _on_clear_cover_pressed))
 	_cover_label = _wrapped_label("")
 	_cover_label.custom_minimum_size.x = 150.0  # a wrapping label needs a width to start from
@@ -464,7 +464,7 @@ func _ready() -> void:
 	xp_row.add_child(_start_xp_spin)
 	var map_row := HBoxContainer.new()
 	left.add_child(map_row)
-	map_row.add_child(_button("Map image…", func(): _image_dialog.popup_centered_ratio(0.6)))
+	map_row.add_child(_button("Map image…", func(): _image_dialog.open()))
 	map_row.add_child(_button("Clear map", _on_clear_map_pressed))
 	_map_label = _label("")
 	left.add_child(_map_label)
@@ -493,20 +493,10 @@ func _ready() -> void:
 	_export_dialog = PackageExportDialog.new()
 	add_child(_export_dialog)
 
-	_image_dialog = FileDialog.new()
-	_image_dialog.title = "Choose the map image of this act"
-	_image_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
-	_image_dialog.access = FileDialog.ACCESS_FILESYSTEM
-	_image_dialog.filters = PackedStringArray(["*.png, *.jpg, *.jpeg, *.webp ; Images"])
-	_image_dialog.file_selected.connect(_on_image_selected)
+	_image_dialog = PictureDialog.create("Choose the map image of this act", _on_image_selected)
 	add_child(_image_dialog)
 
-	_cover_dialog = FileDialog.new()
-	_cover_dialog.title = "Choose the book cover (it is trimmed to a 2:3 portrait)"
-	_cover_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
-	_cover_dialog.access = FileDialog.ACCESS_FILESYSTEM
-	_cover_dialog.filters = PackedStringArray(["*.png, *.jpg, *.jpeg, *.webp ; Images"])
-	_cover_dialog.file_selected.connect(_on_cover_selected)
+	_cover_dialog = PictureDialog.create("Choose the book cover (it is trimmed to a 2:3 portrait)", _on_cover_selected)
 	add_child(_cover_dialog)
 
 	_mission_dialog = FileDialog.new()

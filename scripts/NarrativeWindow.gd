@@ -300,7 +300,7 @@ func _build_answer(step: NarrativeStep, answer: NarrativeAnswer, k: int) -> Cont
 	return frame
 
 
-var _picture_dialog: FileDialog
+var _picture_dialog: PictureDialog
 var _picture_step: NarrativeStep
 
 
@@ -350,19 +350,14 @@ func _picture_row(step: NarrativeStep) -> Control:
 		row.add_child(missing)
 	row.add_child(_button("Choose picture…", func():
 		if _picture_dialog == null:
-			_picture_dialog = FileDialog.new()
-			_picture_dialog.title = "Choose the background picture of this step"
-			_picture_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
-			_picture_dialog.access = FileDialog.ACCESS_FILESYSTEM
-			_picture_dialog.filters = PackedStringArray(["*.png, *.jpg, *.jpeg, *.webp ; Images"])
-			_picture_dialog.file_selected.connect(func(path: String):
+			_picture_dialog = PictureDialog.create("Choose the background picture of this step", func(path: String):
 				if not _set_picture(_picture_step, path):
 					OS.alert("That picture could not be read (or is larger than 8192 pixels).", "Step picture")
 					return
 				refresh())
 			add_child(_picture_dialog)
 		_picture_step = step
-		_picture_dialog.popup_centered_ratio(0.6)
+		_picture_dialog.open()
 	))
 	var remove := _button("Remove", func():
 		_edit("Remove step picture", func():

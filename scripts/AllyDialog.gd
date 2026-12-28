@@ -15,7 +15,7 @@ var _effect: Effect
 var _after: Callable
 var _form: VBoxContainer
 var _scroll: ScrollContainer
-var _picture_dialog: FileDialog
+var _picture_dialog: PictureDialog
 
 
 func open(editor: EffectEditor, effect: Effect, after: Callable) -> void:
@@ -115,12 +115,7 @@ func _build_looks(ally: Ally) -> void:
 
 func _choose_picture() -> void:
 	if _picture_dialog == null:
-		_picture_dialog = FileDialog.new()
-		_picture_dialog.title = "Choose the ally's portrait"
-		_picture_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
-		_picture_dialog.access = FileDialog.ACCESS_FILESYSTEM
-		_picture_dialog.filters = PackedStringArray(["*.png, *.jpg, *.jpeg, *.webp ; Images"])
-		_picture_dialog.file_selected.connect(func(path: String):
+		_picture_dialog = PictureDialog.create("Choose the ally's portrait", func(path: String):
 			var bytes := Ally.picture_from_file(path)
 			if bytes.is_empty():
 				OS.alert("That picture could not be read (or is larger than 8192 pixels).", "Ally portrait")
@@ -129,7 +124,7 @@ func _choose_picture() -> void:
 			_commit("Set ally picture", func(): ally.picture = bytes)
 			_rebuild())
 		add_child(_picture_dialog)
-	_picture_dialog.popup_centered_ratio(0.9)
+	_picture_dialog.open()
 
 
 # ---------------------------------------------------------------- capabilities

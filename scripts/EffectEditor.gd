@@ -2321,19 +2321,14 @@ func _fill_question_editor(effect: Effect) -> void:
 ## ---- Encounter: the picture and the story ----
 var _encounter_window: NarrativeWindow
 var _encounter_after: Callable
-var _picture_dialog: FileDialog
+var _picture_dialog: PictureDialog
 var _picture_effect: Effect
 var _picture_after: Callable
 
 
 func _choose_encounter_picture(effect: Effect, after: Callable) -> void:
 	if _picture_dialog == null:
-		_picture_dialog = FileDialog.new()
-		_picture_dialog.title = "Choose the encounter's background picture"
-		_picture_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
-		_picture_dialog.access = FileDialog.ACCESS_FILESYSTEM
-		_picture_dialog.filters = PackedStringArray(["*.png, *.jpg, *.jpeg, *.webp ; Images"])
-		_picture_dialog.file_selected.connect(func(path: String):
+		_picture_dialog = PictureDialog.create("Choose the encounter's background picture", func(path: String):
 			var bytes := Effect.encounter_picture_from_file(path)
 			if bytes.is_empty():
 				OS.alert("That picture could not be read (or is larger than 8192 pixels).", "Encounter picture")
@@ -2346,7 +2341,7 @@ func _choose_encounter_picture(effect: Effect, after: Callable) -> void:
 		host.add_child(_picture_dialog)
 	_picture_effect = effect
 	_picture_after = after
-	_picture_dialog.popup_centered_ratio(0.6)
+	_picture_dialog.open()
 
 
 ## The encounter's pages and choices in the campaign's full-screen story editor (NarrativeWindow), every change an undo step.
