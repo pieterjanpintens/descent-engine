@@ -470,8 +470,11 @@ static func build_mission(mission: MissionData, meta: Dictionary, out_path: Stri
 ## Packs the campaign in user://campaigns/<folder> (every .tres and picture in it) into `out_path`.
 static func build_campaign(folder: String, meta: Dictionary, out_path: String) -> Array[String]:
 	var files := {}
+	var campaign_text := FileAccess.get_file_as_string("%s/%s" % [CampaignIO.folder_path(folder), CAMPAIGN_FILE])
 	for file_name in DirAccess.get_files_at(CampaignIO.folder_path(folder)):
 		var extension := file_name.get_extension().to_lower()
+		if file_name.begins_with(CampaignIO.STORY_PICTURE_PREFIX) and extension == "jpg" and not campaign_text.contains(file_name):
+			continue  # a story picture that was replaced or removed
 		if extension == "tres" or IMAGE_EXTENSIONS.has(extension):
 			files[file_name] = FileAccess.get_file_as_bytes("%s/%s" % [CampaignIO.folder_path(folder), file_name])
 	if not files.has(CAMPAIGN_FILE):

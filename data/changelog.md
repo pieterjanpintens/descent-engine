@@ -1,4 +1,9 @@
-﻿## v0.0.115 - 2026-12-28
+﻿## Next
+- The story chapters of a campaign now play full screen, like the encounters in missions: the text at the bottom of the screen, the answers as lines under it.
+- Campaign editor: every step of a story can have its own background picture (Edit story…). Pictures travel along in a released campaign.
+- Campaign editor: the story editor shows the colours and tag buttons of the campaign's own characters again.
+
+## v0.0.115 - 2026-12-28
 - An ally in the combat screen is a slowly swaying coin with its portrait, never bigger than the picture instead of blown up.
 - Ally pictures are saved at up to 512 x 512 pixels (was 256 x 256). Choose the picture again to get the sharper version; old ones keep working.
 - Editor: the window of an ally is wider, so its effects fit, and you can resize it.

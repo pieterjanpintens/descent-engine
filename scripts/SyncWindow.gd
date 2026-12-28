@@ -195,7 +195,7 @@ func _show_selected() -> void:
 		"manuscript_changed":
 			var update := _button("Update the chapter from the manuscript", func(): _ask("Replace the chapter's story pages with the pages of the manuscript section as it is now? The chapter's own edits to those pages are lost (undo works in the campaign editor).", _do_update_chapter))
 			update.disabled = not entry["plain_pages"]
-			update.tooltip_text = "" if entry["plain_pages"] else "The chapter has questions, answers or conditions, which would be lost. Update the pages by hand, then mark as reviewed."
+			update.tooltip_text = "" if entry["plain_pages"] else "The chapter has questions, answers, conditions or background pictures, which would be lost. Update the pages by hand, then mark as reviewed."
 			_buttons.add_child(update)
 			_buttons.add_child(_button("Mark as reviewed (keep both as they are)", _do_review))
 		"chapter_changed":

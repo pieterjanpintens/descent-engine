@@ -315,6 +315,51 @@ static func import_cover_image(folder: String, source_path: String) -> String:
 	return "cover.png"
 
 
+const STORY_PICTURE_PREFIX := "story_"
+
+## Copies a picture into campaign `folder` as the background of a story step: scaled down to fit a full HD screen, as JPG. The name comes from
+## the content, so the same picture used for several steps is one file. Returns the file name, "" on failure.
+static func import_story_picture(folder: String, source_path: String) -> String:
+	if folder == "" or is_release(folder):
+		return ""
+	var bytes := Effect.encounter_picture_from_file(source_path)
+	if bytes.is_empty():
+		return ""
+	var hashing := HashingContext.new()
+	hashing.start(HashingContext.HASH_SHA256)
+	hashing.update(bytes)
+	var file_name := "%s%s.jpg" % [STORY_PICTURE_PREFIX, hashing.finish().hex_encode().left(12)]
+	DirAccess.make_dir_recursive_absolute(folder_path(folder))
+	var file := FileAccess.open("%s/%s" % [folder_path(folder), file_name], FileAccess.WRITE)
+	if file == null or not file.store_buffer(bytes):
+		return ""
+	file.close()
+	return file_name
+
+
+## A story step's picture (NarrativeStep.picture_file) as a texture, null when there is none or it can't be read.
+static func story_picture(folder: String, file_name: String) -> Texture2D:
+	if file_name == "":
+		return null
+	var path := "%s/%s" % [folder_path(folder), file_name.get_file()]
+	if not FileAccess.file_exists(path):
+		return null
+	var image := Effect.decode_picture(FileAccess.get_file_as_bytes(path))
+	return ImageTexture.create_from_image(image) if image != null else null
+
+
+## Story steps whose picture is no longer in the campaign folder (for the Problems list).
+static func story_picture_problems(campaign: Campaign, folder: String) -> Array[String]:
+	var problems: Array[String] = []
+	for act in campaign.acts:
+		for chapter in act.chapters:
+			for index in chapter.steps.size():
+				var picture := chapter.steps[index].picture_file
+				if picture != "" and not FileAccess.file_exists("%s/%s" % [folder_path(folder), picture.get_file()]):
+					problems.append("%s: the background picture of step %d of \"%s\" is missing." % [act.act_name, index + 1, chapter.title])
+	return problems
+
+
 ## An image file inside the campaign folder (a map, a cover) as a texture, or null when there is none /
 ## it can't be read.
 static func image_texture(folder: String, file_name: String) -> Texture2D:

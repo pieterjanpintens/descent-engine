@@ -1992,6 +1992,8 @@ func _update_problems() -> void:
 		lines.append(problem)
 	for problem in CampaignIO.mission_link_problems(_campaign, _folder):
 		lines.append(problem)
+	for problem in CampaignIO.story_picture_problems(_campaign, _folder):
+		lines.append(problem)
 	for name in VariableUsage.unused(VariableUsage.for_campaign(_campaign)):
 		lines.append("The campaign variable \"%s\" is not used anywhere. Remove it in Variables… (\"Remove unused\" removes all of them)." % name)
 	_problem_lines = lines
@@ -2374,6 +2376,7 @@ func _open_story_window(chapter: CampaignChapter) -> void:
 	if _story_window == null:
 		_story_window = NarrativeWindow.new()
 		add_child(_story_window)
+	_story_window.picture_folder = _folder
 	_story_window.open_for(chapter, _campaign, _mark_dirty, _build_conditions_section, _build_effects_section)
 
 
