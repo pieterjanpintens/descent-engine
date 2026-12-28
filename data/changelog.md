@@ -1,4 +1,9 @@
-﻿## v0.0.114 - 2026-12-25
+﻿## v0.0.115 - 2026-12-28
+- An ally in the combat screen is a slowly swaying coin with its portrait, never bigger than the picture instead of blown up.
+- Ally pictures are saved at up to 512 x 512 pixels (was 256 x 256). Choose the picture again to get the sharper version; old ones keep working.
+- Editor: the window of an ally is wider, so its effects fit, and you can resize it.
+
+## v0.0.114 - 2026-12-25
 - Editor: effects can be copied. Every effect has a Copy button and every list of effects has Paste and Copy all, so you can reuse them in another action, trigger, objective or branch of the same mission.
 
 ## v0.0.113 - 2026-12-23

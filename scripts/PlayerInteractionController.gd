@@ -800,7 +800,7 @@ func _attack(hero_slot: int, monster: RuntimeMonster, weapon_text: String, prese
 ## them as they are.
 func _hero_art(hero_slot: int, weapon_index: int) -> Dictionary:
 	if Ally.is_ally(hero_slot):
-		return {"image": mission_runtime.ally_at(hero_slot).portrait()}
+		return {"disc": mission_runtime.ally_at(hero_slot).portrait()}
 	if HeroCatalog.has_flat_mesh(hero_slot, weapon_index):
 		return {
 			"flat_meshes": HeroCatalog.flat_mesh_paths(hero_slot, weapon_index),

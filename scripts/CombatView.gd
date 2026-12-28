@@ -69,6 +69,7 @@ var _choice_tween: Tween
 ## instead of flat TextureRects on both sides, see CombatMeshPreview.gd's
 ## own doc.
 var _hero_preview: CombatMeshPreview
+var _hero_disc: PortraitDisc  ## an allied character: its portrait instead of a model
 var _monster_preview: CombatMeshPreview
 var _hp_label: Label
 var _hp_fill: ColorRect
@@ -195,6 +196,10 @@ func _build() -> void:
 	_hero_preview = CombatMeshPreview.new()
 	_hero_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_art_layer.add_child(_hero_preview)
+	_hero_disc = PortraitDisc.new()
+	_hero_disc.visible = false
+	_anchor(_hero_disc, 0.0, 0.72, 0.0, 1.0)  # left of the ability text box
+	_hero_preview.add_child(_hero_disc)  # inside the preview, so it slides in with it
 	_monster_preview = CombatMeshPreview.new()
 	_monster_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_art_layer.add_child(_monster_preview)
@@ -613,6 +618,7 @@ func show_choice(cfg: Dictionary) -> void:
 	var previews: Array[CombatMeshPreview] = [_hero_preview, _monster_preview]
 	for i in mini(options.size(), 2):
 		var option: Dictionary = options[i]
+		_hero_disc.texture = null
 		_configure_preview(previews[i], option.get("flat_meshes", []), option.get("flat_texture"), option.get("image"), option.get("flat_rotation", Vector3.ZERO), {}, hero_size_units, hero_size_units * CHOICE_CAMERA_SCALE, true)
 		var info := _choice_info[i]
 		_clear(info)
@@ -671,7 +677,8 @@ func _ignore_mouse(node: Node) -> void:
 ## the real mesh, rendered in 3D (see CombatMeshPreview.gd) - OR, when those
 ## aren't given (nothing extracted for this hero/monster yet), `hero_image`/
 ## `monster_image` (Texture2D, the old crop_texture() mockup) shown as a
-## textured quad through that SAME preview mechanism. `monster_flat_rotation`/
+## textured quad through that SAME preview mechanism. An allied character has
+## `hero_disc` instead: its round portrait as a slowly swaying coin (PortraitDisc). `monster_flat_rotation`/
 ## `monster_flat_surface_overrides` are monster-only (Centurion's wings need
 ## a distinct texture; heroes have no such override case yet). `hero_size_units`/
 ## `monster_size_units` (new 2026-09-28, default 1.0 each) feed
@@ -698,6 +705,7 @@ func configure(cfg: Dictionary, animate: bool = true) -> void:
 	var monster_size_units: float = cfg.get("monster_size_units", 1.0)
 	var camera_size_units := maxf(hero_size_units, monster_size_units)
 	_configure_preview(_hero_preview, cfg.get("hero_flat_meshes", []), cfg.get("hero_flat_texture"), cfg.get("hero_image"), cfg.get("hero_flat_rotation", Vector3.ZERO), {}, hero_size_units, camera_size_units, true)
+	_hero_disc.texture = cfg.get("hero_disc")
 	_configure_preview(_monster_preview, cfg.get("monster_flat_meshes", []), cfg.get("monster_flat_texture"), cfg.get("monster_image"), cfg.get("monster_flat_rotation", Vector3.ZERO), cfg.get("monster_flat_surface_overrides", {}), monster_size_units, camera_size_units, cfg.get("monster_flat_write_depth", false))
 	var hitpoints: int = cfg.get("hitpoints", 0)
 	var max_hitpoints: int = cfg.get("max_hitpoints", maxi(hitpoints, 1))
