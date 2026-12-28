@@ -3,7 +3,7 @@ extends FileDialog
 
 ## The "choose a picture" dialog of the editors: a file dialog with, under the files, small pictures of what was chosen before (in any of
 ## them, also in earlier sessions) - one click takes that picture again. It opens in the folder used last, and the dialog's own Recent
-## folders are kept between sessions too (Godot forgets them when the app closes). Listen to file_selected as usual.
+## folders and Favorites (at first Downloads, Pictures, Desktop, Documents) are kept between sessions too (Godot forgets them when the app closes). Listen to file_selected as usual.
 
 const STORE_PATH := "user://configuration/recent-pictures.cfg"
 const THUMBNAIL_FOLDER := "user://configuration/recent_pictures"
@@ -43,6 +43,9 @@ func _ready() -> void:
 	scroll.add_child(_strip)
 	get_vbox().add_child(_box)
 	about_to_popup.connect(_on_about_to_popup)
+	visibility_changed.connect(func():
+		if not visible:
+			_save_store())  # favorites may have been added or removed
 
 
 func _on_about_to_popup() -> void:
@@ -108,10 +111,28 @@ static func remember(path: String) -> void:
 		folders.remove_at(known)
 	folders.insert(0, folder)
 	FileDialog.set_recent_list(folders.slice(0, MAX_FOLDERS))
+	_save_store()
+
+
+static func _save_store() -> void:
+	if not _loaded:
+		return
 	var config := ConfigFile.new()
 	config.set_value("recent", "pictures", _pictures)
-	config.set_value("recent", "folders", folders.slice(0, MAX_FOLDERS))
+	config.set_value("recent", "folders", FileDialog.get_recent_list())
+	config.set_value("recent", "favorites", FileDialog.get_favorite_list())
+	DirAccess.make_dir_recursive_absolute(STORE_PATH.get_base_dir())
 	config.save(STORE_PATH)
+
+
+## What the favorites start with when there are none: Downloads, Pictures, Desktop and Documents of this computer.
+static func _default_favorites() -> PackedStringArray:
+	var result := PackedStringArray()
+	for place: OS.SystemDir in [OS.SYSTEM_DIR_DOWNLOADS, OS.SYSTEM_DIR_PICTURES, OS.SYSTEM_DIR_DESKTOP, OS.SYSTEM_DIR_DOCUMENTS]:
+		var folder := OS.get_system_dir(place).replace("\\", "/").trim_suffix("/") + "/"
+		if folder != "/" and DirAccess.dir_exists_absolute(folder) and not result.has(folder):
+			result.append(folder)
+	return result
 
 
 static func _load_store() -> void:
@@ -119,8 +140,12 @@ static func _load_store() -> void:
 		return
 	_loaded = true
 	var config := ConfigFile.new()
-	if config.load(STORE_PATH) != OK:
-		return
+	config.load(STORE_PATH)  # a missing file is just an empty store
+	var favorites := FileDialog.get_favorite_list()
+	for folder: String in config.get_value("recent", "favorites", PackedStringArray()):
+		if not favorites.has(folder):
+			favorites.append(folder)
+	FileDialog.set_favorite_list(favorites if not favorites.is_empty() else _default_favorites())
 	_pictures = PackedStringArray(config.get_value("recent", "pictures", PackedStringArray()))
 	var folders := FileDialog.get_recent_list()
 	for folder: String in config.get_value("recent", "folders", PackedStringArray()):
