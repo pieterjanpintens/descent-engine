@@ -64,15 +64,87 @@ func _rebuild() -> void:
 	for child in _form.get_children():
 		_form.remove_child(child)
 		child.queue_free()
-	var ally := _effect.ally
+	var ally := MissionAllies.of(_editor.mission, _effect)
+	if ally == null:
+		queue_free()
+		return
 	if _changing():
 		_form.add_child(_hint("Switches things on or off for an ally who is already with the party. An ally that was defeated is back in play after this."))
 	else:
+		_build_sharing(ally)
 		_build_looks(ally)
 	_build_move(ally)
 	_build_attack(ally)
 	_build_interact(ally)
 	_build_target(ally)
+
+
+# ---------------------------------------------------------------- one ally, used in several places
+
+func _build_sharing(ally: Ally) -> void:
+	var mission := _editor.mission
+	if _effect.ally == null:
+		var name_edit := LineEdit.new()
+		name_edit.text = _effect.ally_name
+		name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_edit.tooltip_text = "Renames the ally in every effect that uses it"
+		var commit_name := func(_text: String = ""):
+			var typed := name_edit.text.strip_edges()
+			if typed == ally.ally_name:
+				return
+			if typed == "" or MissionAllies.names(mission).has(typed):
+				name_edit.text = ally.ally_name  # taken
+				return
+			_commit("Rename ally", func():
+				MissionAllies.rename(mission, ally.ally_name, typed)
+				_effect.ally_name = typed)
+			title = "Ally: %s" % typed
+			_rebuild.call_deferred()
+		name_edit.text_submitted.connect(commit_name)
+		name_edit.focus_exited.connect(commit_name)
+		_form.add_child(_row("Name:", [name_edit]))
+	else:
+		var others := MissionAllies.adds(mission, _effect.ally_name)
+		others.erase(_effect)
+		var text := "This Add Ally effect has settings of its own"
+		if not others.is_empty():
+			text += "; %d other effect%s %s too" % [others.size(), "" if others.size() == 1 else "s", ("adds" if others.size() == 1 else "add") + " %s" % _effect.ally_name]
+		var note := _hint(text + ". \"Use this one everywhere\" gives the mission one %s with the portrait and settings below, which all of them use. What happens when it is defeated stays as it is in each of them." % _effect.ally_name)
+		note.modulate = Color(1.0, 0.75, 0.4)
+		_form.add_child(note)
+		var buttons := HFlowContainer.new()
+		var share := Button.new()
+		share.text = "Use this one everywhere"
+		share.disabled = _effect.ally_name == ""
+		share.pressed.connect(func(): _switch("Share ally", func(): MissionAllies.share(mission, _effect)))
+		buttons.add_child(share)
+		if MissionAllies.find(mission, _effect.ally_name) != null:
+			var use := Button.new()
+			use.text = "Use the mission's %s here" % _effect.ally_name
+			use.tooltip_text = "Drops the settings below"
+			use.pressed.connect(func(): _switch("Use the mission's ally", func(): _effect.ally = null))
+			buttons.add_child(use)
+		_form.add_child(buttons)
+	var uses := MissionAllies.uses(mission, _effect.ally_name)
+	if not uses.is_empty():
+		_form.add_child(_heading("Used in"))
+		_form.add_child(_hint("\n".join(uses)))
+	_form.add_child(HSeparator.new())
+
+
+## False when the window was opened from Mission > Allies (no particular effect).
+func _in_mission() -> bool:
+	return _editor.mission.all_effects().has(_effect)
+
+
+## Other windows can still show settings that are gone after this, so they all close; this one opens again.
+func _switch(label: String, mutate: Callable) -> void:
+	var editor := _editor
+	var effect := _effect
+	var after := _after
+	_commit(label, mutate)
+	editor.hide_nested()
+	editor.open_ally_dialog(effect, after)
 
 
 # ---------------------------------------------------------------- figure and picture
@@ -120,7 +192,7 @@ func _choose_picture() -> void:
 			if bytes.is_empty():
 				OS.alert("That picture could not be read (or is larger than 8192 pixels).", "Ally portrait")
 				return
-			var ally := _effect.ally
+			var ally := MissionAllies.of(_editor.mission, _effect)
 			_commit("Set ally picture", func(): ally.picture = bytes)
 			_rebuild())
 		add_child(_picture_dialog)
@@ -231,7 +303,23 @@ func _build_target(ally: Ally) -> void:
 	_form.add_child(_hint("One attack that does this much damage after the defense roll defeats it; anything less does nothing. Damage is not kept."))
 
 	_form.add_child(_heading("When it is defeated"))
-	if ally.defeat_effects.is_empty():
+	var defeat: Array[Effect] = ally.defeat_effects
+	if not _changing() and _effect.ally == null:
+		if _in_mission():
+			var own := CheckBox.new()
+			own.text = "Something else happens here than in the other places"
+			own.tooltip_text = "Only for this Add Ally effect, e.g. other last words. Unticked, all places that add it share the effects below."
+			own.button_pressed = _effect.ally_own_defeat
+			own.toggled.connect(func(on: bool):
+				_commit("Edit ally defeat effects", func():
+					if on and _effect.ally_defeat_effects.is_empty():
+						_effect.ally_defeat_effects = (ally.duplicate(true) as Ally).defeat_effects  # start from the shared ones
+					_effect.ally_own_defeat = on)
+				_rebuild())
+			_form.add_child(own)
+		if _effect.ally_own_defeat:
+			defeat = _effect.ally_defeat_effects
+	if defeat.is_empty():
 		if _changing():
 			_form.add_child(_hint("Empty: the defeat effects it already has stay."))
 		else:
@@ -242,15 +330,15 @@ func _build_target(ally: Ally) -> void:
 		if _after.is_valid():
 			_after.call()
 		_rebuild()
-	for effect in ally.defeat_effects:
-		_form.add_child(_editor.build_effect_row_for(EffectEditor.SelfKind.ALLY, ally.defeat_effects, effect, refresh))
+	for effect in defeat:
+		_form.add_child(_editor.build_effect_row_for(EffectEditor.SelfKind.ALLY, defeat, effect, refresh))
 	var add := Button.new()
 	add.text = "Add Effect"
 	add.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	add.pressed.connect(func():
-		_commit("Add ally defeat effect", func(): ally.defeat_effects.append(Effect.new()))
+		_commit("Add ally defeat effect", func(): defeat.append(Effect.new()))
 		_rebuild())
-	_form.add_child(_editor.with_clipboard(add, ally.defeat_effects, refresh, EffectEditor.SelfKind.ALLY))
+	_form.add_child(_editor.with_clipboard(add, defeat, refresh, EffectEditor.SelfKind.ALLY))
 
 
 # ---------------------------------------------------------------- widgets

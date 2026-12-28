@@ -16,6 +16,7 @@ static func save_mission(mission: MissionData, path: String) -> bool:
 			push_error("Failed to create directory %s: %s" % [dir, error_string(err)])
 			return false
 
+	StoredPicture.share(mission)
 	var err := ResourceSaver.save(mission, path)
 	if err != OK:
 		push_error("Failed to save mission to %s: %s" % [path, error_string(err)])
@@ -57,6 +58,8 @@ static func save_game(save: SaveGame, path: String) -> bool:
 			push_error("Failed to create directory %s: %s" % [dir, error_string(err)])
 			return false
 
+	if save.mission != null:
+		StoredPicture.share(save.mission)
 	var err := ResourceSaver.save(save, path)
 	if err != OK:
 		push_error("Failed to save game to %s: %s" % [path, error_string(err)])

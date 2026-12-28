@@ -2676,13 +2676,15 @@ func _apply_ally(effect: Effect) -> void:
 	var known := find_ally(effect.ally_name)
 	match effect.type:
 		Effect.Type.ADD_ALLY:
-			if effect.ally_name == "" or effect.ally == null:
-				push_warning("Add Ally without a name - skipped")
+			var settings := MissionAllies.of(mission, effect)
+			if effect.ally_name == "" or settings == null:
+				push_warning("Add Ally: no ally called '%s' - skipped" % effect.ally_name)
 				return
 			if known != null and not known.defeated:
 				push_warning("Add Ally: '%s' is already here - skipped" % effect.ally_name)
 				return
-			var ally: Ally = effect.ally.duplicate(true)
+			var ally: Ally = settings.duplicate(true)
+			ally.defeat_effects = effect.duplicate(true).ally_defeat_effects if effect.ally_own_defeat else ally.defeat_effects
 			ally.ally_name = effect.ally_name
 			ally.defeated = false
 			ally.slot = known.slot if known != null else Ally.FIRST_SLOT

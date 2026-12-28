@@ -52,7 +52,7 @@ static func _drop_self(effect: Effect) -> void:
 		effect.target_object_id = ""
 	var own: Variant = effect.ally.defeat_effects if effect.ally != null else null  # "Self" there is the ally, wherever the effect is
 	for list in effect.nested_lists():
-		if own == null or not is_same(list, own):
+		if not is_same(list, effect.ally_defeat_effects) and (own == null or not is_same(list, own)):
 			for nested: Effect in list:
 				_drop_self(nested)
 

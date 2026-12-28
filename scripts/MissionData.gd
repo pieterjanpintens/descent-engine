@@ -144,6 +144,8 @@ func offered_languages() -> Array[String]:
 @export var overlord_xp: int = 0  ## extra XP for the overlord's hand in this mission (may be negative)
 ## Reusable monster lists that several Spawn Monsters effects can share (Effect.spawn_group_id).
 @export var monster_groups: Array[MonsterGroup] = []
+## The allied characters, each once under its name; Add Ally effects use them by name (MissionAllies).
+@export var allies: Array[Ally] = []
 ## The named speakers of this mission's messages: `[Name]...[/Name]` in a text is read in the character's voice (NarrationMarkup).
 @export var characters: Array[NarratorCharacter] = []
 ## The recipes of the user-defined macros applied in this mission (authoring data, ignored by the Player): each AppliedMacro.template_key names one,
@@ -442,6 +444,8 @@ func _effect_lists() -> Array:
 		queue.append_array(node.optional_objectives)
 	for card in overlord_cards:
 		lists.append(card.effects)
+	for ally in allies:
+		lists.append(ally.defeat_effects)
 	return lists
 
 

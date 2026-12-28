@@ -18,6 +18,7 @@ const HINT_COLOR := Color(0.65, 0.65, 0.7)
 ## A CampaignChapter, or an EncounterStory (an Encounter effect's steps): anything with `steps`, `title`, new_step_id(),
 ## find_step_index() and ensure_step_ids().
 var chapter: Object
+var mission: MissionData  ## the mission an encounter belongs to, null for a campaign
 var campaign: Campaign  ## null when editing an encounter of a mission
 var mark_dirty: Callable
 ## Mission editor: every change goes through this (label, mutate) - the editor's undo history - instead of being made in place
@@ -321,12 +322,31 @@ func _set_picture(step: NarrativeStep, path: String) -> bool:
 		var bytes := Effect.encounter_picture_from_file(path)
 		if bytes.is_empty():
 			return false
-		_edit("Set step picture", func(): step.picture = bytes)
+		var places := StoredPicture.backgrounds_with(mission, step.picture)
+		StoredPicture.ask_where(self, places.size() - 1, func(everywhere: bool):
+			_edit("Set step picture", func():
+				if everywhere:
+					for place in places:
+						place.call(bytes)
+				step.picture = bytes)
+			refresh())
 		return true
 	var file_name := CampaignIO.import_story_picture(picture_folder, path)
 	if file_name == "":
 		return false
-	_edit("Set step picture", func(): step.picture_file = file_name)
+	var others: Array[NarrativeStep] = []
+	for act in campaign.acts:
+		for other_chapter in act.chapters:
+			for other in other_chapter.steps:
+				if other != step and step.picture_file != "" and other.picture_file == step.picture_file:
+					others.append(other)
+	StoredPicture.ask_where(self, others.size(), func(everywhere: bool):
+		_edit("Set step picture", func():
+			if everywhere:
+				for other in others:
+					other.picture_file = file_name
+			step.picture_file = file_name)
+		refresh())
 	return true
 
 
@@ -352,9 +372,7 @@ func _picture_row(step: NarrativeStep) -> Control:
 		if _picture_dialog == null:
 			_picture_dialog = PictureDialog.create("Choose the background picture of this step", func(path: String):
 				if not _set_picture(_picture_step, path):
-					OS.alert("That picture could not be read (or is larger than 8192 pixels).", "Step picture")
-					return
-				refresh())
+					OS.alert("That picture could not be read (or is larger than 8192 pixels).", "Step picture"))
 			add_child(_picture_dialog)
 		_picture_step = step
 		_picture_dialog.open()
