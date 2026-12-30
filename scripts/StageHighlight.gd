@@ -103,9 +103,8 @@ func _cells_of(pieces: Array) -> Dictionary:
 		var kind: String = "prop" if piece["bucket"] == "pillar" else piece["bucket"]
 		by_kind[kind][piece["node"].origin_cell] = piece["node"]
 	var result := {}
-	for node: TilePlacement in by_kind["floor"].values():
+	for node: TilePlacement in by_kind["floor"].values() + by_kind["underlay"].values():
 		result[node] = node.cells()
-	_collect(result, by_kind["underlay"], mission.underlay_occupied_cells)
 	for node in by_kind["prop"].values():
 		var cells: Array[Vector3i] = []
 		for offset in (node as InteractableEntry).footprint:

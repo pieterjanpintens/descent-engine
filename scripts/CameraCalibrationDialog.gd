@@ -215,16 +215,12 @@ func _grid_lines(calibration: CameraCalibration) -> Array:
 ## The hazard cards on the table ({Vector2i (x, z): Color}) for the small map: water blue, lava red, acid green, spikes brown.
 static func hazard_cards(mission: MissionData, held_back: Dictionary = {}) -> Dictionary:
 	var colors := {"water": Color(0.2, 0.4, 0.85), "lava": Color(0.85, 0.25, 0.1), "acid": Color(0.3, 0.75, 0.25), "spikes": Color(0.55, 0.45, 0.35)}
-	var shown := {}
-	for placement in mission.underlay_placements:
-		if not held_back.has(placement) and mission.is_effectively_visible(placement):
-			shown[placement.origin_cell] = colors.get(placement.mesh_item_name, Color(0.5, 0.5, 0.5))
 	var cards := {}
 	var cpt := FootprintRegistry.CELLS_PER_TILE
-	for fine: Vector3i in mission.underlay_occupied_cells:
-		var origin: Vector3i = mission.underlay_occupied_cells[fine]
-		if shown.has(origin):
-			cards[Vector2i(floori(float(fine.x) / cpt), floori(float(fine.z) / cpt))] = shown[origin]
+	for placement in mission.underlays_bottom_up():
+		if not held_back.has(placement) and mission.is_effectively_visible(placement):
+			for fine in placement.cells():
+				cards[Vector2i(floori(float(fine.x) / cpt), floori(float(fine.z) / cpt))] = colors.get(placement.mesh_item_name, Color(0.5, 0.5, 0.5))
 	return cards
 
 

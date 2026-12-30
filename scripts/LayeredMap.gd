@@ -118,6 +118,7 @@ func _ready() -> void:
 	_highlight_overlay = _make_overlay_node(_highlight_overlay_mesh)
 	mission_objects_changed.connect(_sync_editor_hidden)
 	mission_objects_changed.connect(_update_raised)
+	mission_objects_changed.connect(_update_underlays)
 
 
 ## Id of the blocker the Creator is drawing into (drawn more opaque), see CreatorController.active_los_blocker_id.
@@ -1034,18 +1035,12 @@ func rebuild_underlay_tiles(new_placement_parent_id: String = "") -> void:
 	for placement in hidden_old:
 		if underlay_grid.get_cell_item(placement.origin_cell) != GridMap.INVALID_CELL_ITEM:
 			continue
-		var hidden_basis := underlay_grid.get_basis_with_orthogonal_index(placement.orientation)
-		var hidden_footprint := FootprintRegistry.rotate_footprint(FootprintRegistry.get_footprint(placement.mesh_item_name), hidden_basis)
 		mission.underlay_placements.append(placement)
-		for offset in hidden_footprint:
-			mission.underlay_occupied_cells[placement.origin_cell + offset] = placement.origin_cell
 
 	for origin in underlay_grid.get_used_cells():
 		var item_id := underlay_grid.get_cell_item(origin)
 		var mesh_name := underlay_grid.mesh_library.get_item_name(item_id)
 		var orientation := underlay_grid.get_cell_item_orientation(origin)
-		var basis := underlay_grid.get_cell_item_basis(origin)
-		var footprint := FootprintRegistry.rotate_footprint(FootprintRegistry.get_footprint(mesh_name), basis)
 
 		var placement := TilePlacement.new()
 		placement.layer = TilePlacement.Layer.UNDERLAY
@@ -1062,16 +1057,14 @@ func rebuild_underlay_tiles(new_placement_parent_id: String = "") -> void:
 			placement.parent_id = old.parent_id
 			placement.reference_name = old.reference_name
 			placement.visible = old.visible
+			placement.overlay_layer = old.overlay_layer
 		else:
 			placement.id = mission.allocate_object_id()
 			placement.parent_id = new_placement_parent_id
 
 		mission.underlay_placements.append(placement)
 
-		for offset in footprint:
-			var cell: Vector3i = origin + offset
-			mission.underlay_occupied_cells[cell] = origin
-
+	# (_update_underlays(), on this signal, writes underlay_occupied_cells)
 	mission_objects_changed.emit()
 
 
@@ -1285,6 +1278,7 @@ func _paint_all() -> void:
 			continue
 		paint_prop(entry)
 	_update_raised()
+	_update_underlays()
 
 
 # ---------------------------------------------------------------- stacked floor tiles (TilePlacement.stacked)
@@ -1292,6 +1286,7 @@ func _paint_all() -> void:
 ## A GridMap cannot shift one cell, so a raised piece is painted with a COPY of its MeshLibrary item (same name, id + this) whose mesh and
 ## collision shapes sit one tile thickness higher. Code that lists a library's items must skip these ids (is_raised_item()).
 const RAISED_ITEM_IDS := 10000  # (a GridMap cell keeps its item in 16 bits)
+const RAISED_STEP := 1000  # 10000 + id: one tile thickness up; 10000 + n x 1000 + id: hazard card with n cards under it
 
 var _raised_cells: Dictionary = {}  ## fine cell -> true: the cells of the floor tiles that lie on top of another one right now
 
@@ -1302,7 +1297,7 @@ static func is_raised_item(item_id: int) -> bool:
 
 ## The item id without the raise.
 static func plain_item(item_id: int) -> int:
-	return item_id - RAISED_ITEM_IDS if is_raised_item(item_id) else item_id
+	return item_id % RAISED_STEP if is_raised_item(item_id) else item_id
 
 
 ## How much higher than usual the floor surface is at fine cell `cell` (0 unless a tile lies on top of another there).
@@ -1310,11 +1305,11 @@ func raise_at(cell: Vector3i) -> float:
 	return floor_thickness if _raised_cells.has(cell) else 0.0
 
 
-func _raised_item(library: MeshLibrary, item_id: int) -> int:
-	var raised := item_id + RAISED_ITEM_IDS
+func _raised_item(library: MeshLibrary, item_id: int, card_rank: int = 0) -> int:
+	var raised := item_id + RAISED_ITEM_IDS + card_rank * RAISED_STEP
 	if library.get_item_list().has(raised):
 		return raised
-	var up := Transform3D(Basis.IDENTITY, Vector3(0, floor_thickness, 0))
+	var up := Transform3D(Basis.IDENTITY, Vector3(0, floor_thickness if card_rank == 0 else card_rank * CARD_LIFT, 0))
 	library.create_item(raised)
 	library.set_item_name(raised, library.get_item_name(item_id))
 	library.set_item_mesh(raised, library.get_item_mesh(item_id))
@@ -1385,6 +1380,44 @@ func _set_raised(grid: GridMap, cell: Vector3i, raised: bool) -> void:
 	if item == GridMap.INVALID_CELL_ITEM or is_raised_item(item) == raised:
 		return
 	grid.set_cell_item(cell, _raised_item(grid.mesh_library, item) if raised else plain_item(item), grid.get_cell_item_orientation(cell))
+
+
+# ---------------------------------------------------------------- overlapping hazard cards
+
+## A card is 0.0125 thick; one lying on others is drawn this much higher per card under it, so they don't flicker through each other. The
+## highest one still has to stay below the surface of a floor tile (floor_thickness).
+const CARD_LIFT := 0.02
+const MAX_CARD_RANK := 8
+
+
+## Hazard cards may overlap: draws each one above the cards it covers, and gives every cell in underlay_occupied_cells to the card on top.
+## Cards that are not painted now (stage hidden) keep their place in the order, but a painted one owns the cells it shares with them.
+func _update_underlays() -> void:
+	if mission == null or underlay_grid.mesh_library == null:
+		return
+	mission.underlay_occupied_cells.clear()
+	var ordered := mission.underlays_bottom_up()
+	var rank_at: Dictionary = {}  # fine cell -> rank of the highest card there so far
+	for placement in ordered:
+		var cells := placement.cells()
+		var rank := 0
+		for cell in cells:
+			rank = maxi(rank, int(rank_at.get(cell, -1)) + 1)
+		rank = mini(rank, MAX_CARD_RANK)
+		for cell in cells:
+			rank_at[cell] = rank
+			mission.underlay_occupied_cells[cell] = placement.origin_cell
+		var item := underlay_grid.get_cell_item(placement.origin_cell)
+		if item == GridMap.INVALID_CELL_ITEM or left_unpainted(placement):
+			continue
+		var plain := plain_item(item)
+		var wanted := _raised_item(underlay_grid.mesh_library, plain, rank) if rank > 0 else plain
+		if wanted != item:
+			underlay_grid.set_cell_item(placement.origin_cell, wanted, underlay_grid.get_cell_item_orientation(placement.origin_cell))
+	for placement in ordered:
+		if not left_unpainted(placement):
+			for cell in placement.cells():
+				mission.underlay_occupied_cells[cell] = placement.origin_cell
 
 
 ## Call after mutating a MissionGroup/OutlineNode's `visible` field

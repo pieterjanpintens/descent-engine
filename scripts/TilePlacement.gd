@@ -22,9 +22,22 @@ enum Layer { FLOOR, UNDERLAY }
 ## Floor tiles only (a lift): may lie on top of another floor tile, or on a platform / the vault's wall tops, at its level - it is then drawn
 ## one tile thickness higher (LayeredMap._update_raised()). Where nothing lies under it (held by a pillar) it is drawn like any floor tile.
 @export var stacked: bool = false
+## Hazard cards only: which card is on top where several overlap - the higher number; equal numbers: the one placed later (goes_over()).
+@export var overlay_layer: int = 0
 
 
 static var _bases: Array[Basis] = []  ## GridMap orientation index -> basis
+
+
+## Whether this hazard card lies on top of `other` where they overlap. Never depends on the order of the lists, so it always stays the same.
+func goes_over(other: TilePlacement) -> bool:
+	if overlay_layer != other.overlay_layer:
+		return overlay_layer > other.overlay_layer
+	var mine := id.get_slice("_", 1).to_int()
+	var theirs := other.id.get_slice("_", 1).to_int()
+	if mine != theirs:
+		return mine > theirs
+	return id > other.id if id != other.id else origin_cell > other.origin_cell
 
 
 ## The absolute fine cells the tile covers. Unlike MissionData.floor_occupied_cells (one owner per cell) this is also complete for a tile with

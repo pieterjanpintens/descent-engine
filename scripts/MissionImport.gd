@@ -149,7 +149,7 @@ static func run(target: MissionData, source: MissionData, picked: Array, fallbac
 			var tile := node as TilePlacement
 			var cells := tile.cells()
 			var clash: bool = anchors[tile.layer].has(tile.origin_cell)
-			if not tile.stacked:
+			if not tile.stacked and tile.layer == TilePlacement.Layer.FLOOR:  # hazard cards may overlap
 				for cell in cells:
 					if taken[tile.layer].has(cell):
 						clash = true

@@ -839,7 +839,8 @@ static func _quarter_turns(value: Variant) -> int:
 
 # ---------------------------------------------------------------- whole-plan checks
 
-## Floor tiles (and hazard cards) never stack in the same spot, so two covering the same cell at the same height is an error (a floor
+## Hazard cards may overlap in a mission (TilePlacement.overlay_layer decides which one is on top); a generated plan must not do it.
+## Floor tiles never stack in the same spot, so two covering the same cell at the same height is an error (a floor
 ## ABOVE another one - a bridge - is a different height and is fine). Props may overlap in the game (a gate inside an archway) but that is
 ## almost never what a generated plan means, so it only warns.
 static func _check_overlaps(pieces: Array[Dictionary], result: Dictionary) -> void:
@@ -847,7 +848,7 @@ static func _check_overlaps(pieces: Array[Dictionary], result: Dictionary) -> vo
 		var owner_of: Dictionary = {}  # Vector3i fine cell (x, height, z) -> piece
 		var reported: Dictionary = {}
 		for piece in pieces:
-			if piece["layer"] != layer:
+			if piece["layer"] != layer or (layer == "underlay" and _mission_labels(piece)):
 				continue
 			for cell in piece["cells"]:
 				var key := Vector3i(cell.x, piece["height"], cell.z)

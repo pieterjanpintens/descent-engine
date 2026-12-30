@@ -6,6 +6,7 @@
 - Editor: an ally is stored once in the mission. Every Add Ally effect with that name uses it, so a new portrait or other stats count everywhere; what happens when it is defeated can still differ per effect. Missions made earlier keep their copies until you press "Use this one everywhere" in the ally window.
 - Editor: Mission > Allies… lists the allies and where each is used.
 - Editor: replacing an encounter or story background that is used in more places asks whether to replace it there too. A picture used several times is stored only once, which makes such missions a lot smaller.
+- Editor: hazard cards (water, lava, acid, spikes) may overlap: this is no longer an error and they no longer flicker. A new Layer number on a selected card decides which one is on top, higher wins; with the same number it is the one placed later.
 
 ## v0.0.115 - 2026-12-28
 - An ally in the combat screen is a slowly swaying coin with its portrait, never bigger than the picture instead of blown up.

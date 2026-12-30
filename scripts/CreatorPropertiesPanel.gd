@@ -53,6 +53,8 @@ var _name_edit: LineEdit
 var _visible_check: CheckBox
 var _show_name_check: CheckBox  ## props only: InteractableEntry.props["show_name"]
 var _stacked_check: CheckBox  ## floor tiles only: TilePlacement.stacked
+var _overlay_row: HBoxContainer  ## hazard cards only: TilePlacement.overlay_layer
+var _overlay_spin: SpinBox
 var _interactible_check: CheckBox  ## props only: InteractableEntry.props["interactible"]
 var _actions_button: Button
 
@@ -169,6 +171,20 @@ func _build_object_fields() -> void:
 	_stacked_check.visible = false
 	_object_content.add_child(_stacked_check)
 
+	_overlay_row = HBoxContainer.new()
+	var overlay_label := Label.new()
+	overlay_label.text = "Layer:"
+	_overlay_row.add_child(overlay_label)
+	_overlay_spin = SpinBox.new()
+	_overlay_spin.min_value = -99
+	_overlay_spin.max_value = 99
+	_overlay_spin.tooltip_text = "Where hazard cards overlap, the one with the higher layer lies on top. With the same layer the one you placed later is on top."
+	_overlay_spin.value_changed.connect(_on_overlay_layer_changed)
+	_overlay_row.add_child(_overlay_spin)
+	_overlay_row.tooltip_text = _overlay_spin.tooltip_text
+	_overlay_row.visible = false
+	_object_content.add_child(_overlay_row)
+
 	_interactible_check = CheckBox.new()
 	_interactible_check.text = "Interactible"
 	_interactible_check.tooltip_text = "Off: the heroes cannot use this prop's actions (no label, no highlight, not offered), until something turns it on again."
@@ -280,6 +296,7 @@ func _show_single(type: CreatorOutline.SelectionType, id: String) -> void:
 		_show_name_check.visible = false
 		_interactible_check.visible = false
 		_stacked_check.visible = false
+		_overlay_row.visible = false
 		_actions_button.visible = false
 		_macros_box.visible = false
 		_description_box.visible = false
@@ -312,6 +329,9 @@ func _show_single(type: CreatorOutline.SelectionType, id: String) -> void:
 	_stacked_check.visible = _current_node is TilePlacement and (_current_node as TilePlacement).layer == TilePlacement.Layer.FLOOR
 	if _stacked_check.visible:
 		_stacked_check.button_pressed = (_current_node as TilePlacement).stacked
+	_overlay_row.visible = _current_node is TilePlacement and (_current_node as TilePlacement).layer == TilePlacement.Layer.UNDERLAY
+	if _overlay_row.visible:
+		_overlay_spin.value = (_current_node as TilePlacement).overlay_layer
 	_interactible_check.visible = _current_node is InteractableEntry
 	if _current_node is InteractableEntry:
 		_interactible_check.button_pressed = bool((_current_node as InteractableEntry).props.get("interactible", true))
@@ -753,6 +773,17 @@ func _on_stacked_toggled(pressed: bool) -> void:
 		placement.stacked = pressed
 		layered_map.rebuild_floor_tiles()  # a stacked tile owns the squares it shares
 	)
+
+
+func _on_overlay_layer_changed(value: float) -> void:
+	if _suppress_field_signals or _current_node == null:
+		return
+	# (by id: rebuilding the tiles makes new TilePlacement objects)
+	var placement := layered_map.mission.find_node_by_id(_current_node.id) as TilePlacement
+	if placement == null:
+		return
+	operation_history.record("Set hazard layer", func(): placement.overlay_layer = int(value))
+	layered_map.notify_objects_changed()
 
 
 func _on_interactible_toggled(pressed: bool) -> void:

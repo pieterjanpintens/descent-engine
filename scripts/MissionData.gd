@@ -176,6 +176,14 @@ func get_component_usage(table_id: String = ALL_TABLES) -> Dictionary:
 	return usage
 
 
+## The hazard cards from the bottom one to the top one (TilePlacement.goes_over()): going through them in this order, the last one that
+## covers a cell is the one lying on top there.
+func underlays_bottom_up() -> Array[TilePlacement]:
+	var ordered := underlay_placements.duplicate()
+	ordered.sort_custom(func(a: TilePlacement, b: TilePlacement) -> bool: return b.goes_over(a))
+	return ordered
+
+
 ## `table_id` meaning "every Table together" for get_component_usage().
 const ALL_TABLES := "@all"
 
