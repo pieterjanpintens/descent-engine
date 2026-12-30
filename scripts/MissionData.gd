@@ -144,6 +144,8 @@ func offered_languages() -> Array[String]:
 @export var overlord_xp: int = 0  ## extra XP for the overlord's hand in this mission (may be negative)
 ## Reusable monster lists that several Spawn Monsters effects can share (Effect.spawn_group_id).
 @export var monster_groups: Array[MonsterGroup] = []
+## The allied characters, each once under its name; Add Ally effects use them by name (MissionAllies).
+@export var allies: Array[Ally] = []
 ## The named speakers of this mission's messages: `[Name]...[/Name]` in a text is read in the character's voice (NarrationMarkup).
 @export var characters: Array[NarratorCharacter] = []
 ## The recipes of the user-defined macros applied in this mission (authoring data, ignored by the Player): each AppliedMacro.template_key names one,
@@ -172,6 +174,14 @@ func get_component_usage(table_id: String = ALL_TABLES) -> Dictionary:
 		var group := ComponentInventory.get_group(entry.mesh_item_name)
 		usage[group] = usage.get(group, 0) + 1
 	return usage
+
+
+## The hazard cards from the bottom one to the top one (TilePlacement.goes_over()): going through them in this order, the last one that
+## covers a cell is the one lying on top there.
+func underlays_bottom_up() -> Array[TilePlacement]:
+	var ordered := underlay_placements.duplicate()
+	ordered.sort_custom(func(a: TilePlacement, b: TilePlacement) -> bool: return b.goes_over(a))
+	return ordered
 
 
 ## `table_id` meaning "every Table together" for get_component_usage().
@@ -442,6 +452,8 @@ func _effect_lists() -> Array:
 		queue.append_array(node.optional_objectives)
 	for card in overlord_cards:
 		lists.append(card.effects)
+	for ally in allies:
+		lists.append(ally.defeat_effects)
 	return lists
 
 

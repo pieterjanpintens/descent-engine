@@ -1735,6 +1735,7 @@ func _carry_identity(from: OutlineNode, to: OutlineNode) -> void:
 	to.visible = from.visible
 	if from is TilePlacement and to is TilePlacement:
 		to.stacked = from.stacked
+		to.overlay_layer = from.overlay_layer
 	if from is InteractableEntry and to is InteractableEntry:
 		to.props = from.props
 		to.actions = from.actions

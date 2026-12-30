@@ -1,4 +1,14 @@
-﻿## v0.0.115 - 2026-12-28
+﻿## v0.0.116 - 2026-12-30
+- The story chapters of a campaign now play full screen, like the encounters in missions: the text at the bottom of the screen, the answers as lines under it.
+- Campaign editor: every step of a story can have its own background picture (Edit story…). Pictures travel along in a released campaign.
+- Campaign editor: the story editor shows the colours and tag buttons of the campaign's own characters again.
+- Editors: choosing a picture shows small pictures of the ones you chose before; one click takes it again. The dialog opens in the folder you used last, and Downloads, Pictures, Desktop and Documents are in its favorites.
+- Editor: an ally is stored once in the mission. Every Add Ally effect with that name uses it, so a new portrait or other stats count everywhere; what happens when it is defeated can still differ per effect. Missions made earlier keep their copies until you press "Use this one everywhere" in the ally window.
+- Editor: Mission > Allies… lists the allies and where each is used.
+- Editor: replacing an encounter or story background that is used in more places asks whether to replace it there too. A picture used several times is stored only once, which makes such missions a lot smaller.
+- Editor: hazard cards (water, lava, acid, spikes) may overlap: this is no longer an error and they no longer flicker. A new Layer number on a selected card decides which one is on top, higher wins; with the same number it is the one placed later.
+
+## v0.0.115 - 2026-12-28
 - An ally in the combat screen is a slowly swaying coin with its portrait, never bigger than the picture instead of blown up.
 - Ally pictures are saved at up to 512 x 512 pixels (was 256 x 256). Choose the picture again to get the sharper version; old ones keep working.
 - Editor: the window of an ally is wider, so its effects fit, and you can resize it.

@@ -71,6 +71,7 @@ var _variables_dialog: MissionVariablesDialog
 var _characters_dialog: CharactersDialog
 var _triggers_dialog: TriggersDialog
 var _overlord_dialog: OverlordDeckDialog
+var _allies_dialog: AlliesDialog
 var _import_dialog: MissionImportDialog
 
 ## Guards _refresh_player_count_fields() below - setting a SpinBox's
@@ -182,6 +183,10 @@ func _ready() -> void:
 	_overlord_dialog.operation_history = operation_history
 	_overlord_dialog.layered_map = layered_map
 	add_child(_overlord_dialog)
+	_allies_dialog = AlliesDialog.new()
+	_allies_dialog.operation_history = operation_history
+	_allies_dialog.layered_map = layered_map
+	add_child(_allies_dialog)
 	triggers_button.pressed.connect(func(): _triggers_dialog.open_for(layered_map.mission))
 
 	_build_mission_menu(characters_button)
@@ -224,6 +229,8 @@ func _build_mission_menu(characters_button: Button) -> void:
 	]
 	for i in entries.size():
 		mission_menu.add_item(entries[i][0], i)
+	mission_menu.add_item("Allies…", entries.size() + 3)
+	mission_menu.set_item_tooltip(mission_menu.item_count - 1, "The allied characters of this mission and where each is used.")
 	mission_menu.add_separator()
 	mission_menu.add_item("Macros…", entries.size() + 1)
 	mission_menu.set_item_tooltip(mission_menu.item_count - 1, "Your own macros: rename, change their inputs, delete, export or import.")
@@ -232,6 +239,9 @@ func _build_mission_menu(characters_button: Button) -> void:
 	mission_menu.add_item("Overlord deck…", entries.size() + 2)
 	mission_menu.set_item_tooltip(mission_menu.item_count - 1, "The cards of the optional overlord in this mission: which standard cards, and your own.")
 	mission_menu.id_pressed.connect(func(id: int):
+		if id == entries.size() + 3:
+			_allies_dialog.open_for(layered_map.mission)
+			return
 		if id == entries.size() + 2:
 			_overlord_dialog.open_for(layered_map.mission)
 			return

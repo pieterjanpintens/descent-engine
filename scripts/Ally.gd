@@ -52,9 +52,14 @@ var figure: String:
 	set(value):
 		LText.put(figure_texts, value)
 ## The portrait: a picture file's bytes (square JPG, picture_from_file()), kept in the mission so it travels along. Empty = the token's picture.
-@export var picture: PackedByteArray = PackedByteArray()
+var picture: PackedByteArray:
+	get:
+		return StoredPicture.bytes_of(stored_picture)
+	set(value):
+		stored_picture = StoredPicture.of(value)
+@export var stored_picture: StoredPicture
 
-# ---- the ally in play
+# ---- the name (in MissionData.allies and in play), and the ally in play
 @export var ally_name: String = ""
 @export var slot: int = -1
 @export var defeated: bool = false  ## out of action (its defeat effects did not remove it); a Change Ally effect brings it back

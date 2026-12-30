@@ -388,7 +388,8 @@ static func _check_allies(mission: MissionData, result: Dictionary) -> void:
 	for effect in effects:
 		if effect.type == Effect.Type.ADD_ALLY:
 			added[effect.ally_name] = true
-		if effect.type in [Effect.Type.ADD_ALLY, Effect.Type.CHANGE_ALLY] and effect.ally != null and effect.ally.can_interact:
+		var settings := MissionAllies.of(mission, effect)
+		if effect.type in [Effect.Type.ADD_ALLY, Effect.Type.CHANGE_ALLY] and settings != null and settings.can_interact:
 			interacts = true
 	for effect in effects:
 		if not effect.type in [Effect.Type.ADD_ALLY, Effect.Type.CHANGE_ALLY, Effect.Type.REMOVE_ALLY]:
@@ -404,10 +405,10 @@ static func _check_allies(mission: MissionData, result: Dictionary) -> void:
 			_add(result, "error", "unknown_ally", -1, "An effect changes or removes the ally %s, but no Add Ally effect has that name." % who)
 		if effect.type == Effect.Type.REMOVE_ALLY:
 			continue
-		if effect.ally == null:
+		var ally := MissionAllies.of(mission, effect)
+		if ally == null:
 			_add(result, "error", "ally_empty", -1, "The ally effect for %s has no settings yet. Open the effect and fill them in." % who)
 			continue
-		var ally := effect.ally
 		if adding:
 			var area := mission.find_node_by_id(effect.target_object_id) as HighlightArea
 			if effect.target_object_id != Effect.SELF_ID and area == null:
@@ -425,8 +426,11 @@ static func _check_allies(mission: MissionData, result: Dictionary) -> void:
 				_add(result, "error", "ally_no_defense_dice", -1, "Monsters can attack the ally %s, but it has no defense dice." % who)
 			if ally.health <= 0:
 				_add(result, "error", "ally_no_health", -1, "Monsters can attack the ally %s, but it has no health." % who)
-			if ally.defeat_effects.is_empty() and (adding or not _ally_has_defeat(effects, effect.ally_name)):
+			if MissionAllies.defeat_effects(mission, effect).is_empty() and (adding or not _ally_has_defeat(mission, effects, effect.ally_name)):
 				_add(result, "error", "ally_no_defeat", -1, "Monsters can attack the ally %s, but nothing happens when it is defeated. Add a defeat effect (for example Remove Ally)." % who)
+	for stored in mission.allies:
+		if not added.has(stored.ally_name):
+			_add(result, "warning", "unused_ally", -1, "No Add Ally effect adds the ally '%s'. Delete it in Mission > Allies… when you do not need it." % stored.ally_name)
 	if interacts:
 		for entry in mission.interactables:
 			for action in entry.actions:
@@ -435,10 +439,11 @@ static func _check_allies(mission: MissionData, result: Dictionary) -> void:
 		_add(result, "warning", "ally_nothing_to_do", -1, "An ally may interact, but no action of any object allows allies. Tick 'Allies may do this too' on an action.")
 
 
-static func _ally_has_defeat(effects: Array[Effect], ally_name: String) -> bool:
+static func _ally_has_defeat(mission: MissionData, effects: Array[Effect], ally_name: String) -> bool:
 	for effect in effects:
-		if effect.type in [Effect.Type.ADD_ALLY, Effect.Type.CHANGE_ALLY] and effect.ally_name == ally_name and effect.ally != null and not effect.ally.defeat_effects.is_empty():
-			return true
+		if effect.type in [Effect.Type.ADD_ALLY, Effect.Type.CHANGE_ALLY] and effect.ally_name == ally_name:
+			if not MissionAllies.defeat_effects(mission, effect).is_empty():
+				return true
 	return false
 
 
@@ -834,7 +839,8 @@ static func _quarter_turns(value: Variant) -> int:
 
 # ---------------------------------------------------------------- whole-plan checks
 
-## Floor tiles (and hazard cards) never stack in the same spot, so two covering the same cell at the same height is an error (a floor
+## Hazard cards may overlap in a mission (TilePlacement.overlay_layer decides which one is on top); a generated plan must not do it.
+## Floor tiles never stack in the same spot, so two covering the same cell at the same height is an error (a floor
 ## ABOVE another one - a bridge - is a different height and is fine). Props may overlap in the game (a gate inside an archway) but that is
 ## almost never what a generated plan means, so it only warns.
 static func _check_overlaps(pieces: Array[Dictionary], result: Dictionary) -> void:
@@ -842,7 +848,7 @@ static func _check_overlaps(pieces: Array[Dictionary], result: Dictionary) -> vo
 		var owner_of: Dictionary = {}  # Vector3i fine cell (x, height, z) -> piece
 		var reported: Dictionary = {}
 		for piece in pieces:
-			if piece["layer"] != layer:
+			if piece["layer"] != layer or (layer == "underlay" and _mission_labels(piece)):
 				continue
 			for cell in piece["cells"]:
 				var key := Vector3i(cell.x, piece["height"], cell.z)

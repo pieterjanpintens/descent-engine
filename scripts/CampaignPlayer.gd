@@ -1005,16 +1005,20 @@ func _play_mission(mission_file: String, id: String, inputs: Array[MissionVariab
 const MAX_NARRATIVE_STEPS := 200
 
 
+## A narrative chapter plays on the full-screen story screen of a mission's Encounter effect (EncounterView, through PlayerDialog.encounter_*()):
+## the step's background picture, the text at the bottom, the answers as lines under it.
 func _play_narrative(chapter: CampaignChapter) -> void:
 	if _narrative_dialog == null:
 		_narrative_dialog = PlayerDialog.new()
 		add_child(_narrative_dialog)
+		move_child(_narrative_dialog, _notice.get_index())  # the result notice comes up over the fading story
 	_narrative_dialog.characters = _state.speakers(_campaign.characters)
 	var pages: Array = []  # what was read and chosen: builders, written to the log once per language (see LogText)
 	var chosen: Array[NarrativeAnswer] = []
 	# Steps and answers can depend on the campaign variables - including what was answered earlier in this very
 	# story - so the chosen effects are applied to a scratch copy while reading and to the real save at the end.
 	var scratch: CampaignState = _state.duplicate(true)
+	var no_choices: Array[String] = []
 	var position := 0
 	var shown := 0  # a goto loop can't run forever
 	while position < chapter.steps.size() and shown < MAX_NARRATIVE_STEPS:
@@ -1023,48 +1027,42 @@ func _play_narrative(chapter: CampaignChapter) -> void:
 		if not scratch.conditions_hold(_campaign, step.conditions):
 			continue
 		shown += 1
+		var picture := CampaignIO.story_picture(_folder, step.picture_file)
+		if shown == 1:
+			_narrative_dialog.encounter_begin(picture, chapter.title)
 		var offered: Array[NarrativeAnswer] = []
 		for answer in step.answers:
 			if scratch.conditions_hold(_campaign, answer.conditions):
 				offered.append(answer)
 		if offered.is_empty():
-			await _narrative_dialog.ask_narrative([step.text], "", true, Callable(), true)
+			await _narrative_dialog.encounter_page(step.text, "", no_choices, picture)
 			pages.append(func() -> String: return NarrationMarkup.plain(step.text, _campaign.characters))
 			continue
 		var labels: Array[String] = []
 		for answer in offered:
-			labels.append(answer.text)
-		var prompt := step.text if step.question == "" else "%s\n\n%s" % [step.text, step.question]
-		var index: int = await _narrative_dialog.ask_choice(prompt, labels, [], false, true)
+			labels.append(answer.text if answer.text != "" else str(labels.size() + 1))
+		var index: int = await _narrative_dialog.encounter_page(step.text, step.question, labels, picture)
 		var answer := offered[index]
 		chosen.append(answer)
-		await _speak_answer(answer)
+		await _narrative_dialog.encounter_answer_chosen(answer.text)
 		await scratch.apply_effects(_campaign, answer.effects)
 		pages.append(func() -> String:
 			var asked: String = step.text if step.question == "" else "%s\n\n%s" % [step.text, step.question]
 			return tr("%s\n\nYou chose: %s") % [NarrationMarkup.plain(asked, _campaign.characters), answer.text])
 		if answer.reply != "":
-			await _narrative_dialog.ask_ok(answer.reply, true, false, "", null, null, true)
+			await _narrative_dialog.encounter_page(answer.reply, "", no_choices)
 			pages.append(func() -> String: return NarrationMarkup.plain(answer.reply, _campaign.characters))
 		if answer.ends_narrative:
 			break
 		var target := chapter.find_step_index(answer.goto_step_id)
 		if target != -1:
 			position = target
+	if shown > 0:
+		_narrative_dialog.encounter_end("", [])
 	_state.add_log(func() -> String: return chapter.title, pages)
 	for answer in chosen:
 		await _state.apply_effects(_campaign, answer.effects)
 	_apply_result({"won": true, "chapter_id": chapter.id, "mission_variables": {}})
-
-
-## The chosen answer is spoken when it has voice tags (`[Chance]...[/Chance]`, usually a hero) - an untagged answer is
-## just what the players picked and stays silent. Waits until it has been said so the reply doesn't cut it off.
-func _speak_answer(answer: NarrativeAnswer) -> void:
-	if NarrationMarkup.tag_names(answer.text).is_empty() or not Narrator.is_enabled():
-		return
-	Narrator.speak(answer.text, _narrative_dialog.characters)
-	while Narrator.speaking:
-		await Narrator.speaking_changed
 
 
 # ---------------------------------------------------------------- results

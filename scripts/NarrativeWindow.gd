@@ -18,12 +18,15 @@ const HINT_COLOR := Color(0.65, 0.65, 0.7)
 ## A CampaignChapter, or an EncounterStory (an Encounter effect's steps): anything with `steps`, `title`, new_step_id(),
 ## find_step_index() and ensure_step_ids().
 var chapter: Object
+var mission: MissionData  ## the mission an encounter belongs to, null for a campaign
 var campaign: Campaign  ## null when editing an encounter of a mission
 var mark_dirty: Callable
 ## Mission editor: every change goes through this (label, mutate) - the editor's undo history - instead of being made in place
 ## and then reported with mark_dirty.
 var commit: Callable
 var characters: Array[NarratorCharacter] = []
+## Campaign editor: the campaign's folder, where the steps' background pictures are stored.
+var picture_folder := ""
 ## Background for the AI help when there is no campaign (the mission's name).
 var context_name := ""
 var build_conditions: Callable
@@ -90,7 +93,7 @@ func open_for(p_chapter: Object, p_campaign: Campaign, p_mark_dirty: Callable, p
 	campaign = p_campaign
 	mark_dirty = p_mark_dirty
 	if campaign != null:
-		characters = characters
+		characters = campaign.characters
 	build_conditions = p_build_conditions
 	build_effects = p_build_effects
 	_selected = 0
@@ -164,8 +167,8 @@ func _rebuild_list() -> void:
 		var extra := ""
 		if not step.answers.is_empty():
 			extra = "  ?%d" % step.answers.size()
-		if not step.picture.is_empty():
-			extra += "  🖼"  # this step switches the background picture
+		if _has_picture(step):
+			summary = "🖼 " + summary  # this step switches the background picture
 		var button := Button.new()
 		button.text = "%s%d. %s%s" % ["▶ " if i == _selected else "", i + 1, summary, extra]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -211,10 +214,9 @@ func _rebuild_detail() -> void:
 		refresh()
 	))
 
-	# --- encounters: the step's own background picture
-	if chapter is EncounterStory:
-		_detail.add_child(_section("Background picture (optional)", "Shown from this step on, fading over the picture before. Empty = the picture that is showing stays."))
-		_detail.add_child(_picture_row(step))
+	# --- the step's own background picture
+	_detail.add_child(_section("Background picture (optional)", "Fills the screen from this step on, fading over the picture before. Empty = the picture that is showing stays."))
+	_detail.add_child(_picture_row(step))
 
 	# --- 1 story
 	_detail.add_child(_section("1 · Story", "What the party reads. Put words in [Name]...[/Name] to give them to a character's voice; text in (round brackets) is shown but never spoken."))
@@ -299,11 +301,56 @@ func _build_answer(step: NarrativeStep, answer: NarrativeAnswer, k: int) -> Cont
 	return frame
 
 
-var _picture_dialog: FileDialog
+var _picture_dialog: PictureDialog
 var _picture_step: NarrativeStep
 
 
-## Thumbnail + "Choose picture…" + "Remove" for an encounter step's picture (stored in the mission, scaled down like the encounter's own).
+func _has_picture(step: NarrativeStep) -> bool:
+	return not step.picture.is_empty() if chapter is EncounterStory else step.picture_file != ""
+
+
+func _picture_texture(step: NarrativeStep) -> Texture2D:
+	if not (chapter is EncounterStory):
+		return CampaignIO.story_picture(picture_folder, step.picture_file)
+	var image := Effect.decode_picture(step.picture)
+	return ImageTexture.create_from_image(image) if image != null else null
+
+
+## Gives `step` the picture at `path`: an encounter keeps the picture in the mission, a campaign chapter as a file in the campaign's folder.
+func _set_picture(step: NarrativeStep, path: String) -> bool:
+	if chapter is EncounterStory:
+		var bytes := Effect.encounter_picture_from_file(path)
+		if bytes.is_empty():
+			return false
+		var places := StoredPicture.backgrounds_with(mission, step.picture)
+		StoredPicture.ask_where(self, places.size() - 1, func(everywhere: bool):
+			_edit("Set step picture", func():
+				if everywhere:
+					for place in places:
+						place.call(bytes)
+				step.picture = bytes)
+			refresh())
+		return true
+	var file_name := CampaignIO.import_story_picture(picture_folder, path)
+	if file_name == "":
+		return false
+	var others: Array[NarrativeStep] = []
+	for act in campaign.acts:
+		for other_chapter in act.chapters:
+			for other in other_chapter.steps:
+				if other != step and step.picture_file != "" and other.picture_file == step.picture_file:
+					others.append(other)
+	StoredPicture.ask_where(self, others.size(), func(everywhere: bool):
+		_edit("Set step picture", func():
+			if everywhere:
+				for other in others:
+					other.picture_file = file_name
+			step.picture_file = file_name)
+		refresh())
+	return true
+
+
+## Thumbnail + "Choose picture…" + "Remove" for a step's picture (scaled down to a full HD screen).
 func _picture_row(step: NarrativeStep) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
@@ -311,35 +358,32 @@ func _picture_row(step: NarrativeStep) -> Control:
 	thumbnail.custom_minimum_size = Vector2(160, 90)
 	thumbnail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	thumbnail.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	var image := Effect.decode_picture(step.picture)
-	thumbnail.texture = ImageTexture.create_from_image(image) if image != null else null
+	thumbnail.texture = _picture_texture(step)
 	row.add_child(thumbnail)
-	if image == null:
-		row.add_child(_hint("(keeps the picture shown before)"))
+	if not _has_picture(step):
+		var hint := _hint("(keeps the picture shown before)")
+		hint.custom_minimum_size.x = 230
+		row.add_child(hint)
+	elif thumbnail.texture == null:
+		var missing := _hint("(the picture file is missing)")
+		missing.custom_minimum_size.x = 230
+		row.add_child(missing)
 	row.add_child(_button("Choose picture…", func():
 		if _picture_dialog == null:
-			_picture_dialog = FileDialog.new()
-			_picture_dialog.title = "Choose the background picture of this step"
-			_picture_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
-			_picture_dialog.access = FileDialog.ACCESS_FILESYSTEM
-			_picture_dialog.filters = PackedStringArray(["*.png, *.jpg, *.jpeg, *.webp ; Images"])
-			_picture_dialog.file_selected.connect(func(path: String):
-				var bytes := Effect.encounter_picture_from_file(path)
-				if bytes.is_empty():
-					OS.alert("That picture could not be read (or is larger than 8192 pixels).", "Step picture")
-					return
-				var target := _picture_step
-				_edit("Set step picture", func(): target.picture = bytes)
-				refresh())
+			_picture_dialog = PictureDialog.create("Choose the background picture of this step", func(path: String):
+				if not _set_picture(_picture_step, path):
+					OS.alert("That picture could not be read (or is larger than 8192 pixels).", "Step picture"))
 			add_child(_picture_dialog)
 		_picture_step = step
-		_picture_dialog.popup_centered_ratio(0.6)
+		_picture_dialog.open()
 	))
 	var remove := _button("Remove", func():
-		_edit("Remove step picture", func(): step.picture = PackedByteArray())
+		_edit("Remove step picture", func():
+			step.picture = PackedByteArray()
+			step.picture_file = "")
 		refresh()
 	)
-	remove.disabled = image == null
+	remove.disabled = not _has_picture(step)
 	row.add_child(remove)
 	return row
 

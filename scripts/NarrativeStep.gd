@@ -24,5 +24,12 @@ var question: String:
 @export var conditions: Array[Condition] = []
 @export var answers: Array[NarrativeAnswer] = []
 ## Encounters only (Effect.Type.ENCOUNTER): a picture FILE's bytes (JPG, see Effect.encounter_picture_from_file()) that becomes the background
-## when this step is shown, crossfading from the one before; empty = keep the picture that is showing. Campaign chapters do not use it.
-@export var picture: PackedByteArray = PackedByteArray()
+## when this step is shown, crossfading from the one before; empty = keep the picture that is showing. Campaign chapters use picture_file instead.
+var picture: PackedByteArray:
+	get:
+		return StoredPicture.bytes_of(stored_picture)
+	set(value):
+		stored_picture = StoredPicture.of(value)
+@export var stored_picture: StoredPicture
+## Campaign chapters only: the same, as the name of a picture file in the campaign's folder (CampaignIO.import_story_picture()).
+@export var picture_file: String = ""

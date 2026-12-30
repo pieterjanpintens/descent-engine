@@ -149,7 +149,7 @@ static func run(target: MissionData, source: MissionData, picked: Array, fallbac
 			var tile := node as TilePlacement
 			var cells := tile.cells()
 			var clash: bool = anchors[tile.layer].has(tile.origin_cell)
-			if not tile.stacked:
+			if not tile.stacked and tile.layer == TilePlacement.Layer.FLOOR:  # hazard cards may overlap
 				for cell in cells:
 					if taken[tile.layer].has(cell):
 						clash = true
@@ -201,12 +201,33 @@ static func run(target: MissionData, source: MissionData, picked: Array, fallbac
 		if copy.parent_id != "" and not group_ids.has(copy.parent_id):
 			copy.parent_id = fallback_parent
 
+	# allies the copies add (by name), also ones only another ally or a monster group leads to
+	var texts: Array = []  # (untyped: allies join the nodes)
+	texts.append_array(copies)
+	var ally_by_name := {}
+	for ally in source.allies:
+		ally_by_name[ally.ally_name] = ally
+	var looking := true
+	while looking:
+		looking = false
+		var roots: Array = texts.duplicate()
+		var groups_named := MacroWalker.count_texts(texts, source.monster_groups.reduce(func(ids: Dictionary, group: MonsterGroup): ids[group.id] = group; return ids, {}))
+		for group in source.monster_groups:
+			if groups_named.has(group.id):
+				roots.append(group)
+		for name: String in MacroWalker.count_texts(roots, ally_by_name):
+			if MissionAllies.find(target, name) == null:
+				var ally: Ally = (ally_by_name[name] as Ally).duplicate(true)
+				target.allies.append(ally)
+				texts.append(ally)
+				looking = true
+
 	# variables and monster groups mentioned by the copies
 	var variables: Array[String] = []
 	var var_names := {}
 	for variable in source.custom_variables:
 		var_names[variable.name] = variable
-	var mentioned := MacroWalker.count_texts(copies, var_names)
+	var mentioned := MacroWalker.count_texts(texts, var_names)
 	for name: String in mentioned:
 		var present := false
 		for variable in target.custom_variables:
@@ -219,7 +240,7 @@ static func run(target: MissionData, source: MissionData, picked: Array, fallbac
 	for group in source.monster_groups:
 		group_by_id[group.id] = group
 	var group_remap := {}
-	for id: String in MacroWalker.count_texts(copies, group_by_id):
+	for id: String in MacroWalker.count_texts(texts, group_by_id):
 		var group: MonsterGroup = group_by_id[id]
 		var existing := target.find_monster_group(id)
 		if existing != null and existing.group_name == group.group_name:
@@ -235,7 +256,7 @@ static func run(target: MissionData, source: MissionData, picked: Array, fallbac
 		monster_groups.append(group.group_name)
 	if not group_remap.is_empty():
 		var visit_groups := func(text: String) -> String: return group_remap.get(text, text)
-		for copy in copies:
+		for copy in texts:
 			MacroWalker.map_strings(copy, visit_groups)
 
 	for copy in copies:

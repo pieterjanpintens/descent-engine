@@ -312,6 +312,7 @@ func build(title: String, description: String, macro_id: String, any_prop: bool)
 		part.wanted = wanted_id
 		var copy := action.duplicate(true) as PropAction
 		copy.already_used = false
+		MissionAllies.embed(mission, copy.effects)
 		part.data = copy
 		parts.append(part)
 		action_parts.append(part)
@@ -327,6 +328,7 @@ func build(title: String, description: String, macro_id: String, any_prop: bool)
 		part.key = _unique("trigger", keys)
 		var copy := trigger.duplicate(true) as MissionTrigger
 		copy.already_fired = false
+		MissionAllies.embed(mission, copy.effects)
 		part.data = copy
 		parts.append(part)
 		trigger_parts.append(part)

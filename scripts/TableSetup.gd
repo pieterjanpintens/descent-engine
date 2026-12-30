@@ -88,15 +88,9 @@ static func square_rect(p: Dictionary, sq: Vector2i) -> Rect2:
 static func table_squares(mission: MissionData) -> Dictionary:
 	var squares := {}
 	var cpt := FootprintRegistry.CELLS_PER_TILE
-	var pairs := [[mission.floor_placements, mission.floor_occupied_cells], [mission.underlay_placements, mission.underlay_occupied_cells]]
-	for pair in pairs:
-		var origins := {}
-		for placement: TilePlacement in pair[0]:
-			if mission.table_of(placement) == mission.active_table_id:
-				origins[placement.origin_cell] = true
-		var occupied: Dictionary = pair[1]
-		for fine: Vector3i in occupied:
-			if origins.has(occupied[fine]):
+	for placement: TilePlacement in mission.floor_placements + mission.underlay_placements:
+		if mission.table_of(placement) == mission.active_table_id:
+			for fine in placement.cells():
 				squares[Vector2i(floori(float(fine.x) / cpt), floori(float(fine.z) / cpt))] = true
 	return squares
 

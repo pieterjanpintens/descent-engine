@@ -132,26 +132,6 @@ func open_ally_dialog(effect: Effect, after: Callable) -> void:
 	window.open(self, effect, after)
 
 
-## A new Add Ally starts with "Remove Ally" as what happens when it is defeated.
-static func _new_ally(effect: Effect) -> Ally:
-	var ally := Ally.new()
-	if effect.type == Effect.Type.ADD_ALLY:
-		var leave := Effect.new()
-		leave.type = Effect.Type.REMOVE_ALLY
-		leave.ally_name = effect.ally_name
-		ally.defeat_effects.append(leave)
-	return ally
-
-
-## The names of the allies this mission adds somewhere.
-func _ally_names() -> Array[String]:
-	var names: Array[String] = []
-	for effect in mission.all_effects():
-		if effect.type == Effect.Type.ADD_ALLY and effect.ally_name != "" and not names.has(effect.ally_name):
-			names.append(effect.ally_name)
-	return names
-
-
 func _commit_field(label: String, mutate: Callable) -> void:
 	_commit.call(label, mutate)
 
@@ -855,48 +835,60 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 	ally_name_edit.custom_minimum_size.x = 150
 	ally_name_edit.text = effect.ally_name
 	ally_name_edit.tooltip_text = "The same in every language. Change Ally and Remove Ally find the ally by it, and [%s]…[/%s] speaks with its voice." % ["Name", "Name"]
+	var refresh_name: Array[Callable] = [Callable()]  # set below, once the ally button exists
 	var commit_ally_name := func(_text: String = ""):
 		var typed := ally_name_edit.text.strip_edges()
 		if typed == effect.ally_name:
 			return
-		_commit_field("Edit ally name", func():
-			if effect.ally != null:
-				for own in effect.ally.defeat_effects:
-					if own.type == Effect.Type.REMOVE_ALLY and own.ally_name == effect.ally_name:
-						own.ally_name = typed
-			effect.ally_name = typed)
+		_commit_field("Edit ally name", func(): MissionAllies.name_effect(mission, effect, typed))
+		if refresh_name[0].is_valid():
+			refresh_name[0].call()
 	ally_name_edit.text_submitted.connect(commit_ally_name)
 	ally_name_edit.focus_exited.connect(commit_ally_name)
 	row.add_child(ally_name_edit)
 	var ally_option := OptionButton.new()
-	ally_option.tooltip_text = "Which ally (the names used by the mission's Add Ally effects)"
-	var ally_names := _ally_names()
+	ally_option.tooltip_text = "Which ally (the names of the mission's allies)"
+	var ally_names := MissionAllies.names(mission) if mission != null else ([] as Array[String])
 	if effect.ally_name != "" and not ally_names.has(effect.ally_name):
 		ally_names.append(effect.ally_name)
 	for ally_name in ally_names:
 		ally_option.add_item(ally_name)
 	ally_option.select(ally_names.find(effect.ally_name))
-	ally_option.item_selected.connect(func(index: int): _commit_field("Edit effect ally", func(): effect.ally_name = ally_names[index]))
+	ally_option.item_selected.connect(func(index: int):
+		if effect.type == Effect.Type.ADD_ALLY:
+			ally_name_edit.text = ally_names[index]
+			commit_ally_name.call()
+		else:
+			_commit_field("Edit effect ally", func(): effect.ally_name = ally_names[index]))
 	row.add_child(ally_option)
 	var ally_button := Button.new()
 	var refresh_ally_button := func():
 		var can: Array[String] = []
-		if effect.ally != null:
-			for part in [[Ally.MOVE, effect.ally.can_move, "move"], [Ally.ATTACK, effect.ally.can_attack, "attack"], [Ally.INTERACT, effect.ally.can_interact, "interact"], [Ally.TARGET, effect.ally.targeting != Ally.Targeting.NEVER, "be attacked"]]:
+		var ally := MissionAllies.of(mission, effect)
+		if ally != null:
+			for part in [[Ally.MOVE, ally.can_move, "move"], [Ally.ATTACK, ally.can_attack, "attack"], [Ally.INTERACT, ally.can_interact, "interact"], [Ally.TARGET, ally.targeting != Ally.Targeting.NEVER, "be attacked"]]:
 				if effect.type == Effect.Type.ADD_ALLY:
 					if part[1]:
 						can.append(part[2])
-				elif effect.ally.changes.has(part[0]):
+				elif ally.changes.has(part[0]):
 					can.append(("can " if part[1] else "cannot ") + str(part[2]))
+		ally_name_edit.text = effect.ally_name
 		if effect.type == Effect.Type.ADD_ALLY:
-			ally_button.text = "Ally… (can %s)" % ", ".join(can) if not can.is_empty() else "Ally… (can do nothing)"
+			ally_button.disabled = effect.ally_name == ""  # (a named one always has settings)
+			ally_button.text = "Ally… (give it a name first)" if effect.ally_name == "" else "Ally… (can %s)" % ", ".join(can) if not can.is_empty() else "Ally… (can do nothing)"
 		else:
+			ally_button.disabled = false
 			ally_button.text = "Change… (%s)" % ", ".join(can) if not can.is_empty() else "Change… (nothing yet)"
+	refresh_name[0] = refresh_ally_button
 	refresh_ally_button.call()
 	ally_button.pressed.connect(func():
 		commit_ally_name.call()
-		if effect.ally == null:
-			_commit_field("Edit ally", func(): effect.ally = _new_ally(effect))
+		if MissionAllies.of(mission, effect) == null:
+			_commit_field("Edit ally", func():
+				if effect.type == Effect.Type.ADD_ALLY:
+					mission.allies.append(MissionAllies.create(effect.ally_name))
+				else:
+					effect.ally = Ally.new())
 		open_ally_dialog(effect, refresh_ally_button))
 	row.add_child(ally_button)
 
@@ -1213,7 +1205,7 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 		if self_kind == SelfKind.MONSTER:
 			object_option.set_item_disabled(0, type != Effect.Type.REMOVE_OBJECT)  # a monster can only be taken off the board
 		ally_name_edit.visible = type == Effect.Type.ADD_ALLY
-		ally_option.visible = type == Effect.Type.CHANGE_ALLY or type == Effect.Type.REMOVE_ALLY
+		ally_option.visible = type == Effect.Type.CHANGE_ALLY or type == Effect.Type.REMOVE_ALLY or (type == Effect.Type.ADD_ALLY and not ally_names.is_empty())
 		ally_button.visible = type == Effect.Type.ADD_ALLY or type == Effect.Type.CHANGE_ALLY
 		refresh_ally_button.call()
 		var_option.visible = type == Effect.Type.SET_VARIABLE or type == Effect.Type.MATH
@@ -1243,8 +1235,13 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 		var new_type: int = type_option.get_selected_id()
 		_commit_field("Edit effect type", func():
 			effect.type = new_type
-			if effect.ally == null and (new_type == Effect.Type.ADD_ALLY or new_type == Effect.Type.CHANGE_ALLY):
-				effect.ally = _new_ally(effect))
+			if new_type == Effect.Type.ADD_ALLY:
+				effect.ally = null  # the mission's ally of that name
+				if effect.ally_name != "" and MissionAllies.find(mission, effect.ally_name) == null:
+					mission.allies.append(MissionAllies.create(effect.ally_name))
+			elif new_type == Effect.Type.CHANGE_ALLY and effect.ally == null:
+				effect.ally = Ally.new())
+		refresh_ally_button.call()
 		if new_type == Effect.Type.MOVE_OBJECT_BY and effect.move_offset == Vector3i(0, 1, 0):
 			offset_spins[0].value = 1  # a lift's "one level up" makes no sense for a prop: start at one square along X
 			offset_spins[1].value = 0
@@ -2321,32 +2318,33 @@ func _fill_question_editor(effect: Effect) -> void:
 ## ---- Encounter: the picture and the story ----
 var _encounter_window: NarrativeWindow
 var _encounter_after: Callable
-var _picture_dialog: FileDialog
+var _picture_dialog: PictureDialog
 var _picture_effect: Effect
 var _picture_after: Callable
 
 
 func _choose_encounter_picture(effect: Effect, after: Callable) -> void:
 	if _picture_dialog == null:
-		_picture_dialog = FileDialog.new()
-		_picture_dialog.title = "Choose the encounter's background picture"
-		_picture_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
-		_picture_dialog.access = FileDialog.ACCESS_FILESYSTEM
-		_picture_dialog.filters = PackedStringArray(["*.png, *.jpg, *.jpeg, *.webp ; Images"])
-		_picture_dialog.file_selected.connect(func(path: String):
+		_picture_dialog = PictureDialog.create("Choose the encounter's background picture", func(path: String):
 			var bytes := Effect.encounter_picture_from_file(path)
 			if bytes.is_empty():
 				OS.alert("That picture could not be read (or is larger than 8192 pixels).", "Encounter picture")
 				return
 			var target := _picture_effect
-			_commit_field("Set encounter picture", func(): target.encounter_image = bytes)
-			if _picture_after.is_valid():
-				_picture_after.call()
+			var places := StoredPicture.backgrounds_with(mission, target.encounter_image)
+			StoredPicture.ask_where(host, places.size() - 1, func(everywhere: bool):
+				_commit_field("Set encounter picture", func():
+					if everywhere:
+						for place in places:
+							place.call(bytes)
+					target.encounter_image = bytes)
+				if _picture_after.is_valid():
+					_picture_after.call())
 		)
 		host.add_child(_picture_dialog)
 	_picture_effect = effect
 	_picture_after = after
-	_picture_dialog.popup_centered_ratio(0.6)
+	_picture_dialog.open()
 
 
 ## The encounter's pages and choices in the campaign's full-screen story editor (NarrativeWindow), every change an undo step.
@@ -2360,6 +2358,7 @@ func _open_encounter_editor(effect: Effect, after: Callable) -> void:
 	_encounter_after = after
 	_encounter_self = _self_of.get(effect, -1)
 	_encounter_window.commit = _commit
+	_encounter_window.mission = mission
 	_encounter_window.characters = _characters()
 	_encounter_window.context_name = _mission_name()
 	_encounter_window.open_for(EncounterStory.new(effect), null, Callable(), _encounter_conditions_section, _encounter_effects_section)

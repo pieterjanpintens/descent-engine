@@ -88,9 +88,12 @@ enum Type {
 }
 
 ## ADD_ALLY / CHANGE_ALLY / REMOVE_ALLY (appended, 2026-12-23): an allied character joins, changes or leaves (see Ally). `ally_name` is the key;
-## `ally` = what it can do (null for REMOVE_ALLY). ADD_ALLY also uses `target_object_id` = the HighlightArea whose squares light up: the table puts
+## `ally` = what a CHANGE_ALLY changes; for ADD_ALLY normally null: the mission's ally of that name is used (MissionAllies.of()), see there. ADD_ALLY also uses `target_object_id` = the HighlightArea whose squares light up: the table puts
 ## the figure on one of them.
 @export var ally_name: String = ""
+## ADD_ALLY: this effect has its own "when it is defeated" (the list below) instead of the ally's, e.g. other last words each time.
+@export var ally_own_defeat: bool = false
+@export var ally_defeat_effects: Array[Effect] = []
 @export var ally: Ally = null
 
 ## OVERLORD_NEW_HAND (appended, 2026-12-22): the overlord chooses a new hand, like at the preparation (Overlord.new_hand()). No fields; nothing
@@ -119,7 +122,12 @@ var encounter_title: String:
 		LText.put(encounter_title_texts, value)
 ## The background picture: the image FILE's bytes (a JPG made by the editor when a picture is chosen, at most ENCOUNTER_MAX_SIZE), kept in
 ## the mission itself so it is self-contained and travels in shared packages. Empty = a dark background.
-@export var encounter_image: PackedByteArray = PackedByteArray()
+var encounter_image: PackedByteArray:
+	get:
+		return StoredPicture.bytes_of(encounter_picture)
+	set(value):
+		encounter_picture = StoredPicture.of(value)
+@export var encounter_picture: StoredPicture
 @export var encounter_steps: Array[NarrativeStep] = []
 ## Counter behind the steps' ids (encounter_new_step_id()), never reused.
 @export var encounter_next_step: int = 1
@@ -468,6 +476,7 @@ func nested_lists() -> Array:
 			lists.append(answer.effects)
 	if ally != null:
 		lists.append(ally.defeat_effects)
+	lists.append(ally_defeat_effects)
 	return lists
 
 

@@ -182,6 +182,6 @@ static func _find_chapter(campaign: Campaign, chapter_id: String) -> CampaignCha
 
 static func _plain_pages(chapter: CampaignChapter) -> bool:
 	for step in chapter.steps:
-		if step.question != "" or not step.answers.is_empty() or not step.conditions.is_empty():
+		if step.question != "" or not step.answers.is_empty() or not step.conditions.is_empty() or step.picture_file != "":
 			return false
 	return true

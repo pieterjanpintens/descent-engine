@@ -145,16 +145,16 @@ static func build_board(mission: MissionData, held_back: Dictionary = {}) -> Dic
 		if not held_back.has(placement) and mission.is_effectively_visible(placement):
 			for fine in placement.cells():
 				floor_fine[fine] = true
-	var hazard_origins: Dictionary = {}  # origin cell -> Hazard
-	for placement in mission.underlay_placements:
+	var hazard_at: Dictionary = {}  # fine cell -> Hazard of the card on top
+	for placement in mission.underlays_bottom_up():
 		if not held_back.has(placement) and mission.is_effectively_visible(placement):
-			hazard_origins[placement.origin_cell] = int(HAZARD_OF_MESH.get(placement.mesh_item_name, Hazard.NONE))
+			for fine in placement.cells():
+				hazard_at[fine] = int(HAZARD_OF_MESH.get(placement.mesh_item_name, Hazard.NONE))
 	var hazard: Dictionary = {}
-	for fine: Vector3i in mission.underlay_occupied_cells:
-		var origin: Vector3i = mission.underlay_occupied_cells[fine]
-		if not hazard_origins.has(origin) or floor_fine.has(fine):
+	for fine: Vector3i in hazard_at:
+		if floor_fine.has(fine):
 			continue
-		var kind: int = hazard_origins[origin]
+		var kind: int = hazard_at[fine]
 		var hazard_square := _square_of(fine, fine.y)
 		if stairs.has(hazard_square):
 			continue  # on a stair or a bridge over the hazard card a figure is not in it
