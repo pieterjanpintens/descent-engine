@@ -31,6 +31,7 @@ var _title_label: Label
 var _name_edit: LineEdit
 var _level_spin: SpinBox
 var _base_picker: OptionButton
+var _base_filter: OptionButton  ## only list the base templates with one label (MonsterLabels)
 var _base_warning: Label
 var _template_rows: VBoxContainer
 var _template_picker: OptionButton
@@ -98,6 +99,10 @@ func _ready() -> void:
 	_base_picker = OptionButton.new()
 	_base_picker.item_selected.connect(_on_base_selected)
 	vbox.add_child(_row("Base template:", _base_picker))
+	_base_filter = OptionButton.new()
+	_base_filter.tooltip_text = "Only list the base templates with this label. Labels are set in File > Monster Templates…"
+	_base_filter.item_selected.connect(func(_index: int): _refresh_base_picker())
+	vbox.add_child(_row("List only:", _base_filter))
 	_base_warning = Label.new()
 	_base_warning.text = "Every monster needs a base template - choose one."
 	_base_warning.add_theme_color_override("font_color", Color(1.0, 0.55, 0.45))
@@ -112,6 +117,8 @@ func _ready() -> void:
 	var template_add_row := HBoxContainer.new()
 	_template_picker = OptionButton.new()
 	_template_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_template_picker.fit_to_longest_item = false  # a long entry must not push the form past the window
+	_template_picker.clip_text = true
 	template_add_row.add_child(_template_picker)
 	var template_add := Button.new()
 	template_add.text = "Add template"
@@ -224,6 +231,12 @@ func _commit_name() -> void:
 ## Item 0 only shows "no base yet" - it is disabled, so a base can be swapped but
 ## never removed. Then every BASE template in the library.
 func _refresh_base_picker() -> void:
+	var bases: Array[Dictionary] = []
+	for entry in MonsterArchetypeLibrary.overview():
+		if entry["kind"] == MonsterArchetype.Kind.BASE:
+			bases.append(entry)
+	var chosen: Variant = _base_filter.get_selected_metadata()  # the filter stays while you go from monster to monster
+	var filter := MonsterLabels.fill_filter(_base_filter, bases, "" if chosen == null else str(chosen))
 	_base_picker.clear()
 	_base_picker.add_item("(choose a base template)")
 	_base_picker.set_item_disabled(0, true)
@@ -231,7 +244,10 @@ func _refresh_base_picker() -> void:
 	var current_key := ""
 	if _template != null and _template.base_archetype != null:
 		current_key = MonsterArchetypeLibrary.key_for(_template.base_archetype.template_name)
-	for key in MonsterArchetypeLibrary.names_of_kind(MonsterArchetype.Kind.BASE):
+	for entry in bases:
+		var key: String = entry["key"]
+		if key != current_key and not MonsterLabels.passes(entry["labels"], filter):
+			continue  # the one it has now is always listed
 		_base_picker.add_item(key)
 		if key == current_key:
 			selected = _base_picker.item_count - 1

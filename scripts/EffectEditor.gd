@@ -937,7 +937,7 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 	## CONDITION_MONSTERS / DAMAGE_MONSTERS - which condition or how much damage, and how many random monsters (a formula, blank = all).
 	var monster_box := HBoxContainer.new()
 	var which_option := OptionButton.new()
-	which_option.tooltip_text = "Which monsters can be picked: all of them, one monster group, those spawned at one spawn area, one type, or one name"
+	which_option.tooltip_text = "Which monsters can be picked: all of them, one monster group, those spawned at one spawn area, one type, one name, or those with one label"
 	var which_targets: Array = [["", ""]]  # [kind, id] per entry; "" = any monster
 	which_option.add_item("Any monster")
 	if self_kind == SelfKind.MONSTER:
@@ -959,13 +959,17 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 	for which_name in which_names:
 		which_option.add_item("Named: %s" % which_name)
 		which_targets.append(["name", which_name])
+	for which_label in _monster_labels(effect):
+		which_option.add_item("Label: %s" % which_label)
+		which_targets.append(["label", which_label])
 	var which_selected := 0
 	for target_index in which_targets.size():
 		var target: Array = which_targets[target_index]
 		if (target[0] == "group" and target[1] == effect.spawn_group_id) \
 				or (target[0] == "area" and effect.spawn_group_id == "" and target[1] == effect.target_object_id) \
 				or (target[0] == "type" and target[1] == effect.monster_folder) \
-				or (target[0] == "name" and target[1] == effect.monster_name):
+				or (target[0] == "name" and target[1] == effect.monster_name) \
+				or (target[0] == "label" and target[1] == effect.monster_label):
 			which_selected = target_index
 	which_option.select(which_selected)
 	which_option.item_selected.connect(func(index: int):
@@ -975,6 +979,7 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 			effect.target_object_id = picked[1] if picked[0] == "area" else ""
 			effect.monster_folder = picked[1] if picked[0] == "type" else ""
 			effect.monster_name = picked[1] if picked[0] == "name" else ""
+			effect.monster_label = picked[1] if picked[0] == "label" else ""
 		)
 	)
 	monster_box.add_child(which_option)
@@ -1136,10 +1141,14 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 		var wake_area: MonsterSpawn = mission.monster_spawns[wake_index]
 		wake_option.add_item("Spawned at: %s" % (wake_area.reference_name if wake_area.reference_name != "" else "Monster Spawn %d" % (wake_index + 1)))
 		wake_targets.append(["area", wake_area.id])
+	for wake_label in _monster_labels(effect):
+		wake_option.add_item("Label: %s" % wake_label)
+		wake_targets.append(["label", wake_label])
 	var wake_selected := 0
 	for target_index in wake_targets.size():
 		if (wake_targets[target_index][0] == "group" and wake_targets[target_index][1] == effect.spawn_group_id) \
-				or (wake_targets[target_index][0] == "area" and effect.spawn_group_id == "" and wake_targets[target_index][1] == effect.target_object_id):
+				or (wake_targets[target_index][0] == "area" and effect.spawn_group_id == "" and wake_targets[target_index][1] == effect.target_object_id) \
+				or (wake_targets[target_index][0] == "label" and wake_targets[target_index][1] == effect.monster_label):
 			wake_selected = target_index
 	wake_option.select(wake_selected)
 	wake_option.item_selected.connect(func(index: int):
@@ -1147,6 +1156,7 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 		_commit_field("Edit wake target", func():
 			effect.spawn_group_id = picked[1] if picked[0] == "group" else ""
 			effect.target_object_id = picked[1] if picked[0] == "area" else ""
+			effect.monster_label = picked[1] if picked[0] == "label" else ""
 		)
 	)
 	row.add_child(wake_option)
@@ -3006,3 +3016,11 @@ func _on_new_variable_confirmed() -> void:
 		campaign_variables.append(variable)
 	if _new_on_created.is_valid():
 		_new_on_created.call(new_name)
+
+
+## The labels the "which monsters" pickers offer; a label `effect` uses that no monster has any more stays listed.
+func _monster_labels(effect: Effect) -> Array[String]:
+	var labels := MonsterLabels.for_mission(mission)
+	if effect.monster_label != "" and not labels.has(effect.monster_label):
+		labels.append(effect.monster_label)
+	return labels

@@ -378,6 +378,11 @@ static func _check_monster_selector(mission: MissionData, result: Dictionary, tr
 		_add(result, "warning", "unknown_trigger_monster", -1,
 			"%s waits for a monster named \"%s\", but no monster of this mission has that name. Open the trigger and pick again." % [
 				label, trigger.monster_name])
+	if trigger.monster_label != "" and not mission.collect_monster_templates().any(func(template: MonsterTemplate) -> bool:
+			return MonsterLabels.has(template.labels(), trigger.monster_label)):
+		_add(result, "warning", "unknown_trigger_label", -1,
+			"%s waits for a monster with the label \"%s\", but no monster of this mission has that label. Open the trigger and pick again." % [
+				label, trigger.monster_label])
 
 
 static func _check_spawn_sizes(mission: MissionData, result: Dictionary) -> void:
@@ -403,12 +408,14 @@ static func _check_spawn_sizes(mission: MissionData, result: Dictionary) -> void
 					monsters.size(), _node_name(area), area.cells.size()])
 
 
-## An effect that picks monsters by a name no monster of the mission has does nothing.
+## An effect that picks monsters by a name or a label no monster of the mission has does nothing.
 static func _check_effect_names(mission: MissionData, result: Dictionary) -> void:
 	var known := {}
+	var labels: Array[String] = []
 	for template in mission.collect_monster_templates():
 		for name in template.all_names():
 			known[name.to_lower()] = true
+		MonsterLabels.merge(labels, template.labels())
 	var said := {}
 	for effect in mission.all_effects():
 		var picks := effect.type in [Effect.Type.CONDITION_MONSTERS, Effect.Type.DAMAGE_MONSTERS, Effect.Type.MONSTER_BOON,
@@ -417,6 +424,10 @@ static func _check_effect_names(mission: MissionData, result: Dictionary) -> voi
 			_say(result, said, "warning", "unknown_effect_monster", -1,
 				"%s picks the monsters named \"%s\", but no monster of this mission has that name, so it does nothing." % [
 					_effect_label(effect), effect.monster_name])
+		if (picks or effect.type == Effect.Type.WAKE_MONSTERS) and effect.monster_label != "" and not MonsterLabels.has(labels, effect.monster_label):
+			_say(result, said, "warning", "unknown_effect_label", -1,
+				"%s picks the monsters with the label \"%s\", but no monster of this mission has that label, so it does nothing." % [
+					_effect_label(effect), effect.monster_label])
 
 
 ## Unaware monsters that cannot be attacked need another way to wake up, else they stay on the board for good.

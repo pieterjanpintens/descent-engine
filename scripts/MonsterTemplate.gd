@@ -124,7 +124,7 @@ func resolve(level_shift: int = 0) -> Dictionary:
 		_merge_ints(resist, base_archetype.resistances)
 		_merge_ints(immune, base_archetype.immunities)
 		_merge_ints(condition_immune, base_archetype.condition_immunities)
-		_merge_tags(tag_list, base_archetype.tags)
+		MonsterLabels.merge(tag_list, base_archetype.tags)
 		_merge_abilities(attack_abils, base_archetype.attack_abilities)
 		_merge_abilities(defense_abils, base_archetype.defense_abilities)
 		_merge_rules(rules, base_archetype.target_rules)
@@ -146,7 +146,7 @@ func resolve(level_shift: int = 0) -> Dictionary:
 		_merge_ints(resist, additive.resistances)
 		_merge_ints(immune, additive.immunities)
 		_merge_ints(condition_immune, additive.condition_immunities)
-		_merge_tags(tag_list, additive.tags)
+		MonsterLabels.merge(tag_list, additive.tags)
 		drops.append_array(LootItem.copies(additive.loot))
 		for stat in STAT_TABLES:
 			var table: Array[LevelValue] = additive.get(STAT_TABLES[stat])
@@ -211,6 +211,8 @@ func resolved_summary() -> String:
 	lines.append(tr("%s - level %d") % [full_name(), level])
 	if base_archetype == null:
 		lines.append("No base template - choose one.")
+	var label_list: Array[String] = r["tags"]
+	lines.append("Labels: " + (", ".join(label_list) if not label_list.is_empty() else "-"))
 	lines.append(_breakdown("HP", r["hitpoints"], r["sources"]["hitpoints"]))
 	lines.append(_breakdown("Attack", r["attack_power"], r["sources"]["attack_power"]))
 	lines.append(_breakdown("Defense", r["defense"], r["sources"]["defense"]))
@@ -258,15 +260,6 @@ static func _names(kinds: Array, is_condition: bool) -> String:
 	return ", ".join(names)
 
 
-static func _merge_tags(into: Array[String], extra: Array[String]) -> void:
-	for tag in extra:
-		var present := false
-		for existing in into:
-			present = present or existing.to_lower() == tag.to_lower()
-		if not present:
-			into.append(tag)
-
-
 static func _merge_ints(into: Array[int], extra: Array[int]) -> void:
 	for value in extra:
 		if not into.has(value):
@@ -305,3 +298,13 @@ func summary() -> String:
 	if bot_focus:
 		text += " - story bot: kill first"
 	return text
+
+
+## The labels of its templates together (see MonsterLabels).
+func labels() -> Array[String]:
+	var found: Array[String] = []
+	if base_archetype != null:
+		MonsterLabels.merge(found, base_archetype.tags)
+	for additive in archetypes:
+		MonsterLabels.merge(found, additive.tags)
+	return found

@@ -802,7 +802,7 @@ func resolve_attack(monster: RuntimeMonster, successes: int, weapon: Weapon = nu
 
 
 ## The live monsters an effect's "which monsters" filter allows (Effect.spawn_group_id / target_object_id / monster_folder / monster_name):
-## any, one monster group, one spawn area, one type or one name. An id left over from another effect type (a prop for Remove Object...) is no filter; only a real group /
+## any, one monster group, one spawn area, one type, one name or one label. An id left over from another effect type (a prop for Remove Object...) is no filter; only a real group /
 ## spawn area is.
 func monsters_matching(effect: Effect) -> Array[RuntimeMonster]:
 	if effect.target_object_id == Effect.SELF_ID and _self_monster != null:
@@ -817,19 +817,22 @@ func monsters_matching(effect: Effect) -> Array[RuntimeMonster]:
 			area_id = area.id
 	var found: Array[RuntimeMonster] = []
 	for monster in monsters:
-		if monster.hitpoints > 0 and monster_matches(monster, group_id, area_id, effect.monster_folder, effect.monster_name):
+		if monster.hitpoints > 0 and monster_matches(monster, group_id, area_id, effect.monster_folder, effect.monster_name, effect.monster_label):
 			found.append(monster)
 	return found
 
 
 ## Does `monster` pass a "which monsters" filter? Each part that is not "" has to fit: the monster group it spawned from, the spawn area it
-## appeared at, its figure type, its name (RuntimeMonster.is_named()). All "" = every monster.
-static func monster_matches(monster: RuntimeMonster, group_id: String, area_id: String, folder: String = "", monster_name: String = "") -> bool:
+## appeared at, its figure type, its name (RuntimeMonster.is_named()), its label (has_tag()). All "" = every monster.
+static func monster_matches(monster: RuntimeMonster, group_id: String, area_id: String, folder: String = "", monster_name: String = "",
+		label: String = "") -> bool:
 	if group_id != "" and monster.spawn_group_id != group_id:
 		return false
 	if area_id != "" and monster.spawn_area_id != area_id:
 		return false
 	if folder != "" and monster.folder != folder:
+		return false
+	if label != "" and not monster.has_tag(label):
 		return false
 	return monster_name == "" or monster.is_named(monster_name)
 
@@ -842,9 +845,9 @@ static func picks_monsters(trigger: MissionTrigger) -> bool:
 ## Is `monster` one of those a trigger on a MONSTER_EVENTS event listens for? Nothing picked = any monster. Unlike an effect's filter an id
 ## whose group / area was deleted stays a filter here (nothing matches it), so such a trigger does not suddenly fire for every monster.
 static func selects_monster(trigger: MissionTrigger, monster: RuntimeMonster) -> bool:
-	if trigger.monster_group_id == "" and trigger.monster_spawn_id == "" and trigger.monster_name == "":
+	if trigger.monster_group_id == "" and trigger.monster_spawn_id == "" and trigger.monster_name == "" and trigger.monster_label == "":
 		return true
-	return monster != null and monster_matches(monster, trigger.monster_group_id, trigger.monster_spawn_id, "", trigger.monster_name)
+	return monster != null and monster_matches(monster, trigger.monster_group_id, trigger.monster_spawn_id, "", trigger.monster_name, trigger.monster_label)
 
 
 ## Effect.Type.MONSTER_TARGET: the matching monsters get the effect's rule in front of their own (or lose it again when the kind is -1).
@@ -1626,6 +1629,8 @@ func apply_effect(effect: Effect, hero_name: String = "") -> void:
 			if effect.spawn_group_id != "" and candidate.spawn_group_id != effect.spawn_group_id:
 				continue
 			if effect.spawn_group_id == "" and effect.target_object_id != "" and candidate.spawn_area_id != effect.target_object_id:
+				continue
+			if effect.monster_label != "" and not candidate.has_tag(effect.monster_label):
 				continue
 			targets.append(candidate)
 		wake_monsters(targets, "effect")
