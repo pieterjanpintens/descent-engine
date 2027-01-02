@@ -631,6 +631,7 @@ static func _check_objectives(mission: MissionData, result: Dictionary) -> void:
 	var declared: Dictionary = {}
 	for key in MissionRuntime.BUILTIN_TYPES:
 		declared[key] = true
+	declared.merge(MonsterLabels.count_variables(mission))
 	for variable in mission.custom_variables:
 		declared[variable.name] = true
 	for node in nodes:

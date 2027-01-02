@@ -239,7 +239,7 @@ func _declared_type_of(variable_name: String) -> int:
 	for variable in mission.custom_variables:
 		if variable.name == variable_name:
 			return variable.type
-	return -1
+	return MissionVariable.Type.INT if MonsterLabels.count_variables(mission).has(variable_name) else -1
 
 
 ## Whether `value` is a usable value for a variable of this declared type (an INT is fine for a FLOAT variable).
@@ -278,6 +278,14 @@ func _known_variable_names() -> Array[String]:
 	var names: Array[String] = ["round_number", "player_count", "affliction_damage", "difficulty", "monsters_on_the_map", "party_wounds", "ai_bot", "overlord_available", "active_hero", "other_hero"]
 	for variable in mission.custom_variables:
 		names.append(variable.name)
+	names.append_array(_label_count_names())
+	return names
+
+
+## The monster counts per label (undead_on_the_map) the pickers offer: only for labels the mission's monsters have, the others are always 0.
+func _label_count_names() -> Array[String]:
+	var names: Array[String] = []
+	names.assign(MonsterLabels.count_variables(mission, true).keys())
 	return names
 
 
@@ -316,6 +324,7 @@ func _known_int_variable_names() -> Array[String]:
 	for variable in mission.custom_variables:
 		if variable.type == MissionVariable.Type.INT:
 			names.append(variable.name)
+	names.append_array(_label_count_names())
 	return names
 
 
@@ -917,7 +926,7 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 	random_count_edit.custom_minimum_size.x = 150
 	random_count_edit.placeholder_text = "1"
 	random_count_edit.text = effect.random_spawn_count
-	random_count_edit.tooltip_text = "How many monsters spawn: a number or a formula, e.g. player_count / 2 or 1 + difficulty - 2. You can use: %s. Blank = 1, never more than 20 or the spawn area's tiles." % ", ".join(_random_count_names())
+	random_count_edit.tooltip_text = "How many monsters spawn: a number or a formula, e.g. player_count / 2 or 1 + difficulty - 2. You can use: %s. Blank = 1, never more than 20 or the spawn area's tiles." % LevelFormula.names_text(_random_count_names())
 	var check_random_count := func():
 		var problem := LevelFormula.check(random_count_edit.text, _random_count_names())
 		random_count_edit.modulate = Color.WHITE if problem == "" else Color(1.0, 0.55, 0.45)
@@ -1075,7 +1084,7 @@ func build_effect_row(effects_list: Array[Effect], effect: Effect, on_changed: C
 	monster_count_edit.custom_minimum_size.x = 110
 	monster_count_edit.placeholder_text = "all"
 	monster_count_edit.text = effect.monster_count
-	monster_count_edit.tooltip_text = "How many monsters, picked at random: a number or a formula, e.g. 4 or player_count. You can use: %s. Blank = all of them. For a condition only monsters that can get it are picked." % ", ".join(_random_count_names())
+	monster_count_edit.tooltip_text = "How many monsters, picked at random: a number or a formula, e.g. 4 or player_count. You can use: %s. Blank = all of them. For a condition only monsters that can get it are picked." % LevelFormula.names_text(_random_count_names())
 	var check_monster_count := func():
 		var problem := LevelFormula.check(monster_count_edit.text, _random_count_names())
 		monster_count_edit.modulate = Color.WHITE if problem == "" else Color(1.0, 0.55, 0.45)
@@ -2477,7 +2486,7 @@ func _fill_branch_editor(effect: Effect, after: Callable, mode: int) -> void:
 		count_edit.custom_minimum_size.x = 160
 		count_edit.placeholder_text = "1"
 		count_edit.text = effect.repeat_count
-		count_edit.tooltip_text = "A number or a formula, e.g. player_count or 1 + difficulty. You can use: %s. Blank = 1, at most %d." % [", ".join(_random_count_names()), Effect.MAX_REPEATS]
+		count_edit.tooltip_text = "A number or a formula, e.g. player_count or 1 + difficulty. You can use: %s. Blank = 1, at most %d." % [LevelFormula.names_text(_random_count_names()), Effect.MAX_REPEATS]
 		var check_count := func():
 			var problem := LevelFormula.check(count_edit.text, _random_count_names())
 			count_edit.modulate = Color.WHITE if problem == "" else Color(1.0, 0.55, 0.45)
@@ -2501,8 +2510,9 @@ func _fill_branch_editor(effect: Effect, after: Callable, mode: int) -> void:
 		var counter_option := OptionButton.new()
 		counter_option.add_item("(none)")
 		var counter_names: Array[String] = []
+		var label_counts := _label_count_names() if not campaign_mode else ([] as Array[String])
 		for int_name in _known_int_variable_names():
-			if not MissionRuntime.BUILTIN_TYPES.has(int_name) or MissionRuntime.WRITABLE_BUILTINS.has(int_name):  # the runtime owns the other built-ins
+			if not label_counts.has(int_name) and (not MissionRuntime.BUILTIN_TYPES.has(int_name) or MissionRuntime.WRITABLE_BUILTINS.has(int_name)):  # the runtime owns the other built-ins
 				counter_names.append(int_name)
 		for counter_name in counter_names:
 			counter_option.add_item(counter_name)
@@ -2707,7 +2717,7 @@ func _add_random_recipe_section(box: VBoxContainer, effect: Effect, on_refresh: 
 	count_edit.custom_minimum_size.x = 150
 	count_edit.placeholder_text = "none"
 	count_edit.text = effect.random_recipe_count
-	count_edit.tooltip_text = "How many recipes are drawn: a number or a formula, e.g. 1 or difficulty - 1. You can use: %s. Blank = none, at most 10." % ", ".join(_random_count_names())
+	count_edit.tooltip_text = "How many recipes are drawn: a number or a formula, e.g. 1 or difficulty - 1. You can use: %s. Blank = none, at most 10." % LevelFormula.names_text(_random_count_names())
 	var check_count := func():
 		var problem := LevelFormula.check(count_edit.text, _random_count_names()) if count_edit.text.strip_edges() != "" else ""
 		count_edit.modulate = Color.WHITE if problem == "" else Color(1.0, 0.55, 0.45)
@@ -2891,6 +2901,8 @@ func _wire_variable_option(option: OptionButton, names_getter: Callable, current
 	var fill := func(select_name: String):
 		option.clear()
 		var current_names: Array[String] = names_getter.call()
+		if not campaign_mode and not current_names.has(select_name) and MonsterLabels.count_variables(mission).has(select_name):
+			current_names.append(select_name)  # a label no monster has (any more) stays shown
 		state["names"] = current_names
 		for variable_name in current_names:
 			option.add_item(variable_name)
@@ -2989,6 +3001,8 @@ func _on_new_variable_confirmed() -> void:
 	var taken := _known_variable_names()
 	if campaign_mode:
 		taken.append_array(Campaign.BUILTIN_VARIABLES)
+	else:
+		taken.append_array(MonsterLabels.count_variables(mission).keys())
 	var problem := ""
 	if new_name == "":
 		problem = "Give the variable a name."

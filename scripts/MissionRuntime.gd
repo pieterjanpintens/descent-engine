@@ -74,6 +74,10 @@ var mission: MissionData
 ## console isn't flooded. Everything else keeps the prints.
 var log_evaluations: bool = true
 var _variables: Dictionary = {}  # String -> Variant
+## {variable name: label} of the variables that count the monsters with a label (undead_on_the_map, see MonsterLabels.count_variables()): read-only
+## whole numbers, kept in step with `monsters` like monsters_on_the_map.
+var _label_counts: Dictionary = {}
+var _formula_names: Array[String] = []  # what a formula can use (LevelFormula.variables()), looked up once: the mission's variables stay the same in play
 
 ## Assigned externally by MissionPlayer._ready() right after construction
 ## (same "runtime-constructed object, plain var, no @export/NodePath"
@@ -105,7 +109,9 @@ func _init(p_mission: MissionData) -> void:
 	mission = p_mission
 	_variables["affliction_damage"] = DEFAULT_AFFLICTION_DAMAGE
 	_variables["difficulty"] = Difficulty.DEFAULT
-	_variables["monsters_on_the_map"] = 0
+	_label_counts = MonsterLabels.count_variables(mission)
+	_formula_names = LevelFormula.variables(mission)
+	_sync_monster_count()
 	_variables["party_wounds"] = 0
 	_variables["ai_bot"] = false
 	_variables["overlord_available"] = false
@@ -155,7 +161,7 @@ func set_variable(name: String, value: Variant) -> void:
 ## see MissionVariableMap) - the same type check as an effect; unknown names and mismatches are skipped.
 func preset_variable(variable_name: String, value: Variant) -> void:
 	var declared: int = _declared_type(variable_name)
-	if declared == -1 or BUILTIN_TYPES.has(variable_name):
+	if declared == -1 or BUILTIN_TYPES.has(variable_name) or _label_counts.has(variable_name):
 		push_warning("Can't preset '%s': not a declared custom variable" % variable_name)
 		return
 	var coerced: Variant = _coerce(value, declared as MissionVariable.Type)
@@ -165,9 +171,12 @@ func preset_variable(variable_name: String, value: Variant) -> void:
 	_variables[variable_name] = coerced
 
 
-## The built-in `monsters_on_the_map`: how many monsters are on the board. Always follows the registry, so a saved or restored value is never stale.
+## The built-in `monsters_on_the_map`: how many monsters are on the board, and the same per label. Always follows the registry, so a saved or restored value is never stale.
 func _sync_monster_count() -> void:
 	_variables["monsters_on_the_map"] = monsters.size()
+	for variable_name: String in _label_counts:
+		var label: String = _label_counts[variable_name]
+		_variables[variable_name] = monsters.filter(func(monster: RuntimeMonster) -> bool: return MonsterLabels.has(monster.tags, label)).size()
 
 
 ## The built-in `party_wounds`: every hero's wounds added up. Call it after `hero_wounds` was replaced wholesale (a resumed save).
@@ -202,6 +211,8 @@ func restore_variables_checked(state: Dictionary) -> Array[String]:
 		if BUILTIN_TYPES.has(variable_name):
 			_variables[variable_name] = state[variable_name]
 			continue
+		if _label_counts.has(variable_name):
+			continue  # counted again below
 		var declared: int = _declared_type(variable_name)
 		if declared == -1:
 			report.append(tr("Variable '%s' no longer exists (it was %s).") % [variable_name, str(state[variable_name])])
@@ -511,7 +522,7 @@ func monster_level_shift(template: MonsterTemplate) -> int:
 	if formula == "":
 		formula = mission.level_formula.strip_edges()
 	var values := {"level": template.level}
-	for variable_name in LevelFormula.variables(mission):
+	for variable_name in _formula_names:
 		if not values.has(variable_name):
 			values[variable_name] = int(_variables.get(variable_name, 0))
 	var result := LevelFormula.evaluate(formula, values)
@@ -524,7 +535,7 @@ func monster_level_shift(template: MonsterTemplate) -> int:
 ## variables (blank = 1). A broken formula gives 0 (and warns) so a typo can never stop a mission.
 func random_spawn_count(effect: Effect) -> int:
 	var values := {}
-	for variable_name in LevelFormula.variables(mission):
+	for variable_name in _formula_names:
 		if variable_name != "level":  # there is no single monster whose level could be meant
 			values[variable_name] = int(_variables.get(variable_name, 0))
 	var result := LevelFormula.evaluate_count(effect.random_spawn_count, values)
@@ -870,7 +881,7 @@ func monster_effect_count(effect: Effect) -> int:
 	if effect.monster_count.strip_edges() == "":
 		return -1
 	var values := {}
-	for variable_name in LevelFormula.variables(mission):
+	for variable_name in _formula_names:
 		if variable_name != "level":
 			values[variable_name] = int(_variables.get(variable_name, 0))
 	var result := LevelFormula.evaluate_count(effect.monster_count, values)
@@ -1682,7 +1693,7 @@ func apply_effect(effect: Effect, hero_name: String = "") -> void:
 		var actor := _acting_hero  # the builder runs once per log language: keep the hero of this moment
 		await dialog.ask_message(func() -> String: return _format_message(effect.message, effect.message_variables, actor), "Message", true)
 		return
-	if BUILTIN_TYPES.has(effect.variable_name) and not WRITABLE_BUILTINS.has(effect.variable_name):
+	if _is_read_only(effect.variable_name):
 		push_warning("Effect cannot write built-in variable '%s' - skipped" % effect.variable_name)
 		return
 	var declared: int = _declared_type(effect.variable_name)
@@ -1774,7 +1785,7 @@ func random_recipe_count(effect: Effect) -> int:
 	if effect.random_recipe_count.strip_edges() == "":
 		return 0
 	var values := {}
-	for variable_name in LevelFormula.variables(mission):
+	for variable_name in _formula_names:
 		if variable_name != "level":
 			values[variable_name] = int(_variables.get(variable_name, 0))
 	var result := LevelFormula.evaluate_count(effect.random_recipe_count, values)
@@ -2077,7 +2088,7 @@ func _run_if_else(effect: Effect, hero_name: String) -> void:
 ## a whole number from 0 to Effect.MAX_REPEATS. A broken formula gives 0 (and warns) so a typo can never freeze a mission.
 func repeat_count(effect: Effect) -> int:
 	var values := {}
-	for variable_name in LevelFormula.variables(mission):
+	for variable_name in _formula_names:
 		if variable_name != "level":
 			values[variable_name] = int(_variables.get(variable_name, 0))
 	var result := LevelFormula.evaluate_count(effect.repeat_count, values)
@@ -2091,7 +2102,7 @@ func repeat_count(effect: Effect) -> int:
 func _run_repeat(effect: Effect, hero_name: String) -> void:
 	var times := repeat_count(effect)
 	var counter := effect.loop_variable_name
-	if counter != "" and (_declared_type(counter) != MissionVariable.Type.INT or (BUILTIN_TYPES.has(counter) and not WRITABLE_BUILTINS.has(counter))):
+	if counter != "" and (_declared_type(counter) != MissionVariable.Type.INT or _is_read_only(counter)):
 		push_warning("Repeat counter '%s' must be a declared INT variable the mission may write - not used" % counter)
 		counter = ""
 	for index in times:
@@ -2117,7 +2128,7 @@ func _lucky_bonus(hero_name: String) -> int:
 ## warn-and-skip discipline as apply_effect()'s SET_VARIABLE body: rejects
 ## a built-in, an undeclared name, or a variable not declared INT.
 func _accumulate(variable_name: String, delta: int) -> void:
-	if BUILTIN_TYPES.has(variable_name) and not WRITABLE_BUILTINS.has(variable_name):
+	if _is_read_only(variable_name):
 		push_warning("Test result cannot accumulate into built-in variable '%s' - skipped" % variable_name)
 		return
 	var declared: int = _declared_type(variable_name)
@@ -2170,7 +2181,7 @@ func _apply_math(effect: Effect) -> void:
 			push_warning("Math effect has an unrecognized operator - skipped")
 			return
 
-	if BUILTIN_TYPES.has(effect.variable_name) and not WRITABLE_BUILTINS.has(effect.variable_name):
+	if _is_read_only(effect.variable_name):
 		push_warning("Math effect cannot write built-in variable '%s' - skipped" % effect.variable_name)
 		return
 	var declared: int = _declared_type(effect.variable_name)
@@ -2584,7 +2595,12 @@ func _declared_type(name: String) -> int:
 	for variable in mission.custom_variables:
 		if variable.name == name:
 			return variable.type
-	return -1
+	return MissionVariable.Type.INT if _label_counts.has(name) else -1
+
+
+## A variable the game keeps itself, which no effect may write.
+func _is_read_only(name: String) -> bool:
+	return _label_counts.has(name) or (BUILTIN_TYPES.has(name) and not WRITABLE_BUILTINS.has(name))
 
 
 ## Returns `value` (coerced if needed) if it matches `type`, else null.
