@@ -95,6 +95,8 @@ static func _declared_types(mission: MissionData) -> Dictionary:
 	var types := {}
 	for key in MissionRuntime.BUILTIN_TYPES:
 		types[key] = MissionRuntime.BUILTIN_TYPES[key]
+	for key in MonsterLabels.count_variables(mission):
+		types[key] = MissionVariable.Type.INT
 	for variable in mission.custom_variables:
 		types[variable.name] = variable.type
 	return types
@@ -106,6 +108,12 @@ static func _possible_values(mission: MissionData, types: Dictionary) -> Diction
 	var possible := {}
 	for key in MissionRuntime.BUILTIN_TYPES:
 		possible[key] = {"any": not KNOWN_BUILTIN_VALUES.has(key), "values": KNOWN_BUILTIN_VALUES.get(key, []).duplicate()}
+	var counts := MonsterLabels.count_variables(mission)
+	var templates := mission.collect_monster_templates()
+	for key in counts:
+		var label: String = counts[key]
+		possible[key] = {"any": templates.any(func(template: MonsterTemplate) -> bool: return MonsterLabels.has(template.labels(), label)), "values": [0],
+			"why": "No monster of this mission has the label \"%s\"" % label}
 	for variable in mission.custom_variables:
 		var start: Variant = coerce(variable.default_value, variable.type)
 		possible[variable.name] = {"any": false, "values": [start if typeof(start) != TYPE_NIL else zero(variable.type)], "written": false}
@@ -236,6 +244,7 @@ static func _check_conditions(mission: MissionData, result: Dictionary, types: D
 			for value: Variant in can["values"]:
 				shown.append(str(value))
 			var source := "Nothing in the mission changes it" if not bool(can.get("written", true)) else "The mission only ever sets it to %s" % " or ".join(shown)
+			source = can.get("why", source)
 			_say(result, said, "warning", "never_true", int(place["piece"]),
 				"%s needs %s %s %s, which never happens: %s (it starts at %s). So %s - unless a campaign gives the mission another value." % [
 					place["label"], name, _operator_text(condition.operator), str(target), source, shown[0], place["what"]])
@@ -248,6 +257,7 @@ static func _operator_text(operator: int) -> String:
 ## Effects that write a variable that is not declared (or a built-in nobody may write) do nothing.
 static func _check_writes(mission: MissionData, result: Dictionary, types: Dictionary) -> void:
 	var said := {}
+	var counts := MonsterLabels.count_variables(mission)
 	for effect in mission.all_effects():
 		var names: Array[String] = []
 		match effect.type:
@@ -265,7 +275,7 @@ static func _check_writes(mission: MissionData, result: Dictionary, types: Dicti
 			elif not types.has(name):
 				_say(result, said, "error", "undeclared_variable", -1,
 					"%s writes the variable \"%s\", which is not declared (Mission > Variables...), so it changes nothing." % [_effect_label(effect), name])
-			elif MissionRuntime.BUILTIN_TYPES.has(name) and not MissionRuntime.WRITABLE_BUILTINS.has(name):
+			elif counts.has(name) or (MissionRuntime.BUILTIN_TYPES.has(name) and not MissionRuntime.WRITABLE_BUILTINS.has(name)):
 				_say(result, said, "error", "read_only_variable", -1,
 					"%s writes \"%s\", which the game keeps itself (read-only), so it changes nothing." % [_effect_label(effect), name])
 

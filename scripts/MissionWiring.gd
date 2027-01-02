@@ -88,6 +88,9 @@ static func _check_variable(mission: MissionData, variable: MissionVariable, con
 		context.fail(place, "a variable name has only letters, digits and underscores and does not start with a digit: \"%s\"" % variable.name)
 	if MissionRuntime.BUILTIN_TYPES.has(variable.name):
 		context.fail(place, "\"%s\" always exists, do not declare it" % variable.name)
+	for label in MonsterLabels.for_mission(mission):
+		if MonsterLabels.count_name(label) == variable.name:
+			context.fail(place, "\"%s\" always exists (it counts the monsters labelled %s), do not declare it" % [variable.name, label])
 	for other in mission.custom_variables:
 		if other != variable and other.name == variable.name:
 			context.fail(place, "there already is a variable \"%s\"" % variable.name)

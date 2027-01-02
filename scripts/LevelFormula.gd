@@ -5,8 +5,8 @@ extends RefCounted
 ## (the result is the level the monster spawns at, never below 1). MissionData.level_formula is the mission's default, MonsterTemplate.level_formula
 ## overrides it for one monster ("" = use the mission's; "0" = ignore difficulty). With no formula at all, DEFAULT is used.
 ##
-## Names the formula can use (`variables()`): difficulty (1-4), player_count, round_number, monsters_on_the_map, level (the monster's authored level) and the mission's
-## own INT variables. Functions: min max clamp abs sign floor ceil round floori ceili roundi signi pow sqrt. Operators: + - * / % and ( ), comparisons
+## Names the formula can use (`variables()`): difficulty (1-4), player_count, round_number, monsters_on_the_map, the same per label (undead_on_the_map,
+## MonsterLabels.count_variables()), level (the monster's authored level) and the mission's own INT variables. Functions: min max clamp abs sign floor ceil round floori ceili roundi signi pow sqrt. Operators: + - * / % and ( ), comparisons
 ## (a bool counts as 1 / 0 in arithmetic through int()), and / or / not.  `/` between two whole numbers is a whole-number division.
 ## Examples:  difficulty - 2   |   0   |   difficulty - 2 + (player_count - 3) / 2   |   clamp(difficulty - 2, 0, 2)
 ##
@@ -32,7 +32,8 @@ static func presets() -> Array:
 	]
 
 
-## The names a formula of `mission` can use: the built-ins plus every custom INT variable with a name that is a valid identifier.
+## The names a formula of `mission` can use: the built-ins, every custom INT variable with a name that is a valid identifier, and the monster
+## counts per label.
 static func variables(mission: MissionData) -> Array[String]:
 	var names: Array[String] = BUILTIN_NAMES.duplicate()
 	if mission != null:
@@ -40,7 +41,23 @@ static func variables(mission: MissionData) -> Array[String]:
 			if variable.type == MissionVariable.Type.INT and _is_identifier(variable.name) and not names.has(variable.name) \
 					and not FUNCTIONS.has(variable.name) and not KEYWORDS.has(variable.name):
 				names.append(variable.name)
+		for count_name: String in MonsterLabels.count_variables(mission):
+			names.append(count_name)
 	return names
+
+
+## `names` for a hint to the author: the monster counts per label as one example instead of all of them.
+static func names_text(names: Array[String]) -> String:
+	var shown: Array[String] = []
+	var per_label := false
+	for name in names:
+		if name.ends_with(MonsterLabels.COUNT_SUFFIX) and not BUILTIN_NAMES.has(name):
+			per_label = true
+		else:
+			shown.append(name)
+	if per_label:
+		shown.append("undead%s..." % MonsterLabels.COUNT_SUFFIX)
+	return ", ".join(shown)
 
 
 ## "" when `formula` is allowed, else why not. Only the whitelist is checked here - evaluate() also reports a formula that does not parse or run.
@@ -73,7 +90,7 @@ static func check(formula: String, names: Array[String]) -> String:
 				if next_char != "(":
 					return TranslationServer.translate("'%s' is a function: write it like %s(...).") % [word, word]
 			elif not names.has(word) and not KEYWORDS.has(word):
-				return TranslationServer.translate("Unknown name '%s'. You can use: %s") % [word, ", ".join(names)]
+				return TranslationServer.translate("Unknown name '%s'. You can use: %s") % [word, names_text(names)]
 		elif "+-*/%(),<>=!&|".contains(ch):
 			index += 1
 		else:

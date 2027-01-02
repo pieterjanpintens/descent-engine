@@ -88,6 +88,44 @@ static func for_library(overview: Array[Dictionary]) -> Array[String]:
 	return labels
 
 
+## Every label has a read-only whole-number variable that counts the live monsters with it: "Undead" -> undead_on_the_map, next to the
+## built-in monsters_on_the_map. Only letters, digits and _ are kept, so a formula can use the name too. "" when nothing is left of the label.
+const COUNT_SUFFIX := "_on_the_map"
+
+static func count_name(label: String) -> String:
+	var name := ""
+	for ch in label.strip_edges().to_lower():
+		if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9"):
+			name += ch
+		elif name != "" and not name.ends_with("_"):
+			name += "_"
+	name = name.trim_suffix("_")
+	if name == "":
+		return ""
+	return ("_" if name[0] >= "0" and name[0] <= "9" else "") + name + COUNT_SUFFIX
+
+
+## {variable name: label} of the counting variables `mission` has: one for every label of for_mission(), or with `in_use` only for the labels
+## its own monsters have. A variable the author declared under such a name stays the author's.
+static func count_variables(mission: MissionData, in_use: bool = false) -> Dictionary:
+	var labels: Array[String] = []
+	if in_use:
+		for template in mission.collect_monster_templates():
+			merge(labels, template.labels())
+		labels.sort()
+	else:
+		labels = for_mission(mission)
+	var declared := {}
+	for variable in mission.custom_variables:
+		declared[variable.name] = true
+	var counts := {}
+	for label in labels:
+		var name := count_name(label)
+		if name != "" and not counts.has(name) and not declared.has(name) and not MissionRuntime.BUILTIN_TYPES.has(name):
+			counts[name] = label
+	return counts
+
+
 ## What a label filter says: fills `option` with "All" , every label some entry has (with how many) and "No label", and keeps `selected`
 ## ("" = all, NONE = no label). The value of an item is its metadata. Returns the value that is selected now.
 const NONE := "@none"

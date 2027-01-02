@@ -1,4 +1,9 @@
-﻿## v0.0.117 - 2027-01-02
+﻿## v0.0.118 - 2027-01-02
+- Editor: count the monsters on the map by label. Next to monsters_on_the_map every label has its own counter, such as undead_on_the_map or beast_on_the_map, for conditions, texts, Math effects and formulas ("when all the undead are gone"). The lists offer the labels that the monsters of your mission have; the Problems list warns when you count a label that none of them has.
+- Editor: the story bot goes for the monsters an objective counts.
+- The mission assistant knows the new counters.
+
+## v0.0.117 - 2027-01-02
 - New, for authors: a mission assistant (AI > Assistant, Ctrl+J). Draw the map and place the monster spawns, then type or say how the parts work together ("when the gate opens, show the crypt and spawn three wolves") and it adds the variables, actions, triggers and effects for you. Each answer is one undo step, and it changes nothing when its changes would add errors. It needs the AI help from Options > AI; speaking also needs the voice setup. It does not draw maps.
 - Editor: monsters can have labels, such as Undead, Beast or Uthuk, or any you add yourself. Tick them in the monster template editor; the list of templates and the template picker of a monster can be filtered by label.
 - Editor: effects that pick monsters, and triggers on a monster event, can use a label: damage every Undead, or do something when a Beast is defeated. Importing the game's monsters fills in labels.

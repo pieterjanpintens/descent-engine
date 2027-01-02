@@ -89,9 +89,13 @@ static func useful(mission: MissionData, runtime: MissionRuntime) -> Dictionary:
 							actions[action_key(entry, action)] = true
 		if needed.size() + actions.size() + wanted_props.size() == before:
 			break
+	var counts := _monster_counts(mission)
 	for monster in runtime.monsters:
 		var vars := {}
 		effect_writes(monster.own_effects(), vars, {})
+		for name: String in counts:  # "no undead on the map": defeating one changes the count
+			if counts[name] == "" or MonsterLabels.has(monster.tags, counts[name]):
+				vars[name] = true
 		if _hits(vars, needed):
 			monsters[monster.id] = true
 		for trigger in mission.triggers:  # or a trigger on attacking / defeating it is what helps
@@ -103,6 +107,13 @@ static func useful(mission: MissionData, runtime: MissionRuntime) -> Dictionary:
 			if _hits(attack_vars, needed):
 				monsters[monster.id] = true
 	return {"needed": needed, "actions": actions, "monsters": monsters}
+
+
+## {variable: label} of the variables that count monsters ("" = every monster).
+static func _monster_counts(mission: MissionData) -> Dictionary:
+	var counts := MonsterLabels.count_variables(mission)
+	counts["monsters_on_the_map"] = ""
+	return counts
 
 
 static func _hits(vars: Dictionary, needed: Dictionary) -> bool:
@@ -199,6 +210,8 @@ static func _writers(mission: MissionData, runtime: MissionRuntime, name: String
 		if vars.has(name):
 			lines.append("set by defeating %s - it is still alive (%d hitpoints%s)" % [monster.display_name(), monster.hitpoints,
 				"" if monster.can_be_attacked() else ", unaware and cannot be attacked"])
+	if _monster_counts(mission).has(name):
+		lines.append("counts the monsters on the board, so it changes when they are spawned or defeated")
 	if lines.is_empty():
 		lines.append("nothing on the board now can change it (a monster's defeat effect not spawned yet, or nothing sets it at all)")
 	return lines

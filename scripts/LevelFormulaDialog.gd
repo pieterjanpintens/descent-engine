@@ -127,7 +127,7 @@ func open_for(title_text: String, formula: String, mission: MissionData, allow_i
 	_inherit_check.button_pressed = allow_inherit and formula.strip_edges() == ""
 	_formula_edit.text = formula
 	_preset_hint.text = ""
-	_names_label.text = tr("You can use: %s - and the functions %s.") % [", ".join(LevelFormula.variables(mission)), "min, max, clamp, abs, sign, floor, ceil, round, pow, sqrt"]
+	_names_label.text = tr("You can use: %s - and the functions %s.") % [LevelFormula.names_text(LevelFormula.variables(mission)), "min, max, clamp, abs, sign, floor, ceil, round, pow, sqrt"]
 	_suppress = false
 	_refresh()
 	popup_centered_clamped(Vector2i(560, 520), 0.9)
@@ -204,6 +204,8 @@ func _refresh_preview() -> void:
 func _evaluate(formula: String, difficulty: int, players: int) -> Dictionary:
 	var values := {"difficulty": difficulty, "player_count": players, "round_number": 1, "monsters_on_the_map": 0, "level": _monster_level}
 	if _mission != null:
+		for count_name: String in MonsterLabels.count_variables(_mission):
+			values[count_name] = 0
 		for variable in _mission.custom_variables:
 			if variable.type == MissionVariable.Type.INT and LevelFormula.variables(_mission).has(variable.name):
 				values[variable.name] = int(variable.default_value)

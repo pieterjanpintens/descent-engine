@@ -57,7 +57,7 @@ func variable(wanted: String, type: MissionVariable.Type, default_value: Variant
 
 
 func _variable_taken(name: String) -> bool:
-	if MissionRuntime.BUILTIN_TYPES.has(name):
+	if MissionRuntime.BUILTIN_TYPES.has(name) or MonsterLabels.count_variables(mission).has(name):
 		return true
 	for existing in mission.custom_variables:
 		if existing.name == name:

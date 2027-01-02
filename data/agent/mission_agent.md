@@ -94,6 +94,7 @@ Read them, never declare them, never write them (except the last).
 | `player_count` | whole number | heroes in play, 1 to 6 |
 | `difficulty` | whole number | 1 Apprentice, 2 Adventurer (normal), 3 Veteran, 4 Nightmare |
 | `monsters_on_the_map` | whole number | monsters alive on the board right now |
+| `undead_on_the_map` and so on | whole number | the same, only the monsters with that label: the label in small letters + `_on_the_map` ("Blood Cult" -> `blood_cult_on_the_map`) |
 | `party_wounds` | whole number | all wounds of all heroes together |
 | `active_hero`, `other_hero` | text | the hero who is acting, and one who is not |
 | `ai_bot` | yes/no | only true while the editor's test bot plays |
@@ -221,7 +222,7 @@ Which monsters, at most one of these: `spawn_group_id`, `target_object_id` (spaw
 
 - Effects that change the map (Show Stage, Remove Object, spawns, moves) are carried out before the next dialog in the list. So *Show Stage, then Show Message* shows the message after the table has built the stage.
 - `"@self"` is the prop an action belongs to. In the effects of a monster's own lists it is that monster, and as the place of a spawn it means "where it stood".
-- Formulas (`random_spawn_count`, `monster_count`, `repeat_count`, `level_formula`) may use numbers, `+ - * / %`, brackets, `min max clamp`, `difficulty`, `player_count`, `round_number`, `monsters_on_the_map` and the mission's own whole-number variables. `/` rounds down.
+- Formulas (`random_spawn_count`, `monster_count`, `repeat_count`, `level_formula`) may use numbers, `+ - * / %`, brackets, `min max clamp`, `difficulty`, `player_count`, `round_number`, `monsters_on_the_map`, the same per label (`undead_on_the_map`) and the mission's own whole-number variables. `/` rounds down.
 - Texts for the players: `$1`, `$2` are replaced by the variables in `message_variables`. `[active_hero]` is the name of the hero who acts. Words between `[Brynn]` and `[/Brynn]`, or between `[active_hero]` and `[/active_hero]`, are spoken in that hero's voice. A hint in round brackets is shown, not spoken.
 
 ### How hard is a test?
@@ -279,7 +280,7 @@ The trigger looks after each lever and only fires when both are pulled. For "thr
 
 A trigger on `monster_defeated` with `one_shot = false`, narrowed down with one of `monster_group_id`, `monster_spawn_id`, `monster_name`, `monster_label`, effect Math `kills` = `kills` + 1. Use `kills` in an objective.
 
-For "when the room is cleared" use `monsters_on_the_map` = 0 **together with** a variable that is set when the monsters spawn. Without it the condition already holds before they appear.
+For "when the room is cleared" use `monsters_on_the_map` = 0 **together with** a variable that is set when the monsters spawn. Without it the condition already holds before they appear. For "when all the undead are gone" the same with `undead_on_the_map`.
 
 ### 7.7 Winning and losing
 
