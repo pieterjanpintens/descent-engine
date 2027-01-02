@@ -1,4 +1,13 @@
-﻿## v0.0.116 - 2026-12-30
+﻿## v0.0.117 - 2027-01-02
+- New, for authors: a mission assistant (AI > Assistant, Ctrl+J). Draw the map and place the monster spawns, then type or say how the parts work together ("when the gate opens, show the crypt and spawn three wolves") and it adds the variables, actions, triggers and effects for you. Each answer is one undo step, and it changes nothing when its changes would add errors. It needs the AI help from Options > AI; speaking also needs the voice setup. It does not draw maps.
+- Editor: monsters can have labels, such as Undead, Beast or Uthuk, or any you add yourself. Tick them in the monster template editor; the list of templates and the template picker of a monster can be filtered by label.
+- Editor: effects that pick monsters, and triggers on a monster event, can use a label: damage every Undead, or do something when a Beast is defeated. Importing the game's monsters fills in labels.
+- Fixed: the weapon part bonuses against Uthuk and dragonkind never worked, because no imported monster was marked as such. Monsters you imported earlier need those labels ticked once.
+- Fixed: the menu shortcuts of both editors work again, such as Ctrl+S to save, Ctrl+O to open and Ctrl+Enter to play, and Ctrl+Z in the campaign editor.
+- Editor: New asks what to do with unsaved changes first.
+- Fixed: the monster properties window was cut off on the right.
+
+## v0.0.116 - 2026-12-30
 - The story chapters of a campaign now play full screen, like the encounters in missions: the text at the bottom of the screen, the answers as lines under it.
 - Campaign editor: every step of a story can have its own background picture (Edit story…). Pictures travel along in a released campaign.
 - Campaign editor: the story editor shows the colours and tag buttons of the campaign's own characters again.
