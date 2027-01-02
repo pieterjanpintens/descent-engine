@@ -223,6 +223,11 @@ func _push_or_meld(label: String, before: MissionData, after: MissionData) -> vo
 	_update_menu_state()
 
 
+## The label of the step undo() would take back, "" when there is none.
+func next_undo_label() -> String:
+	return _operations[_cursor - 1].label if _cursor > 0 and _cursor <= _operations.size() else ""
+
+
 func undo() -> void:
 	if _cursor <= 0:
 		return

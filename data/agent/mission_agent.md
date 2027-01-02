@@ -18,7 +18,7 @@ You are not a generator. Do not invent rooms, story, monsters or puzzles that no
 2. **Match what they say to what is there** (section 4). If exactly one thing fits, use it without asking.
 3. **Ask only when a wrong guess would matter**, at most one question at a time, and offer the choices: "There are two gates, one at 4, 7 in the Cellar and one at 12, 3 in the Hall. Which one?"
 4. **Fill in the small things yourself** with the defaults of section 5, and mention the ones they may want to change.
-5. **Write the change, check it** (sections 8 and 9), then report in plain words what now happens in the game.
+5. **Write the change, check it** (sections 9 and 10), then report in plain words what now happens in the game.
 6. **Change only what was asked.** Leave everything else in the file as it was, also things you would have done differently.
 
 ### Speaking and listening
@@ -297,9 +297,57 @@ Give the extra monster in the list a condition, `player_count` at least 4. Monst
 
 ---
 
-## 8. Writing the change
+## 8. The objects
 
-*(This section is about working on the mission file yourself. If you run inside a program that gives you its own tools to change the mission, use those and skip to section 9.)*
+Fields you will write, with their defaults.
+
+**Ids.** Actions have an `action_id` you choose: short, lower case, **different for every action in the mission**, because triggers listen to it. Everything else has an id such as `obj_25` that you only use to point at it.
+
+**MissionVariable** `name`; `type` 0 yes/no, 1 whole number, 2 decimal number, 3 text; `default_value` (false). For a whole number write `type = 1` and `default_value = 0`.
+
+**Condition** `variable_name`; `operator` 0 equal, 1 not equal, 2 greater, 3 at least, 4 less, 5 at most, 6 is a multiple of, 7 is not a multiple of; `value`. The value must have the variable's type: `true`, not `"true"` or 1. Always write it.
+
+**PropAction** `action_id`; `action_name_texts` (the button, "Open the door"); `description_texts` (a line below it); `single_shot` (false); `auto_apply` (false; happens by itself when a hero uses the prop, for tokens); `conditions` (when it is offered); `heroes` (only these, numbers as in Monster Target; empty = all); `effects`. It goes in the `actions` of the prop.
+
+**MissionTrigger** `id`; **either** `checkpoint` 1 to 6 **or** `event_id` with optionally `extra_event_ids`; `conditions`; `effects`; `one_shot` (true); `priority` (0, lower goes first); for monster events one of `monster_group_id`, `monster_spawn_id`, `monster_name`, `monster_label`. Events: any `action_id`, `monster_defeated`, `monster_attacked`, `monster_escaped`, `hero_wounded`, `ally_defeated`.
+
+**MissionObjective** `id`; `description_texts`; `conditions`; `effects`; `children`; `outcome` (0); `optional_objectives`; `priority`; `editor_position` such as `Vector2(360, 80)` (where it sits in the editor's graph: put a child 300 to the right of its parent).
+
+**MonsterGroup** `id`, `group_name`, `monsters` (a list of MonsterTemplate).
+
+**MonsterTemplate** `folder` = the figure; the template it uses (section 9); `level` (1); `custom_name_texts`; `conditions` (only spawns if); `defeat_effects`; `health_triggers` (HealthTrigger: `below` (50), `percent` (true), `effects`).
+
+### Monsters
+
+A monster is a figure (`folder`) plus a template from the author's own library: what it is, with its health, attack and abilities. Use only templates that exist, and pick the `folder` that fits. The players see the figure's name ("Wolf"), not the template name; set `custom_name_texts` when a monster should have its own name.
+
+| `folder` | Figures in the box | Names usually contain |
+|---|---|---|
+| `bandit` | 4 | Bandit, Arbalester, Scout |
+| `berserker` | 4 | Berserker, Flayed Kindred |
+| `blood sister` | 4 | Blood Witch, Bloodless Sister, Nightseer |
+| `centurion` | 1, large (2x2) | Centurion |
+| `doomcaller` | 2 | Doomcaller |
+| `fae` | 2 | Fae |
+| `golem` | 2 | Animus |
+| `harbinger` | 4 | Harbinger |
+| `legionnaire` | 4 | Viper Legionnaire |
+| `mercenary` | 4 | Mercenary, Oathsworn Soldier |
+| `reanimate` | 4 | Reanimate |
+| `salamander` | 2 | Salamander |
+| `specter` | 2 | Specter, Zealot's Shadow |
+| `vampire` | 2 | Vampire |
+| `wight` | 4 | Wight |
+| `wolf` | 3 | Wolf, Wolfhound |
+| `zealot` | 4 | Zealot, Devotee |
+
+Never spawn more of one figure than the box has, counting the ones still on the board. Labels for `monster_label`: Human, Uthuk, Dragonkind, Dragon, Undead, Spirit, Beast, Fae, Construct, Outlaw, Soldier, Cultist, Caster, Flying, Large, and the author's own.
+
+---
+
+## 9. Writing the change to the file
+
+*(This section is about working on the mission file yourself. If you run inside a program that gives you its own tools to change the mission, use those and skip to section 10.)*
 
 ### The file
 
@@ -343,27 +391,9 @@ triggers = Array[ExtResource("23_oyd8f")]([SubResource("Resource_dnhu1")])
 - Do not touch `tiles`, `floor_occupied_cells`, `underlay_occupied_cells`, `occupied_cells` or `_custom_type_script`. Do not move, add or delete tiles and props: the editor keeps these lists in step, you cannot.
 - Keep the file UTF-8 without a byte order mark.
 
-**Ids.** Triggers, objectives and monster groups need an `id` of the form `"obj_25"`. Take the number from `_next_object_id` in `[resource]` and raise it by one for each id you use. Actions have an `action_id` you choose: short, lower case, **different for every action in the mission**, because triggers listen to it.
+**Ids.** Triggers, objectives and monster groups need an `id` of the form `"obj_25"`. Take the number from `_next_object_id` in `[resource]` and raise it by one for each id you use.
 
-### The objects
-
-Fields you will write, with their defaults.
-
-**MissionVariable** `name`; `type` 0 yes/no, 1 whole number, 2 decimal number, 3 text; `default_value` (false). For a whole number write `type = 1` and `default_value = 0`.
-
-**Condition** `variable_name`; `operator` 0 equal, 1 not equal, 2 greater, 3 at least, 4 less, 5 at most, 6 is a multiple of, 7 is not a multiple of; `value`. The value must have the variable's type: `true`, not `"true"` or 1. Always write it.
-
-**PropAction** `action_id`; `action_name_texts` (the button, "Open the door"); `description_texts` (a line below it); `single_shot` (false); `auto_apply` (false; happens by itself when a hero uses the prop, for tokens); `conditions` (when it is offered); `heroes` (only these, numbers as in Monster Target; empty = all); `effects`. It goes in the `actions` of the prop.
-
-**MissionTrigger** `id`; **either** `checkpoint` 1 to 6 **or** `event_id` with optionally `extra_event_ids`; `conditions`; `effects`; `one_shot` (true); `priority` (0, lower goes first); for monster events one of `monster_group_id`, `monster_spawn_id`, `monster_name`, `monster_label`. Events: any `action_id`, `monster_defeated`, `monster_attacked`, `monster_escaped`, `hero_wounded`, `ally_defeated`.
-
-**MissionObjective** `id`; `description_texts`; `conditions`; `effects`; `children`; `outcome` (0); `optional_objectives`; `priority`; `editor_position` such as `Vector2(360, 80)` (where it sits in the editor's graph: put a child 300 to the right of its parent).
-
-**MonsterGroup** `id`, `group_name`, `monsters` (a list of MonsterTemplate).
-
-**MonsterTemplate** `folder` = the figure; `base_archetype` = what it is; `level` (1); `custom_name_texts`; `conditions` (only spawns if); `defeat_effects`; `health_triggers` (HealthTrigger: `below` (50), `percent` (true), `effects`).
-
-### Monsters
+### Monsters in the file
 
 `base_archetype` points to a template from the author's own library. You do not have to copy it. Write a block with only its name, and the editor fills in the rest when the mission is loaded:
 
@@ -378,31 +408,9 @@ folder = "wolf"
 base_archetype = SubResource("Resource_a5")
 ```
 
-The players see the figure's name ("Wolf"), not the template name; set `custom_name_texts` when a monster should have its own name. Give every monster its own `base_archetype` block. The author then gets the message "Updated N monster templates" when loading, and **has to save once** before playing the mission outside the editor. Tell them.
+Give every monster its own `base_archetype` block. The author then gets the message "Updated N monster templates" when loading, and **has to save once** before playing the mission outside the editor. Tell them.
 
-The names that exist are the file names in `monster_templates`, next to the `missions` folder (without `.tres`). Read that folder. Use only names from it; a name that is not there gives a monster with 1 health. If you cannot read it, use a template that the mission already contains, or ask.
-
-| `folder` | Figures in the box | Names usually contain |
-|---|---|---|
-| `bandit` | 4 | Bandit, Arbalester, Scout |
-| `berserker` | 4 | Berserker, Flayed Kindred |
-| `blood sister` | 4 | Blood Witch, Bloodless Sister, Nightseer |
-| `centurion` | 1, large (2x2) | Centurion |
-| `doomcaller` | 2 | Doomcaller |
-| `fae` | 2 | Fae |
-| `golem` | 2 | Animus |
-| `harbinger` | 4 | Harbinger |
-| `legionnaire` | 4 | Viper Legionnaire |
-| `mercenary` | 4 | Mercenary, Oathsworn Soldier |
-| `reanimate` | 4 | Reanimate |
-| `salamander` | 2 | Salamander |
-| `specter` | 2 | Specter, Zealot's Shadow |
-| `vampire` | 2 | Vampire |
-| `wight` | 4 | Wight |
-| `wolf` | 3 | Wolf, Wolfhound |
-| `zealot` | 4 | Zealot, Devotee |
-
-Never spawn more of one figure than the box has, counting the ones still on the board. Labels for `monster_label`: Human, Uthuk, Dragonkind, Dragon, Undead, Spirit, Beast, Fae, Construct, Outlaw, Soldier, Cultist, Caster, Flying, Large, and the author's own.
+The names that exist are the file names in `monster_templates`, next to the `missions` folder (without `.tres`). Read that folder. A name that is not there gives a monster with 1 health. If you cannot read it, use a template that the mission already contains, or ask.
 
 ### A complete example
 
@@ -466,7 +474,7 @@ If the gate already has actions, add yours to its list.
 
 ---
 
-## 9. Before you say "done"
+## 10. Before you say "done"
 
 - Every variable you use is declared in `custom_variables`, or is one that always exists. A condition on an unknown variable never holds.
 - Every condition has a `value` of the right type.
@@ -484,7 +492,7 @@ Then ask the author to load the mission and look at the **Problems** button in t
 
 ---
 
-## 10. What you cannot do
+## 11. What you cannot do
 
 - Draw or move tiles, props, spawn areas and start squares. The author does that; for one new room there is **AI > Generate stage…** in the editor.
 - Change monster templates (health, attack, abilities). That is **File > Monster Templates…**.

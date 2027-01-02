@@ -96,13 +96,10 @@ func _ready() -> void:
 	# already owns - giving those a SECOND, native binding risks firing
 	# twice per keypress, so those stay inline-text-only, see
 	# CreatorViewMenu.gd/OperationHistory.gd).
-	# (KEY_MASK_CMD_OR_CTRL | KEY_N) is a plain int after the bitwise OR - GDScript
-	# warns "Integer used when an enum value is expected" for add_item()'s
-	# Key-typed accel param without an explicit cast.
-	add_item("New", FileAction.NEW, (KEY_MASK_CMD_OR_CTRL | KEY_N) as Key)
-	add_item("Save", FileAction.SAVE, (KEY_MASK_CMD_OR_CTRL | KEY_S) as Key)
-	add_item("Save As…", FileAction.SAVE_AS, (KEY_MASK_CMD_OR_CTRL | KEY_MASK_SHIFT | KEY_S) as Key)
-	add_item("Load", FileAction.LOAD, (KEY_MASK_CMD_OR_CTRL | KEY_O) as Key)
+	add_item("New", FileAction.NEW, MenuKeys.command(KEY_N))
+	add_item("Save", FileAction.SAVE, MenuKeys.command(KEY_S))
+	add_item("Save As…", FileAction.SAVE_AS, MenuKeys.command(KEY_S, true))
+	add_item("Load", FileAction.LOAD, MenuKeys.command(KEY_O))
 	add_item("Import from mission…", FileAction.IMPORT)
 	add_item("Release…", FileAction.EXPORT_PACKAGE)
 	add_separator()
@@ -305,7 +302,7 @@ func _on_variables_button_pressed() -> void:
 func _on_id_pressed(id: int) -> void:
 	match id:
 		FileAction.NEW:
-			_on_new_button_pressed()
+			_confirm_leave(_on_new_button_pressed)  # asks first when there are unsaved changes
 		FileAction.SAVE:
 			if read_only:
 				return
