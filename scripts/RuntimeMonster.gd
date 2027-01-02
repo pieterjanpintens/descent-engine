@@ -146,12 +146,7 @@ func effective_defense() -> int:
 ## True if it carries `tag` (ignoring case).
 ## "Dragonkind" also matches a "Dragon" (a dragon is dragonkind); "Dragon" matches only a dragon.
 func has_tag(tag: String) -> bool:
-	var wanted := tag.to_lower()
-	for existing in tags:
-		var held := existing.to_lower()
-		if held == wanted or (wanted == "dragonkind" and held == "dragon"):
-			return true
-	return false
+	return MonsterLabels.has(tags, tag)
 
 
 ## Attack damage as it is NOW: an Enfeebled monster deals ENFEEBLED_DAMAGE_PERCENT% less,

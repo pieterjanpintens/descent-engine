@@ -8,7 +8,8 @@ extends RefCounted
 ## One template per ACTIVATION of an enemy (the second one of a Vampire is "Ranged Vampire"). From the data: name; the three
 ## tiers become the level 1/2/3 rows of the hitpoints / defense / attack tables (attack = the activation's damage + the
 ## tier's base attack); speed and range from the activation (a range type other than 0 = a ranged attack); weaknesses and
-## the resistance; the defense ability (game key); the activation's ability text (game key); loot; the tag "Large" for size 2.
+## the resistance; the defense ability (game key); the activation's ability text (game key); loot; the labels
+## of its family (MonsterLabels.FAMILY_LABELS) and "Large" for size 2.
 ## Only enemies of the families our figures cover are imported - named, villain and story enemies are skipped.
 
 const FILE := "user://monster_data/monsters.json"
@@ -131,6 +132,7 @@ static func _build(enemy: Dictionary, activation: Dictionary, name: String) -> M
 		ability.ability_name = str(attack["name"])
 		ability.game_key = attack_key
 		archetype.attack_abilities.append(ability)
+	archetype.tags = MonsterLabels.for_enemy(int(enemy.get("type", -1)), str(enemy.get("id", "")))
 	if int(enemy.get("size", 0)) == 2:
 		archetype.tags.append("Large")
 	for entry: Dictionary in enemy.get("tactics", []):

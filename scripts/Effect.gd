@@ -177,6 +177,8 @@ enum MonsterBoon { DAMAGE, SPEED, HEAL, DEFENSE }  # (DEFENSE, 2026-12-22: a rou
 @export var monster_folder: String = ""
 ## Only the monsters with this name (RuntimeMonster.is_named(), any language); "" = no name filter.
 @export var monster_name: String = ""
+## Only the monsters with this label (RuntimeMonster.has_tag(), see MonsterLabels), e.g. "Undead"; "" = no label filter. WAKE_MONSTERS has it too.
+@export var monster_label: String = ""
 @export var monster_count: String = ""
 @export var monster_condition: int = 4  # MonsterCondition.Kind.ENFEEBLED
 @export var monster_damage: int = 3

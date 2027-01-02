@@ -33,6 +33,16 @@ static func names_of_kind(kind: int) -> Array[String]:
 	return result
 
 
+## Every template in one go, sorted: [{key, kind, labels}] - loads each file once.
+static func overview() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for key in names():
+		var archetype := load_template(key)
+		if archetype != null:
+			result.append({"key": key, "kind": archetype.kind, "labels": archetype.tags})
+	return result
+
+
 ## A template's key from its display name: characters that aren't valid in a
 ## file name become "_".
 static func key_for(template_name: String) -> String:

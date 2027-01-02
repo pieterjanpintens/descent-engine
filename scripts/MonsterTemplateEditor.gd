@@ -29,7 +29,8 @@ var operation_history: OperationHistory
 var _working: MonsterArchetype
 var _key: String = ""  ## library key of the template being edited ("" = none)
 var _suppress: bool = false
-var _keys: Array[String] = []
+var _keys: Array[String] = []  ## the listed templates, in list order
+var _overview: Array[Dictionary] = []  ## the whole library (MonsterArchetypeLibrary.overview())
 
 var _list: ItemList
 var _delete_button: Button
@@ -37,7 +38,10 @@ var _form: VBoxContainer  ## the whole right side, disabled when nothing is sele
 var _status: Label
 var _name_edit: LineEdit
 var _prefix_edit: LineEdit
-var _tags_edit: LineEdit
+var _label_flow: HFlowContainer  ## a tick box per label (MonsterLabels)
+var _label_edit: LineEdit  ## a label of the author's own
+var _filter: OptionButton  ## only list the templates with one label
+var _filter_value: String = ""
 var _defeat_edit: TextEdit
 var _postfix_edit: LineEdit
 var _kind_option: OptionButton
@@ -83,6 +87,14 @@ func _ready() -> void:
 	var left := VBoxContainer.new()
 	left.custom_minimum_size = Vector2(200, 0)
 	split.add_child(left)
+	_filter = OptionButton.new()
+	_filter.tooltip_text = "Only list the templates with this label"
+	_filter.clip_text = true
+	_filter.item_selected.connect(func(index: int):
+		_filter_value = str(_filter.get_item_metadata(index))
+		_refresh_list("")
+	)
+	left.add_child(_filter)
 	_list = ItemList.new()
 	_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_list.item_selected.connect(func(index: int): _select_key(_keys[index]))
@@ -159,11 +171,28 @@ func _ready() -> void:
 	_postfix_edit.focus_exited.connect(func(): _commit_affix("name_postfix", _postfix_edit))
 	_form.add_child(_row("Postfix:", _postfix_edit))
 
-	_tags_edit = LineEdit.new()
-	_tags_edit.placeholder_text = "e.g. Large, Uthuk, Dragonkind (weapon part abilities ask about these)"
-	_tags_edit.text_submitted.connect(func(_t: String): _commit_tags())
-	_tags_edit.focus_exited.connect(_commit_tags)
-	_form.add_child(_row("Tags:", _tags_edit))
+	var label_title := Label.new()
+	label_title.text = "Labels"
+	label_title.add_theme_font_size_override("font_size", 18)
+	_form.add_child(label_title)
+	var label_hint := Label.new()
+	label_hint.text = "They sort the monsters, and effects can pick monsters by label. Those with a * also count for weapon parts that do more against such monsters."
+	label_hint.autowrap_mode = TextServer.AUTOWRAP_WORD
+	label_hint.modulate = Color(1, 1, 1, 0.7)
+	_form.add_child(label_hint)
+	_label_flow = HFlowContainer.new()
+	_form.add_child(_label_flow)
+	var label_row := HBoxContainer.new()
+	_label_edit = LineEdit.new()
+	_label_edit.placeholder_text = "A label of your own"
+	_label_edit.text_submitted.connect(func(_t: String): _add_own_label())
+	label_row.add_child(_label_edit)
+	var label_add := Button.new()
+	label_add.text = "Add label"
+	label_add.pressed.connect(_add_own_label)
+	label_row.add_child(label_add)
+	_label_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_form.add_child(label_row)
 
 	_add_check_group("Weaknesses", "weaknesses", Vulnerability.all(), func(k: int) -> String: return Vulnerability.display_name(k))
 	_add_check_group("Resistances", "resistances", Vulnerability.all(), func(k: int) -> String: return Vulnerability.display_name(k))
@@ -261,18 +290,25 @@ func open() -> void:
 
 # ---------------------------------------------------------------- library
 
-## Fills the list with every template, marked "(additive)" where it is one.
-func _fill_list() -> void:
-	_keys = MonsterArchetypeLibrary.names()
+## Fills the list with the templates that pass the label filter, marked "(additive)" where it is one. `keep` is listed in any case (the
+## template being edited does not vanish when its last matching label is unticked).
+func _fill_list(keep: String = "") -> void:
+	_overview = MonsterArchetypeLibrary.overview()
+	_filter_value = MonsterLabels.fill_filter(_filter, _overview, _filter_value)
+	_keys.clear()
 	_list.clear()
-	for key in _keys:
-		var archetype := MonsterArchetypeLibrary.load_template(key)
-		var additive := archetype != null and archetype.kind == MonsterArchetype.Kind.ADDITIVE
-		_list.add_item(key + ("  (additive)" if additive else "  (base)"))
+	for entry in _overview:
+		var key: String = entry["key"]
+		var labels: Array[String] = entry["labels"]
+		if key != keep and not MonsterLabels.passes(labels, _filter_value):
+			continue
+		_keys.append(key)
+		_list.add_item(key + ("  (additive)" if entry["kind"] == MonsterArchetype.Kind.ADDITIVE else "  (base)"))
+		_list.set_item_tooltip(_list.item_count - 1, ", ".join(labels) if not labels.is_empty() else "No label")
 
 
 func _refresh_list(select_key: String) -> void:
-	_fill_list()
+	_fill_list(select_key)
 	var index := _keys.find(select_key)
 	if index < 0 and not _keys.is_empty() and select_key == "":
 		index = 0
@@ -361,9 +397,9 @@ func _save() -> void:
 	_sync_open_mission()
 
 
-## Re-lists the library after a rename without reloading the working copy.
+## Re-lists the library after a rename or other labels without reloading the working copy.
 func _refresh_keep(select_key: String) -> void:
-	_fill_list()
+	_fill_list(select_key)
 	var index := _keys.find(select_key)
 	if index >= 0:
 		_list.select(index)
@@ -389,7 +425,8 @@ func _populate() -> void:
 	if _working != null:
 		_name_edit.text = _working.template_name
 		_prefix_edit.text = _working.name_prefix
-		_tags_edit.text = ", ".join(_working.tags)
+		_label_edit.text = ""
+		_rebuild_labels()
 		_defeat_edit.text = _working.defeat_text
 		_postfix_edit.text = _working.name_postfix
 		_kind_option.select(_kind_option.get_item_index(_working.kind))
@@ -438,18 +475,44 @@ func _commit_affix(prop: String, edit: LineEdit) -> void:
 	_save()
 
 
-func _commit_tags() -> void:
-	if _suppress or _working == null:
+func _rebuild_labels() -> void:
+	for child in _label_flow.get_children():
+		_label_flow.remove_child(child)
+		child.queue_free()
+	var labels := MonsterLabels.for_library(_overview)
+	MonsterLabels.merge(labels, _working.tags)
+	for label in labels:
+		var box := CheckBox.new()
+		box.text = label + (" *" if MonsterLabels.lists(MonsterLabels.RULES, label) else "")
+		box.button_pressed = MonsterLabels.lists(_working.tags, label)
+		box.toggled.connect(func(on: bool): _set_label(label, on))
+		_label_flow.add_child(box)
+
+
+func _set_label(label: String, on: bool) -> void:
+	if _suppress or _working == null or MonsterLabels.lists(_working.tags, label) == on:
 		return
-	var parsed: Array[String] = []
-	for piece in _tags_edit.text.split(","):
-		var tag := piece.strip_edges()
-		if tag != "" and not parsed.has(tag):
-			parsed.append(tag)
-	if parsed == _working.tags:
-		return
-	_working.tags = parsed
+	var tags: Array[String] = []
+	for existing in _working.tags:
+		if existing.to_lower() != label.to_lower():
+			tags.append(existing)
+	if on:
+		tags.append(label)
+	_working.tags = tags
 	_save()
+	_refresh_keep(_key)  # the counts and the filter
+
+
+func _add_own_label() -> void:
+	var label := _label_edit.text.strip_edges()
+	if _working == null or label == "":
+		return
+	for known in MonsterLabels.for_library(_overview):
+		if known.to_lower() == label.to_lower():
+			label = known  # one spelling
+	_label_edit.text = ""
+	_set_label(label, true)
+	_rebuild_labels()
 
 
 func _add_check_group(title_text: String, prop: String, kinds: Array[int], display: Callable) -> void:

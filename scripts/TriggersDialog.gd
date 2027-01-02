@@ -289,7 +289,7 @@ func _build_trigger_block(trigger: MissionTrigger) -> Control:
 	return panel
 
 
-## The "Which monster:" picker of a trigger on a monster event (attacked / defeated): any, a monster group, a spawn area or a name - one at a time.
+## The "Which monster:" picker of a trigger on a monster event (attacked / defeated): any, a monster group, a spawn area, a name or a label - one at a time.
 func _build_monster_row(trigger: MissionTrigger) -> Control:
 	var row := HBoxContainer.new()
 	row.add_child(_label("Which monster:"))
@@ -306,6 +306,7 @@ func _build_monster_row(trigger: MissionTrigger) -> Control:
 			trigger.monster_group_id = picked[1] if picked[0] == "group" else ""
 			trigger.monster_spawn_id = picked[1] if picked[0] == "area" else ""
 			trigger.monster_name = picked[1] if picked[0] == "name" else ""
+			trigger.monster_label = picked[1] if picked[0] == "label" else ""
 		)
 	)
 	return row
@@ -326,6 +327,9 @@ func _fill_monster_targets(option: OptionButton, targets: Array, trigger: Missio
 	for monster_name in _mission.monster_names():
 		option.add_item("Named: %s" % monster_name)
 		targets.append(["name", monster_name])
+	for label in MonsterLabels.for_mission(_mission):
+		option.add_item("Label: %s" % label)
+		targets.append(["label", label])
 
 	var kind := ""
 	var value := ""
@@ -338,12 +342,16 @@ func _fill_monster_targets(option: OptionButton, targets: Array, trigger: Missio
 	elif trigger.monster_name != "":
 		kind = "name"
 		value = trigger.monster_name
+	elif trigger.monster_label != "":
+		kind = "label"
+		value = trigger.monster_label
 	var selected := -1
 	for index in targets.size():
 		if targets[index][0] == kind and targets[index][1] == value:
 			selected = index
 	if selected < 0:  # deleted or renamed since: keep it visible, so nothing is silently changed
-		var missing := {"group": "(a group that no longer exists)", "area": "(a spawn area that no longer exists)", "name": "Named: %s (no such monster)" % value}
+		var missing := {"group": "(a group that no longer exists)", "area": "(a spawn area that no longer exists)", "name": "Named: %s (no such monster)" % value,
+			"label": "Label: %s (no such monster)" % value}
 		option.add_item(missing[kind])
 		targets.append([kind, value])
 		selected = targets.size() - 1

@@ -46,8 +46,8 @@ var name_postfix: String:
 @export var immunities: Array[int] = []
 ## MonsterCondition.Kind values the monster cannot be affected by.
 @export var condition_immunities: Array[int] = []
-## Free labels the weapon part abilities ask about ("Large", "Uthuk", "Dragonkind", "Dragon" - spelled as in the
-## ability texts; compared ignoring case). Merged into the monster's tags like the lists above.
+## Its labels ("Undead", "Beast"...): they sort the library, effects can pick monsters by them (Effect.monster_label) and some count in weapon
+## part abilities ("Large", "Uthuk", "Dragonkind", "Dragon"). See MonsterLabels. Merged into the monster's tags like the lists above.
 @export var tags: Array[String] = []
 @export var attack_abilities: Array[MonsterAbility] = []
 @export var defense_abilities: Array[MonsterAbility] = []
