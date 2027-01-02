@@ -35,6 +35,7 @@ const CHECK_DELAY_SEC := 0.6
 const WATCH_SEC := 2.0
 
 var _stage_dialog: StageDialog
+var _assistant: MissionAgentPanel
 var _problems_button: Button
 var _problems_dialog: AcceptDialog
 var _problems_list: VBoxContainer
@@ -125,6 +126,7 @@ func _build_ui() -> void:
 	_stage_dialog.layered_map = layered_map
 	_stage_dialog.visible = false
 	add_child(_stage_dialog)
+	_build_assistant()
 	_build_top_menus()
 
 	_problems_button = Button.new()
@@ -216,8 +218,29 @@ func _build_top_menus() -> void:
 	ai_menu.name = "AI"
 	ai_menu.add_item("Generate stage…", 0)
 	ai_menu.set_item_tooltip(0, "Describe an area in words and let the AI design it from the pieces in the box (experimental).")
-	ai_menu.id_pressed.connect(func(_id: int): _stage_dialog.open())
+	ai_menu.add_item("Assistant", 1, MenuKeys.command(KEY_J))
+	ai_menu.set_item_tooltip(1, "Tell the AI in words how the parts of your mission work together and it sets up the actions, triggers and variables. Ctrl+J again to speak.")
+	ai_menu.id_pressed.connect(func(id: int):
+		if id == 0:
+			_stage_dialog.open()
+		else:
+			_assistant.on_hotkey())
 	menu_bar.add_child(ai_menu)
+
+
+## The mission assistant floats over the bottom right of the 3D view (the spacer beside the side panel).
+func _build_assistant() -> void:
+	var menu_bar := get_parent().get_node("MenuBar")
+	var save_load: CreatorSaveLoad = menu_bar.get_node("File")
+	var agent := MissionAgent.new()
+	agent.layered_map = layered_map
+	agent.operation_history = menu_bar.get_node("Edit")
+	agent.creator_controller = creator_controller
+	_assistant = MissionAgentPanel.new()
+	_assistant.agent = agent
+	_assistant.read_only_provider = func() -> bool: return save_load.read_only
+	_assistant.add_child(agent)
+	get_parent().get_node("EditorArea/ViewportSpacer").add_child(_assistant)
 
 
 ## Coalesces rapid repeated triggers (mission_objects_changed can fire once

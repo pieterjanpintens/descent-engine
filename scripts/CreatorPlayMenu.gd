@@ -20,7 +20,7 @@ var _story_bot: StoryBotWindow
 
 
 func _ready() -> void:
-	add_item("Play", Action.PLAY, (KEY_MASK_CMD_OR_CTRL | KEY_ENTER) as Key)
+	add_item("Play", Action.PLAY, MenuKeys.command(KEY_ENTER))
 	_snapshots = PopupMenu.new()
 	_snapshots.name = "Snapshots"
 	add_child(_snapshots)

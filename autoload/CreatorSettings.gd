@@ -50,6 +50,8 @@ var checkpoint_interval_minutes: int = 15
 ## suggested sizes ([name, width, depth]); any other size can be typed in the Settings dialog.
 const TABLE_PRESETS := [["Large", 175.0, 95.0], ["Medium", 120.0, 90.0], ["Small", 120.0, 75.0]]
 const _TABLE_SECTION := "table"
+const _ASSISTANT_SECTION := "assistant"
+var assistant_speaks: bool = false  ## the mission assistant reads its answers aloud (MissionAgentPanel)
 var table_overlay: bool = true
 var table_width_cm: float = 175.0
 var table_depth_cm: float = 95.0
@@ -90,6 +92,7 @@ func load_settings() -> void:
 	table_width_cm = float(config.get_value(_TABLE_SECTION, "width_cm", table_width_cm))
 	table_depth_cm = float(config.get_value(_TABLE_SECTION, "depth_cm", table_depth_cm))
 	square_cm = float(config.get_value(_TABLE_SECTION, "square_cm", square_cm))
+	assistant_speaks = bool(config.get_value(_ASSISTANT_SECTION, "speaks", assistant_speaks))
 
 
 ## Called by CreatorSettingsDialog.gd's Save button. Emits settings_changed
@@ -107,6 +110,7 @@ func save_settings() -> void:
 	config.set_value(_TABLE_SECTION, "width_cm", table_width_cm)
 	config.set_value(_TABLE_SECTION, "depth_cm", table_depth_cm)
 	config.set_value(_TABLE_SECTION, "square_cm", square_cm)
+	config.set_value(_ASSISTANT_SECTION, "speaks", assistant_speaks)
 
 	var dir := SETTINGS_PATH.get_base_dir()
 	if not DirAccess.dir_exists_absolute(dir):
